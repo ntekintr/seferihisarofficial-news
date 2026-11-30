@@ -444,6 +444,13 @@ o yanıt penceresinde uygun kayıt yok; `partial`: bazı ayrıntılar okunamadı
 - 9 Kasım 2026 (Isparta, 7 Kasım): kaynağa hiç ulaşılamaması o günün taze,
   hazırlanmış eczane listesini artık geri çekmez; tazelik 120 dakikadır
   (`docs/daily-pharmacy-story.md`).
+- 30 Kasım 2026: Ege'de Son Söz'ün sokak hayvanları haberi ("yaşam
+  koşullarının iyileştirilmesi") `category()` içinde "koşu" terimine takılıp
+  `sport` kaydedildi; kart "SPOR", açıklama #spor #kosu ile hazırlandı. Haber
+  kartı artık `editorial_category()` içinde gerçek bir spor sözcüğü (spor,
+  turnuva, koşu — "koşul" hariç) arar, yoksa "Yerel Haberler" olur; #kosu da
+  "koşul" ile eşleşmez. Genel `category()` ve saklanan kayıt değişmedi (bkz.
+  9 Kasım notu); yalnız yayımlanmamış kartlar yeni etiketle yenilenir.
 
 ## Görsel ve metin kararları
 

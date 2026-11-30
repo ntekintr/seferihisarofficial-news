@@ -133,7 +133,17 @@ def editorial_category(item: dict) -> str:
         from .visual_topics import news_subjects
         if news_subjects(item)[1] == 'meeting_room':
             return 'news'
+    # 30 Nov 2026: a stray-animal welfare story ("yaşam koşullarının") was
+    # stored as sport because category() matches "koşu" inside "koşul".
+    # A news card needs a real sport word; the stored record stays intact.
+    if item.get('kind') == 'news' and item.get('category') == 'sport' and not _SPORT_CUE.search(
+            normalized(" ".join(item.get(field) or "" for field in ("title", "description")))):
+        return 'news'
     return item['category']
+
+
+# The sport terms of domain.TERMS minus "koşul" (team names: "Seferihisarspor").
+_SPORT_CUE = re.compile(r"spor|turnuva|koşu(?!l)")
 
 
 def news_type_label(category: str, title: str = '') -> str:
@@ -308,7 +318,7 @@ def _topic_tags(item: dict) -> list[str]:
             if re.search(r"\b" + cue + r"\w*\b", text):
                 topics.append(tag)
     elif category == "sport":
-        for cue, tag in (("kosu", "#kosu"), ("turnuva", "#turnuva")):
+        for cue, tag in (("kosu(?!l)", "#kosu"), ("turnuva", "#turnuva")):
             if re.search(r"\b" + cue + r"\w*\b", text):
                 topics.append(tag)
     elif category == "food":
