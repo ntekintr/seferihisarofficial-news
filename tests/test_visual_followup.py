@@ -68,6 +68,23 @@ def test_meeting_does_not_become_festival_when_body_mentions_one():
     assert row==before
     assert editorial_category({**row,'kind':'event'})=='festival'
 
+def test_living_conditions_story_is_not_sport():
+    row={'kind':'news','category':'sport','title':'Seferihisar’da can dostlar için güç birliği!',
+         'description':'Seferihisar Belediye Başkan Vekili Fuat Gümüş’ün davetiyle, sokak hayvanlarının '
+                        'yaşam koşullarının iyileştirilmesi ve kurumlar arası iş birliğinin güçlendirilmesi ele alındı.',
+         'source_name':'Ege\'de Son Söz','url':'https://example.com/can-dostlar'}
+    before=deepcopy(row)
+    assert editorial_category(row)=='news'
+    title=headline(row,'news');assert title.startswith('Yerel Haberler:')
+    text=caption(row,title);assert '#spor' not in text and '#kosu' not in text
+    assert row==before
+
+@pytest.mark.parametrize('title',['Seferihisar’da halk koşusu yapıldı','Ürkmez’de voleybol turnuvası',
+                                  'Seferihisarspor deplasmandan galip döndü','Sığacık’ta SPOR şenliği'])
+def test_real_sport_news_keeps_sport(title):
+    row={'kind':'news','category':'sport','title':title,'source_name':'Kaynak','url':'https://example.com/s'}
+    assert editorial_category(row)=='sport'
+
 def test_pending_category_refresh_preserves_all_frozen_claims(tmp_path):
     from seferihisar.schedule import queue_item
     at=parse_date('2026-10-27T02:00:00+03:00')
