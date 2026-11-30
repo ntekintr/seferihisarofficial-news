@@ -565,6 +565,17 @@
     "verified_profile_link": "https://www.afad.gov.tr/"
   },
   {
+    "id": "instagram-seferihisar-mem",
+    "name": "Seferihisar İlçe Millî Eğitim Müdürlüğü Instagram",
+    "url": "https://www.instagram.com/seferihisarilcemilliegitim/",
+    "kind": "instagram_api",
+    "enabled": true,
+    "trusted": true,
+    "access": "api",
+    "instagram_username": "seferihisarilcemilliegitim",
+    "verified_profile_link": "https://seferihisar.meb.gov.tr/"
+  },
+  {
     "id": "bubilet",
     "name": "Bubilet — İzmir etkinlikleri",
     "url": "https://www.bubilet.com.tr/izmir",
