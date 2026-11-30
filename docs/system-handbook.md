@@ -451,6 +451,12 @@ o yanıt penceresinde uygun kayıt yok; `partial`: bazı ayrıntılar okunamadı
   turnuva, koşu — "koşul" hariç) arar, yoksa "Yerel Haberler" olur; #kosu da
   "koşul" ile eşleşmez. Genel `category()` ve saklanan kayıt değişmedi (bkz.
   9 Kasım notu); yalnız yayımlanmamış kartlar yeni etiketle yenilenir.
+- 30 Kasım 2026 (Sahip isteği): İlçe Millî Eğitim Müdürlüğü'nün Instagram
+  hesabı @seferihisarilcemilliegitim, müdürlüğün kendi sitesindeki üst ve alt
+  bağlantıyla doğrulanıp `instagram-seferihisar-mem` olarak eklendi; RSS
+  okuyucusu ayrı kaynak olarak sürer. Seferihisar Kaymakamlığı sitesinin sosyal
+  medya alanı boştur, doğrulanabilir bir hesap yoktur; tahminî kullanıcı adı
+  eklenmez. Hesabın API ile okunup okunmadığı kaynak sağlığında görünür.
 
 ## Görsel ve metin kararları
 

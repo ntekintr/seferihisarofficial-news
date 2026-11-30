@@ -357,6 +357,14 @@
     "note": "Resmî profil kurumun kendi sitesinden doğrulandı. Mevcut Meta izinleriyle açık hesap açıklamaları okunur; gerçek erişim sonucu her turda kaynak sağlığında gösterilir."
   },
   {
+    "id": "instagram-seferihisar-mem",
+    "name": "Seferihisar İlçe Millî Eğitim Instagram",
+    "url": "https://www.instagram.com/seferihisarilcemilliegitim/",
+    "group": "kamu",
+    "status": "connected",
+    "note": "Resmî profil müdürlüğün kendi sitesinden (seferihisar.meb.gov.tr) doğrulandı; 30 Kasım 2026'da eklendi. Mevcut Meta izinleriyle açık hesap açıklamaları okunur; hesabın API ile okunabilirliği ilk turda kaynak sağlığında ölçülür. Seferihisar Kaymakamlığı'nın resmî sitesi bir Instagram hesabı göstermediği için Kaymakamlık hesabı eklenmedi."
+  },
+  {
     "id": "izmir-valilik",
     "name": "İzmir Valiliği — bölge duyuruları",
     "url": "https://www.izmir.gov.tr/duyurular",
