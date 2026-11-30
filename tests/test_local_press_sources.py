@@ -178,6 +178,21 @@ def test_shisarbel_is_read_like_the_other_instagram_sources():
     assert 'www.instagram.com' not in Fetcher(list(SOURCES.values())).hosts
 
 
+def test_district_education_instagram_is_read_like_the_other_instagram_sources():
+    # 30 Nov 2026: seferihisar.meb.gov.tr links @seferihisarilcemilliegitim in its
+    # header and footer. The Kaymakamlık site shows no Instagram link, so none is added.
+    source, peer = SOURCES['instagram-seferihisar-mem'], SOURCES['instagram-seferihisar-belediye']
+    assert {k for k in source} == {k for k in peer}
+    assert username(source) == 'seferihisarilcemilliegitim'
+    assert source['verified_profile_link'] == 'https://seferihisar.meb.gov.tr/'
+    assert source in instagram_sources(SOURCES.values()) and len(instagram_sources(SOURCES.values())) <= 20
+    assert CATALOG['instagram-seferihisar-mem']['status'] == 'connected'
+    assert not any('kaymakam' in s['id'] and s.get('kind') == 'instagram_api' for s in SOURCES.values())
+    # The RSS reader of the same directorate stays a separate web source.
+    assert SOURCES['seferihisar-mem']['kind'] == 'rss' and SOURCES['seferihisar-mem']['enabled']
+    assert 'www.instagram.com' not in Fetcher(list(SOURCES.values())).hosts
+
+
 @pytest.mark.parametrize('sid', ['instagram-urla', 'rotary2440'])
 def test_out_of_district_readers_are_disabled_not_deleted(sid, at):
     source = SOURCES[sid]
