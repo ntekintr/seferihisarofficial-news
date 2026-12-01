@@ -2,7 +2,7 @@
 
 Seferihisar, Sığacık, Ürkmez, Doğanbey, Akarca, Ulamış ve Orhanlı için kaynaklı yerel haber ve **gelecek etkinlik** otomasyonu. Araştırma motoru, kalıcı etkinlik takvimi, kaynak odaklı Türkçe içerik hazırlığı, görsel denetimi, mobil izleme paneli ve ayrı Instagram/Facebook yayın işlerinden oluşur. Bilgisayarın açık olması gerekmez.
 
-Güzelbahçe, Urla, Yelki ve Özdere'deki konser, festival, tiyatro, sinema ve diğer etkinlikler de kapsamdadır. Çevre yerleşimlerde ulaşım, kesinti, hava uyarısı ve benzeri önemli kamu gelişmeleri alınır; her gündelik haber akışa eklenmez.
+Güzelbahçe, Urla, Yelki ve Özdere'deki konser, festival, sinema ve diğer etkinlikler de kapsamdadır. Tiyatrolar ve anketler hiçbir yerde paylaşılmaz (1 Aralık 2026 sahip kararı, [docs/district-rule.md](docs/district-rule.md)). Çevre yerleşimlerde ulaşım, kesinti, hava uyarısı ve benzeri önemli kamu gelişmeleri alınır; her gündelik haber akışa eklenmez.
 
 **Yeni kurulumda gerçek yayın varsayılan olarak kapalıdır.** Bu deponun mevcut üretimi kullanıcı yetkisiyle etkinleştirilmiştir; demo ve üretim birbirinden ayrıdır. Belediye veya kamu kurumu adına yayın yapmaz. Demo önizlemesindeki örnekler gerçek haber ve etkinlik değildir.
 
