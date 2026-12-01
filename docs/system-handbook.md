@@ -457,6 +457,12 @@ o yanıt penceresinde uygun kayıt yok; `partial`: bazı ayrıntılar okunamadı
   okuyucusu ayrı kaynak olarak sürer. Seferihisar Kaymakamlığı sitesinin sosyal
   medya alanı boştur, doğrulanabilir bir hesap yoktur; tahminî kullanıcı adı
   eklenmez. Hesabın API ile okunup okunmadığı kaynak sağlığında görünür.
+- 1 Aralık 2026: İlçe MEM'in ilk iki Instagram kaydının başlığı "Müdürümüz
+  Sn. …" içindeki noktada kesilip "… Müdürümüz Sn" olarak kaldı. Instagram
+  açıklama başlığı artık `caption_title()` ile alınır: unvan/adres kısaltmaları
+  (Sn., Dr., Prof., Doç., Av., Mah., Sok., No. …), tek büyük harf (T.C.),
+  sayı içindeki nokta (24.11.2026, 14.30) ve küçük harfle süren sıra sayısı
+  (2. dönem) cümleyi bitirmez. Satır sonu, "!" ve "?" her zaman bitirir.
 
 ## Görsel ve metin kararları
 
