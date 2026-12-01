@@ -463,6 +463,11 @@ o yanıt penceresinde uygun kayıt yok; `partial`: bazı ayrıntılar okunamadı
   (Sn., Dr., Prof., Doç., Av., Mah., Sok., No. …), tek büyük harf (T.C.),
   sayı içindeki nokta (24.11.2026, 14.30) ve küçük harfle süren sıra sayısı
   (2. dönem) cümleyi bitirmez. Satır sonu, "!" ve "?" her zaman bitirir.
+- 1 Aralık 2026 (Sahip isteği): 240 karakteri aşan ilk cümle "… makamında
+  ziy" gibi sözcük ortasında kesiliyordu. Artık son tam sözcükte kesilip "…"
+  eklenir. Sınır 240 kaldı: kaynak fotoğraf kanıtı başlıkları da 240 ile
+  sınırlı ve 160 karakteri aşan haber başlığı zaten yayına alınmaz
+  (`editorial_headline_required`); "…" kesik açıklama kapısını da korur.
 
 ## Görsel ve metin kararları
 

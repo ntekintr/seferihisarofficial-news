@@ -244,3 +244,24 @@ def test_honorific_caption_item_has_a_complete_title(ig_source,at):
         'Sn. Ayşe Örnek’i makamında ziyaret etti. Ziyarette eğitim çalışmaları konuşuldu. #24KasımÖğretmenlerGünü')
     item=reader.caption_items(data,ig_source,at)[0]
     assert item['title'].endswith('Sn. Ayşe Örnek’i makamında ziyaret etti') and not item['title'].endswith(' Sn')
+
+
+def test_long_first_sentence_is_cut_at_a_whole_word_and_marked(ig_source,at):
+    # 1 Dec 2026: a 250-character MEM caption sentence was stored as "... makamında ziy".
+    from seferihisar.quality import caption_fragment, news_editorial_reason
+    sentence=('24 Kasım Öğretmenler Günü vesilesiyle Seferihisar Borsa İstanbul Mesleki ve Teknik Anadolu Lisesi ile '
+              'Atatürk Halk Eğitimi Merkezi ve Akşam Sanat Okulu idareci ve öğretmenleri, İlçe Millî Eğitim Müdürümüz '
+              'Sn. Ayşe Örnek’i makamında ziyaret ederek Öğretmenler Günü’nü kutladılar')
+    assert len(sentence)>240
+    title=reader.caption_title(sentence+'. Ziyarette eğitim konuşuldu.')
+    assert len(title)<=reader.MAX_TITLE and title.endswith('makamında…') and sentence.startswith(title[:-1])
+    data=account(at);data['media']['data'][0]['caption']=sentence+'. Ziyarette eğitim konuşuldu.'
+    item=reader.caption_items(data,ig_source,at)[0]
+    assert item['title']==title
+    # A cut heading is never published as a card headline.
+    assert caption_fragment(item) and news_editorial_reason(item)=='editorial_headline_required'
+    # Source photo evidence titles are limited to 240 characters as well.
+    assert len(item['title'])<=240
+    # A sentence that fits, or one long unbroken token, keeps the old limit.
+    assert reader.caption_title('Seferihisar’da yeni otobüs güzergâhı. Belediye duyurdu.')=='Seferihisar’da yeni otobüs güzergâhı'
+    assert len(reader.caption_title('Seferihisar'+'a'*400))==240

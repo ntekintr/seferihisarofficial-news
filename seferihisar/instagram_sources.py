@@ -115,8 +115,22 @@ def caption_title(prose: str) -> str:
                     or re.fullmatch(r'[A-ZÇĞİÖŞÜ]', token)
                     or (token.isdigit() and re.match(r'\s+[a-zçğıöşü]', after))):
                 continue
-        return prose[:mark.start()].strip(' :–—')[:240]
-    return prose.strip(' :–—')[:240]
+        return _shortened(prose[:mark.start()].strip(' :–—'))
+    return _shortened(prose.strip(' :–—'))
+
+
+MAX_TITLE = 240  # source_photo_data evidence titles are limited to 240 too.
+
+
+def _shortened(title: str) -> str:
+    # 1 Dec 2026: a 250-character first sentence was stored as "... makamında ziy".
+    # Cut at the last whole word and mark the cut; the ellipsis keeps the
+    # caption-fragment and >160-character headline gates holding such an item.
+    if len(title) <= MAX_TITLE:
+        return title
+    cut = title[:MAX_TITLE]
+    head = cut.rsplit(None, 1)[0] if re.search(r'\s', cut) else cut[:MAX_TITLE - 1]
+    return head.rstrip(' ,;:–—')[:MAX_TITLE - 1] + '…'
 
 
 def caption_items(account: dict, source: dict, at: datetime) -> list[dict]:
