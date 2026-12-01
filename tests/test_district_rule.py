@@ -59,29 +59,18 @@ def play(location, url='https://biletinial.com/tr-tr/tiyatro/ornek-oyun', catego
             'currency': None, 'ticket_url': url, 'status': 'scheduled', 'previous_start': None, **extra}
 
 
-@pytest.mark.parametrize('location,expected', [
-    ('Anart - Gösteri ve Sanat Evi · Turabiye Mah. 25.Sokak No2 / Seferihisar - İzmir', None),
-    ('Seferihisar Çağan Irmak Kültür Merkezi Hıdırlık Mahallesi 11 Eylül CAD. No:4/c Seferihisar İzmir', None),
-    ('Teos Antik Tiyatrosu', None),
-    ('Sığacık Kalesi Açık Hava Sahnesi', None),
-    ('Kültür Evi · Adnan Menderes Cad. No:5 Seferihisar/İzmir', None),
-    ('Urla Hakan Çeken Kültür Merkezi · Yenikent, 75. Yıl Cumhuriyet Cd. 94 A, 35430 Urla/İzmir', 'theatre_outside_district'),
-    ('Bademler Sanat Köyü Bademler mahallesi no:8 bademler caddesi Urla-İzmir İzmir İzmir', 'theatre_outside_district'),
-    ('Academico Güzelbahçe  İzmir İzmir', 'theatre_outside_district'),
-    # 22 Nov 2026 state: a touring show's Ankara session passed `local` on "Doğanbey".
-    ('CSO ADA ANKARA Bankkart Mavi Salon Doğanbey Mahallesi, Talatpaşa Blv No:38, 06050 Altındağ/Ankara', 'theatre_outside_district'),
-    ('Seferihisar ve Urla ortak sahnesi', 'theatre_outside_district'),
-    ('Kültür Merkezi İzmir', 'theatre_location_unconfirmed'),
-    ('', 'theatre_location_unconfirmed'),
+@pytest.mark.parametrize('location', [
+    # 1 Dec 2026: "Kaçış - La Fugue" went out as announcement, 3-day and same-day
+    # reminder feeds from this Seferihisar venue; a local venue no longer helps.
+    'Anart - Gösteri ve Sanat Evi · Turabiye Mah. 25.Sokak No2 / Seferihisar - İzmir',
+    'Seferihisar Çağan Irmak Kültür Merkezi Hıdırlık Mahallesi 11 Eylül CAD. No:4/c Seferihisar İzmir',
+    'Teos Antik Tiyatrosu',
+    'Urla Hakan Çeken Kültür Merkezi · Yenikent, 75. Yıl Cumhuriyet Cd. 94 A, 35430 Urla/İzmir',
+    'CSO ADA ANKARA Bankkart Mavi Salon Doğanbey Mahallesi, Talatpaşa Blv No:38, 06050 Altındağ/Ankara',
+    '',
 ])
-def test_theatre_is_published_only_at_a_seferihisar_venue(location, expected):
-    assert district.reason(play(location)) == expected
-
-
-def test_venue_not_the_blurb_decides():
-    item = play('Urla Atatürk Kültür Merkezi  İzmir İzmir',
-                description='Seferihisar’da da sahnelenen oyun şimdi burada.')
-    assert district.reason(item) == 'theatre_outside_district'
+def test_theatre_is_never_published(location):
+    assert district.reason(play(location)) == 'theatre_excluded'
 
 
 @pytest.mark.parametrize('changes', [
@@ -89,16 +78,51 @@ def test_venue_not_the_blurb_decides():
     {'category': 'event', 'title': 'Bir Adamla İlişkiler', 'description': 'İnteraktif oyun gecesi.'},
     {'category': 'festival', 'url': 'https://example.org/etkinlik/1', 'ticket_url': None,
      'description': 'Gerçek çocuk tiyatrosu.'},
+    {'category': 'event', 'url': 'https://example.org/etkinlik/2', 'ticket_url': None,
+     'title': 'Çocuklar için müzikal', 'description': 'Aile gösterisi.'},
 ])
-def test_stage_shows_of_other_categories_follow_the_theatre_rule(changes):
-    assert district.reason(play('Urla AKM Fuaye Sahnesi Sıra Mahallesi Urla / İZMİR', **changes)) == 'theatre_outside_district'
-    assert district.reason(play('Seferihisar Çağan Irmak Kültür Merkezi', **changes)) is None
+def test_stage_shows_of_other_categories_are_theatre_too(changes):
+    assert district.reason(play('Seferihisar Çağan Irmak Kültür Merkezi', **changes)) == 'theatre_excluded'
+
+
+@pytest.mark.parametrize('changes', [
+    {'category': 'concert', 'title': 'Teos’ta yaz konseri',
+     'description': 'Teos Antik Tiyatrosu’nda açık hava konseri.'},
+    {'category': 'festival', 'title': 'Ürkmez Kültür ve Sanat Festivali',
+     'description': 'Ürkmez Tiyatro Salonu’nda üç gün sürecek festival.'},
+    # The category came from the venue's name alone.
+    {'category': 'theatre', 'title': 'Teos Antik Tiyatrosu’nda rehberli gezi',
+     'description': 'Ören yerinde ücretsiz tur.'},
+])
+def test_a_venue_called_a_theatre_is_not_a_play(changes):
+    item = play('Teos Antik Kenti Seferihisar', url='https://example.org/etkinlik/3', ticket_url=None, **changes)
+    assert district.reason(item) is None
 
 
 def test_other_nearby_content_keeps_the_existing_rule():
     concert = play('Urla Hakan Çeken Kültür Merkezi', url='https://example.org/konser',
                    category='concert', ticket_url=None, description='Açık hava konseri.')
     assert district.reason(concert) is None
+
+
+def news(title, description='', category='news'):
+    return {'kind': 'news', 'category': category, 'title': title, 'description': description,
+            'url': 'https://www.instagram.com/p/EXAMPLE2/', 'published_at': AT.isoformat()}
+
+
+@pytest.mark.parametrize('item', [
+    news('Seferihisar Belediyesi vatandaş memnuniyet anketi başladı', 'Ankete katılmak için bağlantıya tıklayın.',
+         'municipality'),
+    news('Gençlik merkezi için görüşünüzü bekliyoruz', 'Kısa anketimizi doldurarak katkı sunabilirsiniz.'),
+    news('Seferihisar’da kamuoyu araştırması sonuçları açıklandı'),
+    news('Seferihisar sahnesinde yeni oyun', 'Belediye tiyatrosu ilk gösterisini yaptı.', 'theatre'),
+])
+def test_survey_and_theatre_news_are_not_published(item):
+    assert district.reason(item) in ('survey_excluded', 'theatre_excluded')
+
+
+def test_other_local_news_is_not_touched():
+    assert district.reason(news('Sığacık Kalesi’nde restorasyon sürüyor', 'Çalışmalar yıl sonunda bitecek.')) is None
 
 
 def notice(description, title='Planlı elektrik kesintisi duyurusu'):
@@ -170,7 +194,7 @@ def test_only_the_seferihisar_cut_reaches_the_story(store):
     assert published == ['Seferihisar’da planlı elektrik kesintisi · Story 1']
 
 
-def test_digest_leaves_out_other_districts_theatre(store):
+def test_no_theatre_card_and_no_theatre_in_the_digest(store):
     for index, location in enumerate(('Urla Hakan Çeken Kültür Merkezi Urla/İzmir',
                                       'Seferihisar Çağan Irmak Kültür Merkezi Seferihisar İzmir')):
         url = f'https://biletinial.com/tr-tr/tiyatro/oyun-{index}'
@@ -181,9 +205,21 @@ def test_digest_leaves_out_other_districts_theatre(store):
     prepare(store, AT)
     weekly = next(p for p in store.posts() if p['kind'] == 'weekly')
     titles = [s['title'] for s in weekly['slides'][1:]]
-    assert any('Oyun 1' in t for t in titles) and not any('Oyun 0' in t for t in titles)
+    assert not any('Oyun' in t for t in titles)
     assert any('Urla konseri' in t for t in titles)
     assert post_reason(store, weekly, AT) is None
+    plays = {i['id'] for i in store.items() if i['title'].startswith('Oyun')}
+    assert not [p for p in store.posts() if p.get('item_id') in plays]
+
+
+def test_a_theatre_card_queued_before_the_rule_is_held(store):
+    key, _ = store.upsert(play('Seferihisar Çağan Irmak Kültür Merkezi Seferihisar İzmir'), AT.isoformat())
+    item = next(i for i in store.items() if i['id'] == key)
+    queue_item(store, item, 'announcement', AT, AT)  # as the old code queued it
+    prepare(store, AT)
+    held = next(p for p in store.posts() if p['item_id'] == key and not p.get('publish_format'))
+    assert held['status'] == 'blocked_source'
+    assert post_reason(store, held, AT) == 'theatre_excluded'
 
 
 def test_hold_codes_are_recorded_as_holds_not_failures():

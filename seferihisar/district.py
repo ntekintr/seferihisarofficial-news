@@ -1,8 +1,12 @@
-"""Owner rule, 22 Nov 2026: power cuts and theatre only when in Seferihisar.
+"""Owner content rules: power cuts only in Seferihisar; no theatre, no surveys.
 
-"Seferihisar için planlı elektrik kesintileri sadece Seferihisar için olanlar
-paylaşılsın urla Güzelbahçe vs olmasın. Tiyatro Seferihisar da varsa
-paylaşılsın başka ilçe tiyatroları vs paylaşılmasın."
+22 Nov 2026: "Seferihisar için planlı elektrik kesintileri sadece Seferihisar
+için olanlar paylaşılsın urla Güzelbahçe vs olmasın. Tiyatro Seferihisar da
+varsa paylaşılsın başka ilçe tiyatroları vs paylaşılmasın."
+
+1 Dec 2026, replacing the theatre half: "Anketleri ve tiyatroları gönderi
+olarak paylaşma." Stage shows and surveys are not published anywhere; an
+event's story only follows its feed card, so no feed means no story either.
 
 Other nearby content (concerts, festivals, roads, weather) keeps the existing
 `domain.local` rule. An unclear place is not published (safe side).
@@ -49,9 +53,13 @@ STREET = r'(?:cad\w*|cd|bulvar\w*|blv\w*|bul|sok\w*|sk|yolu)\b'
 
 OUTAGE_NOTICE = re.compile(r'kesinti|kesilece|kesilme|enerji verilemeyece|elektriksiz')
 THEATRE_TEXT = re.compile(r'\btiyatro\w*|\bmüzikal\w*|\bçocuk oyunu\b|\bsahne oyunu\b|\bstand ?up\b')
+# A place called a theatre is not a play: a concert at Teos Antik Tiyatrosu or
+# a festival in the Ürkmez Tiyatro Salonu stays. Matched on `normalized` text.
+THEATRE_VENUE = re.compile(r'\bantik tiyatro\w*|\btiyatro salon\w*|\ba[cç]ik ?hava tiyatro\w*|\bamfi ?tiyatro\w*')
+SURVEY_TEXT = re.compile(r'\banket\w*|\bkamuoyu ara[sş]tirma\w*|\bmemnuniyet ara[sş]tirma\w*')
 
 REASONS = ('outage_outside_district', 'outage_mixed_districts',
-           'theatre_outside_district', 'theatre_location_unconfirmed')
+           'theatre_excluded', 'survey_excluded')
 
 
 def _words(values):
@@ -82,9 +90,16 @@ def foreign(text: str) -> bool:
     return False
 
 
+def _text(item):
+    return normalized((item.get('title') or '') + ' ' + (item.get('description') or ''))
+
+
 def theatre_like(item: dict) -> bool:
+    text = _text(item)
+    stage = bool(THEATRE_TEXT.search(THEATRE_VENUE.sub(' ', text)))
     if item.get('category') == 'theatre':
-        return True
+        # The category came from "tiyatro" in a venue name only.
+        return stage or not THEATRE_VENUE.search(text)
     if item.get('kind') != 'event':
         return False
     # Biletinial files every stage show (plays, children's plays, stand-up)
@@ -93,7 +108,11 @@ def theatre_like(item: dict) -> bool:
         value = item.get(key)
         if isinstance(value, str) and '/tiyatro/' in urlsplit(value).path.casefold():
             return True
-    return bool(THEATRE_TEXT.search(normalized(item.get('title', '') + ' ' + item.get('description', ''))))
+    return stage
+
+
+def survey_like(item: dict) -> bool:
+    return bool(SURVEY_TEXT.search(_text(item)))
 
 
 def outage_notice(item: dict) -> bool:
@@ -121,31 +140,16 @@ def _outage_reason(item):
     return None
 
 
-def _theatre_reason(item):
-    if item.get('kind') == 'event':
-        # The venue decides; a district named in the play's blurb does not.
-        text = item.get('location') or ''
-    else:
-        # News: a Seferihisar headline decides; otherwise the whole text.
-        title = item.get('title', '')
-        if seferihisar(title) and not foreign(title):
-            return None
-        text = title + '\n' + (item.get('description') or '')
-    if foreign(text):
-        return 'theatre_outside_district'
-    if not seferihisar(text):
-        return 'theatre_location_unconfirmed'
-    return None
-
-
 def reason(item: dict | None) -> str | None:
-    """Why an item is outside the owner's district rule, or None."""
+    """Why an item is outside the owner's content rules, or None."""
     if not item:
         return None
+    if survey_like(item):
+        return 'survey_excluded'
     if outage_notice(item):
         return _outage_reason(item)
     if theatre_like(item):
-        return _theatre_reason(item)
+        return 'theatre_excluded'
     return None
 
 

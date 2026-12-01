@@ -118,8 +118,9 @@ def prepare(store: Store, at: datetime, *, refresh_digests: bool = True):
             from .district import post_reason as district_reason
             from .publication_policy import post_reason
             if outside := district_reason(post, current):
-                # Owner rule, 22 Nov 2026: queued cards of other districts'
-                # power cuts and theatres stay unpublished, with the reason.
+                # Owner rules (22 Nov, 1 Dec 2026): queued cards of other
+                # districts' power cuts, of theatre and of surveys stay
+                # unpublished, with the reason.
                 store.withhold(post["id"], outside, at.isoformat())
             valid = (not outside and bool(references) and all(item and source_current(item, at, failed) for item in references)
                      and post_reason(store, post, at) is None)

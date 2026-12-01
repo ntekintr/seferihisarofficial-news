@@ -468,6 +468,12 @@ o yanıt penceresinde uygun kayıt yok; `partial`: bazı ayrıntılar okunamadı
   eklenir. Sınır 240 kaldı: kaynak fotoğraf kanıtı başlıkları da 240 ile
   sınırlı ve 160 karakteri aşan haber başlığı zaten yayına alınmaz
   (`editorial_headline_required`); "…" kesik açıklama kapısını da korur.
+- 1 Aralık 2026 (Sahip kararı): "Anketleri ve tiyatroları gönderi olarak
+  paylaşma." Tiyatro (Seferihisar'dakiler dahil; 22 Kasım kuralının yerine)
+  `theatre_excluded`, anket/kamuoyu araştırması `survey_excluded` ile tutulur;
+  kuyruktaki eski kartlar da bekletilir, haftalık/aylık takvim seçmez. Adında
+  tiyatro geçen mekândaki konser/festival (Teos Antik Tiyatrosu, Ürkmez Tiyatro
+  Salonu) sürer. Ayrıntı: [district-rule.md](district-rule.md).
 
 ## Görsel ve metin kararları
 

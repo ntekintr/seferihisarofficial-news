@@ -72,12 +72,13 @@ def test_minimum_samples_are_required_within_one_age_cohort(store, at):
 def add_events(store, event, at, starts, free_values):
     items = []
     for index, (start, free) in enumerate(zip(starts, free_values)):
-        value = {**event, 'title': 'Seferihisar çocuk tiyatrosu ' + str(index),
+        # Not a play: theatre is not published since 1 Dec 2026.
+        value = {**event, 'title': 'Seferihisar çocuk şenliği ' + str(index),
                  'url': 'https://seferihisar.bel.tr/program-' + str(index),
                  'sources': ['https://seferihisar.bel.tr/program-' + str(index)],
                  'source_id': 'seferihisar-belediye', 'source_name': 'Seferihisar Belediyesi',
                  'start': start.isoformat(), 'end': (start + timedelta(hours=2)).isoformat(),
-                 'time_known': True, 'status': 'scheduled', 'category': 'theatre',
+                 'time_known': True, 'status': 'scheduled', 'category': 'family',
                  'location': 'Seferihisar kültür merkezi', 'free': free, 'price': None, 'currency': None}
         value.pop('identity', None)
         key, _ = store.upsert(value, at.isoformat())
