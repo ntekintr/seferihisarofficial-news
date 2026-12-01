@@ -98,6 +98,27 @@ def read_account(source: dict, token: str, owner_id: str, version: str, session,
         raise SourceReadError('instagram_read_failed') from None
 
 
+# 1 Dec 2026: "İlçe Millî Eğitim Müdürümüz Sn. Ad Soyad" became the title
+# "... Müdürümüz Sn". Honorific/address abbreviations, single capitals (T.C.),
+# numbers (24.11.2026, 14.30) and ordinals before a lowercase word (2. dönem)
+# do not end the first sentence. A line break, "!" and "?" always do.
+_ABBREVIATION = re.compile(r'sn|dr|prof|doç|av|uzm|öğr|gör|arş|yrd|op|mah|cad|sok|no', re.I)
+
+
+def caption_title(prose: str) -> str:
+    for mark in re.finditer(r'[\n.!?]', prose):
+        if mark.group() == '.':
+            before, after = prose[:mark.start()], prose[mark.end():]
+            token = re.search(r'\w*$', before)[0]
+            if (re.match(r'\w', after)
+                    or _ABBREVIATION.fullmatch(token)
+                    or re.fullmatch(r'[A-ZÇĞİÖŞÜ]', token)
+                    or (token.isdigit() and re.match(r'\s+[a-zçğıöşü]', after))):
+                continue
+        return prose[:mark.start()].strip(' :–—')[:240]
+    return prose.strip(' :–—')[:240]
+
+
 def caption_items(account: dict, source: dict, at: datetime) -> list[dict]:
     media = account.get('media')
     rows = media.get('data') if isinstance(media, dict) else None
@@ -123,7 +144,7 @@ def caption_items(account: dict, source: dict, at: datetime) -> list[dict]:
         prose = re.sub(r'#\w+|https?://\S+', '', caption).strip()
         if not local(prose):
             continue
-        title = re.split(r'[\n.!?]', prose, maxsplit=1)[0].strip(' :–—')[:240]
+        title = caption_title(prose)
         if len(title) < 8:
             continue
         item = {'kind':'news', 'title':title, 'description':prose,
