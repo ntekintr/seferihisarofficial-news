@@ -215,3 +215,32 @@ def test_old_official_instagram_earthquake_update_expires_even_if_api_read_is_fr
     data['media']['data'][0]['timestamp']=(at-timedelta(hours=1)).isoformat()
     item=reader.caption_items(data,source,at)[0]
     assert item['valid_until']==(at+timedelta(hours=2)).isoformat()
+
+
+@pytest.mark.parametrize('prose,title',[
+    # 1 Dec 2026 @seferihisarilcemilliegitim captions, with a fictional name.
+    ('Öğretmenler Günü vesilesiyle okul idarecileri İlçe Millî Eğitim Müdürümüz Sn. Ayşe Örnek’i ziyaret etti. Ziyarette eğitim konuşuldu.',
+     'Öğretmenler Günü vesilesiyle okul idarecileri İlçe Millî Eğitim Müdürümüz Sn. Ayşe Örnek’i ziyaret etti'),
+    ('Prof. Dr. Ali Örnek Seferihisar’da söyleşi yapacak. Herkes davetli.','Prof. Dr. Ali Örnek Seferihisar’da söyleşi yapacak'),
+    ('T.C. Seferihisar Kaymakamlığı duyurusu! Ayrıntılar aşağıda.','T.C. Seferihisar Kaymakamlığı duyurusu'),
+    ('Seferihisar’da 24.11.2026 tarihinde saat 14.30’da tören yapılacak. Katılım açıktır.',
+     'Seferihisar’da 24.11.2026 tarihinde saat 14.30’da tören yapılacak'),
+    ('Seferihisar’da 2. dönem kursları başladı. Kayıtlar sürüyor.','Seferihisar’da 2. dönem kursları başladı'),
+    ('Atatürk Mah. Okul Sok. No. 5 adresindeki okulda Seferihisar fuarı açıldı. Ziyaret ücretsiz.',
+     'Atatürk Mah. Okul Sok. No. 5 adresindeki okulda Seferihisar fuarı açıldı'),
+    # Unchanged boundaries: a real sentence end, a line break, "?" and a final number.
+    ('Seferihisar’da yeni otobüs güzergâhı. Belediye duyurdu.','Seferihisar’da yeni otobüs güzergâhı'),
+    ('Seferihisar’da yeni otobüs güzergâhı\nBelediye duyurdu.','Seferihisar’da yeni otobüs güzergâhı'),
+    ('Seferihisar’da hangi yollar kapalı? Liste aşağıda.','Seferihisar’da hangi yollar kapalı'),
+    ('Seferihisar’da katılımcı sayısı 25. Etkinlik yarın sürecek.','Seferihisar’da katılımcı sayısı 25'),
+])
+def test_caption_title_keeps_abbreviations_and_numbers_inside_the_first_sentence(prose,title):
+    assert reader.caption_title(prose)==title
+
+
+def test_honorific_caption_item_has_a_complete_title(ig_source,at):
+    data=account(at);data['media']['data'][0]['caption']=(
+        '24 Kasım Öğretmenler Günü vesilesiyle Seferihisar okul idarecileri, İlçe Millî Eğitim Müdürümüz '
+        'Sn. Ayşe Örnek’i makamında ziyaret etti. Ziyarette eğitim çalışmaları konuşuldu. #24KasımÖğretmenlerGünü')
+    item=reader.caption_items(data,ig_source,at)[0]
+    assert item['title'].endswith('Sn. Ayşe Örnek’i makamında ziyaret etti') and not item['title'].endswith(' Sn')
