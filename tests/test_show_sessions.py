@@ -6,14 +6,16 @@ from seferihisar.quality import publication_copy_reason
 from seferihisar.schedule import prepare, queue_item, session_card
 from seferihisar.security import validate_state
 
-URL = 'https://biletinial.com/tr-tr/tiyatro/mavis-baba-kelebek-avcisi'
+# The 5 Nov case was a play; theatre is not published since 1 Dec 2026, so a
+# family show with two sessions stands in for it.
+URL = 'https://biletinial.com/tr-tr/etkinlik/mavis-baba-kelebek-avcisi'
 VENUE = 'Seferihisar Çağan Irmak Kültür Merkezi'
 
 
 def session(start, *, venue=VENUE, url=URL):
     begin = parse_date(start)
     return {'kind': 'event', 'title': 'Mavişehir Baba Kelebek Avcısı', 'category': 'festival',
-            'description': 'Çocuklar için tiyatro oyunu.', 'url': url, 'sources': [url],
+            'description': 'Çocuklar için sihirbazlık gösterisi.', 'url': url, 'sources': [url],
             'identity': url + '#session-' + start, 'source_id': 'biletinial', 'source_name': 'Biletinial',
             'start': begin.isoformat(), 'end': begin.replace(minute=45).isoformat(), 'time_known': True,
             'status': 'scheduled', 'location': venue, 'organizer': 'FRK Organizasyon', 'free': None,
