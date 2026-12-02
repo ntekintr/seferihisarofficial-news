@@ -118,9 +118,10 @@ def prepare(store: Store, at: datetime, *, refresh_digests: bool = True):
             from .district import post_reason as district_reason
             from .publication_policy import post_reason
             if outside := district_reason(post, current):
-                # Owner rules (22 Nov, 1 Dec 2026): queued cards of other
-                # districts' power cuts, of theatre and of surveys stay
-                # unpublished, with the reason.
+                # Owner rules (22 Nov, 1 and 2 Dec 2026): queued cards of other
+                # districts' power cuts and theatre, and of surveys, stay
+                # unpublished with the reason; a Seferihisar theatre card
+                # queued as a feed post waits for its story-only rewrite below.
                 store.withhold(post["id"], outside, at.isoformat())
             valid = (not outside and bool(references) and all(item and source_current(item, at, failed) for item in references)
                      and post_reason(store, post, at) is None)
@@ -250,11 +251,16 @@ def queue_item(store: Store, item: dict, kind: str, due: datetime, at: datetime)
     if kind == "reminder_3d" and days != 3:
         title = f"{days} gün kaldı: {event_title(item)}"
     key = digest(f"{item['id']}:{item['revision']}:{kind}")
+    from .district import STORY_ONLY, theatre_like
+    # Owner rule (2 Dec 2026): theatre goes out as a story only.
+    formats = (list(STORY_ONLY) if theatre_like(item)
+               else ["carousel", "story"] if item["kind"] == "event" and item['category'] != 'outage'
+               else ["feed", "story"])
     post = {"id": key, "item_id": item["id"], "revision": item["revision"], "kind": kind,
                  "due_at": due.isoformat(), "title": title, "caption": caption(item, title),
                  "category": editorial_category(item), "source_urls": item["sources"],
                  "slides": [{"title": title, "body": slide_body(item)}],
-                 "created_at": at.isoformat(), "formats": ["carousel", "story"] if item["kind"] == "event" and item['category']!='outage' else ["feed", "story"]}
+                 "created_at": at.isoformat(), "formats": formats}
     if item.get("session_ids"):
         post["session_ids"] = list(item["session_ids"])
     if store.queue(post):
@@ -342,12 +348,12 @@ def prepare_digest(store: Store, at: datetime, kind: str, days: int):
         period = at.strftime("%Y-%m")
         title = "Seferihisar ve Çevresi Etkinlik Takvimi"
     failed = blocked_sources(store)
-    from .district import reason as district_reason
+    from .district import feed_reason
     # Short festivals can remain in an edition after their first day. A long
     # program/annual series is not evidence of a continuous current occurrence.
     upcoming = [e for e in store.items("event")
                 if e["status"] in ("scheduled", "rescheduled")
-                and e['category']!='outage' and district_reason(e) is None
+                and e['category']!='outage' and feed_reason(e) is None
                 and parse_date(e["start"]).date() <= at.date() + timedelta(days=days)
                 and parse_date(e["end"]).date() >= at.date()
                 and (not e.get("time_known") or parse_date(e["end"]) > at)

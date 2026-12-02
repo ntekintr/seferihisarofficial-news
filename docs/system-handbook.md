@@ -474,6 +474,11 @@ o yanıt penceresinde uygun kayıt yok; `partial`: bazı ayrıntılar okunamadı
   kuyruktaki eski kartlar da bekletilir, haftalık/aylık takvim seçmez. Adında
   tiyatro geçen mekândaki konser/festival (Teos Antik Tiyatrosu, Ürkmez Tiyatro
   Salonu) sürer. Ayrıntı: [district-rule.md](district-rule.md).
+- 2 Aralık 2026 (Sahip kararı): "Tiyatro içerikleri de gönderi olarak
+  yayınlanmasın. Sadece story olarak yayınlansın." Seferihisar tiyatrosu
+  `formats: ["story"]` ile story-only kart olur ve kesinti story'leri gibi
+  akışsız gider (günde bir oyun için bir story); başka ilçe tiyatrosu 22 Kasım
+  kuralıyla tutulur; seçkiler tiyatroyu seçmez (`theatre_story_only`).
 
 ## Görsel ve metin kararları
 

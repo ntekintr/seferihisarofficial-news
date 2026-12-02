@@ -1,14 +1,18 @@
-# İçerik kuralı: kesinti yalnız Seferihisar; tiyatro ve anket yok
+# İçerik kuralı: kesinti ve tiyatro yalnız Seferihisar; tiyatro yalnız story; anket yok
 
 22 Kasım 2026 sahip kararı: planlı elektrik kesintilerinden yalnız Seferihisar'a
 ait olanlar paylaşılır. Urla, Güzelbahçe, Menderes/Özdere ve başka ilçe ya da
-illerin kesintileri paylaşılmaz.
+illerin kesintileri paylaşılmaz. Tiyatro yalnız Seferihisar'da sahneleniyorsa
+paylaşılır; başka ilçe tiyatroları paylaşılmaz.
 
 1 Aralık 2026 sahip kararı: "Anketleri ve tiyatroları gönderi olarak paylaşma."
-Tiyatrolar (Seferihisar'da sahnelenenler dahil) ve anketler hiç paylaşılmaz. Bu,
-22 Kasım'daki "tiyatro yalnız Seferihisar'daysa" kuralının yerini alır.
-Etkinlik story'si yalnız akış kartının ardından gittiğinden akış kartı olmayan
-içeriğin story'si de olmaz.
+Anketler hiç paylaşılmaz.
+
+2 Aralık 2026 sahip kararı: "Tiyatro içerikleri de gönderi olarak
+yayınlanmasın. Sadece story olarak yayınlansın." Seferihisar tiyatrosu yalnız
+story olarak gider; akış gönderisi olmaz, haftalık/aylık takvim ve hafta sonu
+seçkilerine girmez. 1–2 Aralık arasındaki "hiç tiyatro yok" kuralının
+(`theatre_excluded`) yerini alır.
 
 Konser, festival, yol ve hava gibi diğer yakın çevre içerikleri eski
 `domain.local` kuralıyla devam eder.
@@ -30,15 +34,26 @@ Kural `seferihisar/district.py` içindedir ve yalnız standart kütüphaneyi kul
   Düzce, Payamlı, Beyler…) tek başına kanıt sayılmaz. "Adnan Menderes Cad." gibi
   cadde/sokak adları ilçe sayılmaz.
 
-## Tiyatro (`theatre_excluded`)
+## Tiyatro
 
-- Tiyatro kategorisindeki her kayıt, Biletinial'ın `/tiyatro/` bölümündeki her
-  sahne gösterisi (çocuk oyunu, interaktif oyun, stand-up) ve metninde
-  tiyatro/müzikal/çocuk oyunu/sahne oyunu geçen etkinlikler tutulur.
+- Tiyatro sayılan: tiyatro kategorisindeki her kayıt, Biletinial'ın `/tiyatro/`
+  bölümündeki her sahne gösterisi (çocuk oyunu, interaktif oyun, stand-up) ve
+  metninde tiyatro/müzikal/çocuk oyunu/sahne oyunu geçen etkinlikler.
 - Adında "tiyatro" geçen bir mekân oyun değildir: Teos Antik Tiyatrosu'ndaki
   konser, Ürkmez Tiyatro Salonu'ndaki festival, açık hava/amfi tiyatrodaki
   etkinlik ve kategorisi yalnız mekân adından "tiyatro" olmuş ören yeri gezisi
-  yayına devam eder.
+  normal içerik olarak (akış + story) devam eder.
+- Yer: etkinlikte mekân belirleyicidir, oyunun tanıtım metnindeki ilçe adı
+  değil. Başka ilçe/il: `theatre_outside_district`; yeri belirsiz:
+  `theatre_location_unconfirmed`. Haberde Seferihisar başlığı belirleyicidir.
+- Seferihisar tiyatrosunun duyuru, 3 gün kala ve aynı gün kartları
+  `formats: ["story"]` ile kuyruğa girer (`publication_policy.story_only`).
+  Elektrik kesintisi story'leri gibi akış gönderisi olmadan, 08:30–21:00
+  arasında `publish_outage_story` ile yayınlanır ve Facebook story'sine aynalanır.
+  Duyuru story'si akış duyurusu gibi saatini (15:00) bekler; bir oyun için günde
+  en çok bir duyuru/hatırlatma story'si çıkar.
+- Akış gönderisine (kart veya seçki) giremeyen tiyatro `feed_reason` içinde
+  `theatre_story_only` ile tutulur.
 
 ## Anket (`survey_excluded`)
 
@@ -48,10 +63,10 @@ Kural `seferihisar/district.py` içindedir ve yalnız standart kütüphaneyi kul
 ## Kuyruk
 
 Her çalışmada `schedule.prepare` hazır ve tutulmuş kartları yeniden değerlendirir.
-Kural öncesinde kuyruğa girmiş kartlar `blocked_source` olur ve sebep kodu
-`withheld` tablosuna yazılır; sonraki çalışmalar onları serbest bırakmaz.
-`post_reason` aynı denetimi yayın anında, Facebook aynası `current_post` içinde
-tekrarlar. Haftalık/aylık takvim ve hafta sonu seçkileri bu kayıtları hiç
-seçmez. Durum dosyasına elle yazılmaz. Eski `theatre_outside_district` ve
-`theatre_location_unconfirmed` kodları geçmiş çalışma kayıtlarında geçerli
-durum olarak kalır.
+Kural dışı kartlar `blocked_source` olur ve sebep kodu `withheld` tablosuna
+yazılır; sonraki çalışmalar onları serbest bırakmaz. 2 Aralık öncesinde akış
+kartı olarak kuyruğa girmiş Seferihisar tiyatro kartı bir çalışma boyunca
+`theatre_story_only` ile bekler, aynı çalışmada story-only karta dönüştürülür ve
+sonraki denetimde yeniden hazır olur. `post_reason` aynı denetimi yayın anında,
+Facebook aynası `current_post` içinde tekrarlar. Durum dosyasına elle yazılmaz.
+`theatre_excluded` kodu 1–2 Aralık çalışma kayıtlarında geçerli durum olarak kalır.
