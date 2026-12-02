@@ -19,9 +19,10 @@ STATUSES = frozenset(('complete', 'published', 'already_published', 'outside_win
     'duplicate_story', 'stale_parent', 'owner_excluded', 'awaiting_content_visual',
     # Owner district rule (22 Nov 2026); a held card, never a failure.
     'outage_outside_district', 'outage_mixed_districts',
-    'theatre_outside_district', 'theatre_location_unconfirmed',  # before 1 Dec 2026
-    # Owner rule, 1 Dec 2026: no theatre, no surveys; a held card, never a failure.
-    'theatre_excluded', 'survey_excluded',
+    'theatre_outside_district', 'theatre_location_unconfirmed',
+    # Owner rules, 1 and 2 Dec 2026: no surveys; theatre as a story only
+    # (theatre_excluded: 1–2 Dec 2026). A held card, never a failure.
+    'theatre_excluded', 'survey_excluded', 'theatre_story_only',
     # 26 Nov 2026: a prepared card still showing a retired free AI scene waits
     # for the next research render; never a failure.
     'article_scene_retired'))

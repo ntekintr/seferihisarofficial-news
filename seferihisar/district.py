@@ -1,12 +1,17 @@
-"""Owner content rules: power cuts only in Seferihisar; no theatre, no surveys.
+"""Owner content rules: power cuts and theatre only in Seferihisar, theatre
+only as a story, no surveys.
 
 22 Nov 2026: "Seferihisar için planlı elektrik kesintileri sadece Seferihisar
 için olanlar paylaşılsın urla Güzelbahçe vs olmasın. Tiyatro Seferihisar da
 varsa paylaşılsın başka ilçe tiyatroları vs paylaşılmasın."
 
-1 Dec 2026, replacing the theatre half: "Anketleri ve tiyatroları gönderi
-olarak paylaşma." Stage shows and surveys are not published anywhere; an
-event's story only follows its feed card, so no feed means no story either.
+1 Dec 2026: "Anketleri ve tiyatroları gönderi olarak paylaşma." Surveys are
+not published anywhere.
+
+2 Dec 2026, on theatre: "Tiyatro içerikleri de gönderi olarak yayınlanmasın.
+Sadece story olarak yayınlansın." A Seferihisar stage show gets story-only
+cards (`STORY_ONLY`), like a power cut; it never takes a feed post and never
+appears in a feed digest. Another district's theatre stays unpublished.
 
 Other nearby content (concerts, festivals, roads, weather) keeps the existing
 `domain.local` rule. An unclear place is not published (safe side).
@@ -59,7 +64,10 @@ THEATRE_VENUE = re.compile(r'\bantik tiyatro\w*|\btiyatro salon\w*|\ba[cç]ik ?h
 SURVEY_TEXT = re.compile(r'\banket\w*|\bkamuoyu ara[sş]tirma\w*|\bmemnuniyet ara[sş]tirma\w*')
 
 REASONS = ('outage_outside_district', 'outage_mixed_districts',
-           'theatre_excluded', 'survey_excluded')
+           'theatre_outside_district', 'theatre_location_unconfirmed',
+           'theatre_story_only', 'survey_excluded')
+# The `formats` of a card that goes out as a story and never as a feed post.
+STORY_ONLY = ('story',)
 
 
 def _words(values):
@@ -140,8 +148,25 @@ def _outage_reason(item):
     return None
 
 
+def _theatre_reason(item):
+    if item.get('kind') == 'event':
+        # The venue decides; a district named in the play's blurb does not.
+        text = item.get('location') or ''
+    else:
+        # News: a Seferihisar headline decides; otherwise the whole text.
+        title = item.get('title', '')
+        if seferihisar(title) and not foreign(title):
+            return None
+        text = title + '\n' + (item.get('description') or '')
+    if foreign(text):
+        return 'theatre_outside_district'
+    if not seferihisar(text):
+        return 'theatre_location_unconfirmed'
+    return None
+
+
 def reason(item: dict | None) -> str | None:
-    """Why an item is outside the owner's content rules, or None."""
+    """Why an item is not published at all under the owner's rules, or None."""
     if not item:
         return None
     if survey_like(item):
@@ -149,8 +174,15 @@ def reason(item: dict | None) -> str | None:
     if outage_notice(item):
         return _outage_reason(item)
     if theatre_like(item):
-        return 'theatre_excluded'
+        return _theatre_reason(item)
     return None
+
+
+def feed_reason(item: dict | None) -> str | None:
+    """Why an item cannot be part of a feed post (a card or a digest), or None."""
+    if found := reason(item):
+        return found
+    return 'theatre_story_only' if item and theatre_like(item) else None
 
 
 def scope(item: dict) -> dict:
@@ -174,9 +206,14 @@ def scope(item: dict) -> dict:
 
 
 def post_reason(post: dict, items: dict[str, dict]) -> str | None:
-    """A queued card for, or a digest naming, an out-of-district item."""
+    """A queued card for, or a digest naming, an item outside the owner's rules.
+
+    A theatre card queued as a feed post before 2 Dec 2026 is held until the
+    next run rewrites it as a story-only card; a digest naming theatre is held.
+    """
     from .schedule import post_references
+    story = tuple(post.get('formats') or ()) == STORY_ONLY
     for item in post_references(post, items):
-        if found := reason(item):
+        if found := (reason(item) if story else feed_reason(item)):
             return found
     return None
