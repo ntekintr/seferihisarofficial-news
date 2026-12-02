@@ -102,13 +102,19 @@ def test_event_timestamp_is_never_used_as_show_date(ig_source,at):
 
 @pytest.mark.parametrize('caption',[
     'Urla tiyatro gösterisine katılın! Tarih: 14.10.2026\nSaat: 20:00\nYer: Urla Kültür Merkezi',
-    # 1 Dec 2026: no theatre and no surveys, Seferihisar ones included.
-    'Seferihisar tiyatro gösterisine katılın! Tarih: 14.10.2026\nSaat: 20:00\nYer: Seferihisar Kültür Merkezi',
+    # 1 Dec 2026: no surveys, Seferihisar ones included.
     'Seferihisar Belediyesi memnuniyet anketimize katılın! Bağlantı profilimizde.',
 ])
-def test_theatre_and_survey_from_instagram_are_not_read(ig_source,at,caption):
+def test_other_district_theatre_and_surveys_from_instagram_are_not_read(ig_source,at,caption):
     data=account(at);data['media']['data'][0]['caption']=caption
     assert reader.caption_items(data,ig_source,at)==[]
+
+
+def test_seferihisar_theatre_from_instagram_is_read_for_a_story(ig_source,at):
+    # 2 Dec 2026: Seferihisar theatre goes out, as a story only.
+    data=account(at);data['media']['data'][0]['caption']='Seferihisar tiyatro gösterisine katılın! Tarih: 14.10.2026\nSaat: 20:00\nYer: Seferihisar Kültür Merkezi'
+    [item]=reader.caption_items(data,ig_source,at)
+    assert item['kind']=='event' and item['location']=='Seferihisar Kültür Merkezi'
 
 
 def public_manifest(source,at):
