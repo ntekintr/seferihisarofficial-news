@@ -24,6 +24,13 @@ Kaynak adı ve adresi **yalnız açıklamadadır**. Karta otomatik kaynak veya
 notu konmaz. Bu, kaynağın haber konusu olarak AI'dan bahseden gerçek metnini
 silme kuralı değildir. Etiketler küçük harfli ve içerikle ilgili olmalıdır.
 
+3 Aralık 2026 (Sahip: "Tamam etiket ile başla"): karta ve açıklamaya yazı
+eklenmez; bunun yerine üretilmiş sahne taşıyan (`illustration_keys` dolu) her
+Instagram gönderisi kapsayıcı oluşturulurken `is_ai_generated=true` gönderir ve
+Instagram kendi "AI info" etiketini gösterir (Meta değişiklik günlüğü, 22 Haziran
+2026). Carousel'de yalnız ana kapsayıcıya konur; alt öğelerde Meta hata verir.
+Story ve Facebook aynası için belgede bu parametre yoktur; o istekler değişmedi.
+
 19 Ekim 2026 kullanıcı kuralı: haber, etkinlik, kesinti, hatırlatma/güncelleme ve
 takvim gönderilerinde **“Detaylar açıklamada.” ilk kartın içerik metninin hemen
 altında** yer alır. Bu mesaj için ayrı bir görsel/slayt oluşturulmaz. Gerçek
