@@ -67,19 +67,27 @@ class Instagram:
             time.sleep(2)
         raise RuntimeError("Meta media processing timed out")
 
-    def container(self, images: list[str], caption: str, story: bool) -> str:
+    def container(self, images: list[str], caption: str, story: bool, ai_generated: bool = False) -> str:
+        # Meta's AI info label (changelog 22 Jun 2026) is documented for feed
+        # containers; on a carousel only the parent may carry it, never a child.
+        label = {"is_ai_generated": "true"} if ai_generated and not story else {}
         if story:
             value = self.call(f"{self.account}/media", image_url=images[0], media_type="STORIES")["id"]
         elif len(images) == 1:
-            value = self.call(f"{self.account}/media", image_url=images[0], caption=caption)["id"]
+            value = self.call(f"{self.account}/media", image_url=images[0], caption=caption, **label)["id"]
         else:
             children = []
             for image in images[:10]:
                 child = self.call(f"{self.account}/media", image_url=image, is_carousel_item="true")["id"]
                 self.wait(child)
                 children.append(child)
-            value = self.call(f"{self.account}/media", media_type="CAROUSEL", children=",".join(children), caption=caption)["id"]
+            value = self.call(f"{self.account}/media", media_type="CAROUSEL", children=",".join(children), caption=caption, **label)["id"]
         return value
+
+
+def ai_generated(post: dict) -> bool:
+    """A post showing any generated illustration discloses it to Instagram."""
+    return bool(post.get("illustration_keys"))
 
 
 def publish_one(store: Store, at: datetime, site_url: str, assets: dict[str, dict], story: bool = False, adapter=None, checkpoint=None, *, target_id: str | None = None, paired_story: bool = False, exclude_event_ids: set[str] | None = None, editorial: bool = False, require_visual_review: bool = False, requested: bool = False, evening_only: bool = False, immediate: bool = False) -> dict:
@@ -190,7 +198,7 @@ def publish_one(store: Store, at: datetime, site_url: str, assets: dict[str, dic
     # If the runner then dies, the next run sees 'publishing' and cannot resend.
     saved_before_publish()
     try:
-        container = api.container(urls, post["caption"], story)
+        container = api.container(urls, post["caption"], story, ai_generated=ai_generated(post))
         with store.db:
             store.db.execute("UPDATE posts SET container_id=? WHERE id=?", (container, post["id"]))
     except (requests.RequestException, RuntimeError, KeyError, ValueError) as exc:
