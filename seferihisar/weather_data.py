@@ -18,6 +18,9 @@ RESULTS = {'prepared', 'published', 'already_published', 'outside_window', 'disa
            'source_timeout', 'source_tls_failed', 'source_http_error', 'source_connection_failed', 'source_robots_denied',
            'forecast_text_review_required', 'forecast_text_unreadable'}
 STATES = {'prepared', 'blocked', 'publishing', 'published', 'uncertain'}
+# 08:00 Turkish time stays the target. When GitHub drops or delays the morning
+# runs, the same day's story may still go out once until this hour (exclusive).
+PUBLISH_START_HOUR, PUBLISH_END_HOUR = 8, 12
 
 
 def validate_forecast(value):

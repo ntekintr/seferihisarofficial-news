@@ -354,8 +354,10 @@ o yanıt penceresinde uygun kayıt yok; `partial`: bazı ayrıntılar okunamadı
   eski yayın veya günlük sınır artışı yoktur.
 - Hava story'si bağımsız, günde bir IG story'dir; Facebook hava yayını yoktur.
   07:35 erken tetikleme ve sabah araştırması yedeği, hazır/geçerli/dağıtılmış
-  kartla en fazla 25 dakika bekleyip 08:00'da yeniden kontrol eder. Yalnız
-  08:00–08:59 içinde yayın; 09:00 sonrası telafi yok. MGM kontrolü en fazla
+  kartla en fazla 25 dakika bekleyip 08:00'da yeniden kontrol eder. Hedef
+  08:00; sabah tetikleri düşerse (8 Aralık 2026) aynı gün 11:59'a kadar
+  09:00–11:59 TR araştırmalarından tetiklenen tek geç yayın; 12:00 sonrası
+  telafi yok, önceki günün kartı hiç gönderilmez. MGM kontrolü en fazla
   90 dakika eski olabilir. Boş sıcaklık başka değerle doldurulmaz.
 - Araştırma, yayın ve hava işleri aynı üretim eşzamanlılık grubunu kullanır.
   Bütün SQLite'ı kalıcılaştıran kilidi tablo bazlı birleştirme tasarlamadan

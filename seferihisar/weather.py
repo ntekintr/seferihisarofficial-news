@@ -11,7 +11,7 @@ from pathlib import Path
 import requests
 
 from .domain import TZ, now
-from .weather_data import SITE, SOURCE, asset_id, fresh, validate_forecast
+from .weather_data import PUBLISH_END_HOUR, PUBLISH_START_HOUR, SITE, SOURCE, asset_id, fresh, validate_forecast
 from .weather_copy import VERSION as DISPLAY_VERSION, WeatherTextError, display_condition, reviewed
 from .brand import VERSION as BRAND_VERSION
 
@@ -72,7 +72,9 @@ def parse_forecast(html, at):
 
 def refresh_weather(store, at, fetcher=None):
     at = at.astimezone(TZ)
-    if not 6 <= at.hour < 9:
+    # Research keeps the card current through the late window; a recorded
+    # claim below still stops every further source request for the day.
+    if not 6 <= at.hour < PUBLISH_END_HOUR:
         return
     day = at.date().isoformat()
     old = store.rows('SELECT * FROM weather_stories WHERE day=?',(day,))
@@ -209,8 +211,9 @@ def _weather_readiness(store,at,site_url,api):
 
 def publish_weather(store,at,site_url,adapter=None,checkpoint=None):
     at = at.astimezone(TZ)
-    # No late catch-up, old-day replay, feed, or news-slot consumption.
-    if at.hour != 8:
+    # 08:00 target; when GitHub dropped the morning runs, the same day may still
+    # publish once until 11:59. No old-day replay, feed, or news-slot consumption.
+    if not PUBLISH_START_HOUR <= at.hour < PUBLISH_END_HOUR:
         return {'status':'outside_window'}
     from .instagram import Instagram
     api = adapter or Instagram()
@@ -268,7 +271,9 @@ def run_weather(store,site_url,adapter=None,checkpoint=None,*,wait_for_morning=F
     remaining = 25*60
     while True:
         at = clock().astimezone(TZ)
-        if at.date() != target.date() or at < start:
+        # A waiting job only completes the 08:00 hour; a stalled wake-up exits
+        # and leaves any late recovery to a fresh triggered run.
+        if at.date() != target.date() or at < start or at >= target+timedelta(hours=1):
             return {'status':'outside_window'}
         if at >= target:
             break
@@ -305,7 +310,7 @@ def main():
         record_result(store,day,result)
         if target := os.getenv('GITHUB_STEP_SUMMARY'):
             with Path(target).open('a',encoding='utf-8') as out:
-                out.write('### Günlük hava durumu story\n\n'+json.dumps(result)+'\n\nHazır kartla 07:35–07:59 erken bekleme; 08:00 Türkiye saati hedeflenir. Gecikme yedeği yalnız 08:00–08:59; günde bir story.\n')
+                out.write('### Günlük hava durumu story\n\n'+json.dumps(result)+'\n\nHazır kartla 07:35–07:59 erken bekleme; 08:00 Türkiye saati hedeflenir. Gecikme yedeği yalnız aynı gün 08:00–11:59; günde bir story.\n')
         print(json.dumps(result))
         # A card still deploying is retried by the next run in the window; a day
         # that ends unpublished is reported once by ops_watch (weather_missing).

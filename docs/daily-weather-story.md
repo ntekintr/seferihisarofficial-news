@@ -15,8 +15,9 @@ rüzgâr veya anlık sıcaklık bu tablodan tahmin edilmez. Görseldeki değerle
 günlük tahminin en düşük/en yüksek değerleridir. Kaynak adı/adresi panelde
 saklanır; kullanıcının mevcut tercihiyle story görselinde kaynak yazısı yoktur.
 
-Normal bulut araştırması 06:00–08:59 arasında tahmini hazırlayıp story kartını
-Pages'e dağıtır. Robots ve TLS denetimleri korunur. Yayın anında aynı gün,
+Normal bulut araştırması 06:00–11:59 arasında tahmini hazırlayıp story kartını
+Pages'e dağıtır (o günün story'si için yayın iddiası kaydedildikten sonra MGM'ye
+yeni istek yapılmaz). Robots ve TLS denetimleri korunur. Yayın anında aynı gün,
 08:00'ı kapsayan açık kaynak geçerliliği, 90 dakikalık son başarılı kontrol,
 son kontrolün başarısı ve canlı Pages manifesti/görsel eşleşmesi zorunludur.
 Kaynak bulunamaz veya tarihler doğrulanamazsa hava durumu uydurulmaz.
@@ -31,7 +32,22 @@ korunur. 08:00'da kaynak geçerliliği, güncellik, hazırlık kaydı ve canlı 
 eşleşmesi yeniden kontrol edilir; ardından mevcut tek günlük yayın yolu kullanılır.
 07:35'ten önceki işler beklemez. Yeni kaynak isteği veya görsel üretimi bu beklemenin
 parçası değildir. GitHub kuyruğu veya Meta erişimi nedeniyle tam dakika garanti
-değildir; 09:00 ve sonrasında gecikmiş hava durumu story'si gönderilmez.
+değildir.
+
+Aynı gün geç yedek (8 Aralık 2026): GitHub zamanlayıcısı o sabah 02:43–11:37
+arasında hiç araştırma çalıştırmadı, hava zamanlamaları da hiç ateşlenmedi; story
+çıkmadı. Bu yüzden hedef 08:00 kalır, ama sabah tetikleri düşer veya gecikirse
+aynı günün story'si **11:59'a kadar** bir kez yayımlanabilir. Geç yedeği,
+oluşturulma zamanı 06:00–08:59 UTC (09:00–11:59 TR) olan başarılı ana dal
+araştırmaları tetikler; yeni cron veya elle tetikleme eklenmez. Geç yayında da
+aynı kapılar geçerlidir: tahmin aynı güne ait ve 08:00'ı kapsamalı, son başarılı
+MGM kontrolü yayın anından en fazla 90 dakika eski olmalı, kart Pages'te
+sunuluyor olmalı, gün için `publishing`/`published`/`uncertain` kaydı olmamalı.
+Gün içinde yeni MGM bülteni 08:00'ı kapsamıyorsa kayıt engellenir, tahmin
+uydurulmaz. 07:35–07:59 bekleyen iş yalnız 08:00 saatini tamamlar; uyanışı
+09:00'ı geçerse çıkar ve geç yayını yeni tetiklenen işe bırakır. 12:00 ve
+sonrasında story gönderilmez; önceki günün kartı hiçbir zaman yayımlanmaz.
+`ops_watch` `weather_missing` uyarısını 12:20'den sonra açar.
 Bilgisayarın açık olması gerekmez. Yeni anahtar/izin veya ücretli servis yoktur.
 
 1080×1920 kart sıcak açık zemin, sabit logo/renkler, ince şerit, tarihle birlikte

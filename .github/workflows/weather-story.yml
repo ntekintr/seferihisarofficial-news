@@ -17,7 +17,12 @@ jobs:
        (github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_branch == 'main' &&
         github.event.workflow_run.head_repository.full_name == github.repository &&
-        (contains(github.event.workflow_run.created_at, 'T04:') || contains(github.event.workflow_run.created_at, 'T05:'))))
+        (contains(github.event.workflow_run.created_at, 'T04:') || contains(github.event.workflow_run.created_at, 'T05:') ||
+         contains(github.event.workflow_run.created_at, 'T06:') || contains(github.event.workflow_run.created_at, 'T07:') ||
+         contains(github.event.workflow_run.created_at, 'T08:'))))
+    # Research runs created 06:00-08:59 UTC (09:00-11:59 TR) are the late backup
+    # when GitHub drops or delays the morning runs; the code still publishes at
+    # most once per day and only a fresh, deployed card for the same day.
     # Job-level lock: a skipped run never enters the queue, so it cannot evict
     # the one pending real job (31 Oct: weather lost to skipped pharmacy runs).
     concurrency:
