@@ -9,6 +9,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from .domain import TZ, now, parse_date
+from .weather_data import PUBLISH_END_HOUR
 
 REPO = 'ntekintr/seferihisarofficial-news'
 PANEL = 'https://ntekintr.github.io/seferihisarofficial-news/data.json'
@@ -57,7 +58,8 @@ def evaluate(snapshot, at):
     if snapshot.get('publishing_enabled') is True:
         local = at.astimezone(TZ)
         weather = snapshot.get('weather_story') or {}
-        if (local.hour >= 9 and (local.hour > 9 or local.minute >= 20)
+        end = PUBLISH_END_HOUR  # The same-day late window closes at 12:00.
+        if (local.hour >= end and (local.hour > end or local.minute >= 20)
                 and (weather.get('day') != local.date().isoformat() or weather.get('status') != 'published')):
             problems.append('weather_missing')
         # The pharmacy job no longer fails while its list is still deploying,
