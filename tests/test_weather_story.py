@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import timedelta
 from pathlib import Path
 from unittest.mock import Mock
@@ -89,8 +90,8 @@ def test_refresh_recovery_and_frozen_claims(store,monkeypatch):
     assert before == store.rows('SELECT * FROM weather_stories')
 
 
-@pytest.mark.parametrize('hour',[0,5,9,12,23])
-def test_only_morning_refreshes_and_only_eight_oclock_publishes(store,hour):
+@pytest.mark.parametrize('hour',[0,5,12,13,23])
+def test_only_morning_refreshes_and_only_the_same_day_window_publishes(store,hour):
     forecast = seed(store)
     api = adapter(forecast);fetcher=Mock()
     at=MORNING.replace(hour=hour)
@@ -98,6 +99,70 @@ def test_only_morning_refreshes_and_only_eight_oclock_publishes(store,hour):
     fetcher.get.assert_not_called()
     assert publish_weather(store,at,SITE,api) == {'status':'outside_window'}
     api.container.assert_not_called();api.session.get.assert_not_called()
+
+
+def test_nothing_publishes_before_eight_even_with_a_ready_card(store):
+    forecast=seed(store);api=adapter(forecast)
+    assert publish_weather(store,MORNING-timedelta(minutes=1),SITE,api)=={'status':'outside_window'}
+    api.container.assert_not_called();api.session.get.assert_not_called()
+
+
+@pytest.mark.parametrize('late',['2026-10-16T09:00:00+03:00','2026-10-16T10:37:00+03:00',
+                                 '2026-10-16T11:59:59+03:00','2026-10-16T08:37:00Z'])
+def test_dropped_morning_runs_recover_once_the_same_day_until_noon(store,monkeypatch,late):
+    # 8 Dec 2026: GitHub ran no research between 02:43 and 11:37 TR. A late
+    # research run prepares today's card and the triggered job publishes it once.
+    at=parse_date(late);fetcher=Mock();fetcher.get.return_value=(HTML,SOURCE)
+    monkeypatch.setattr('seferihisar.weather.now',lambda:at)
+    refresh_weather(store,at,fetcher)
+    fetcher.get.assert_called_once()
+    row=store.rows('SELECT * FROM weather_stories')[0]
+    forecast=json.loads(row['forecast'])
+    assert row['status']=='prepared' and forecast['date']=='2026-10-16' and fresh(forecast,at)
+    api=adapter(forecast);claims=[]
+    def checkpoint():
+        validate_state(store.path)
+        claims.append(store.rows('SELECT status FROM weather_stories')[0]['status'])
+    assert run_weather(store,SITE,api,checkpoint,wait_for_morning=True,clock=lambda:at,sleeper=Mock())=={'status':'published'}
+    assert claims==['publishing','publishing','published']
+    assert store.rows('SELECT published_at FROM weather_stories')==[{'published_at':at.astimezone(MORNING.tzinfo).isoformat()}]
+    # Later runs in the window neither publish again nor ask the source again.
+    fetcher.reset_mock()
+    refresh_weather(store,at,fetcher)
+    fetcher.get.assert_not_called()
+    assert publish_weather(store,at,SITE,api)=={'status':'already_published'}
+    assert publish_weather(store,MORNING.replace(hour=12),SITE,api)=={'status':'outside_window'}
+    assert api.container.call_count==1 and api.call.call_count==1
+
+
+def test_late_window_keeps_every_publication_gate(store):
+    late=MORNING.replace(hour=10,minute=30)
+    # A card prepared at 07:40 is too old by 10:30; it is never claimed.
+    forecast=seed(store);api=adapter(forecast)
+    assert publish_weather(store,late,SITE,api)=={'status':'forecast_stale'}
+    # A fresh card that Pages does not serve yet is not claimed either.
+    with store.db:store.db.execute('DELETE FROM weather_stories')
+    forecast=seed(store,parse_forecast(HTML,late-timedelta(minutes=10)));api=adapter(forecast)
+    api.session.head.return_value.status_code=404
+    assert publish_weather(store,late,SITE,api)=={'status':'media_not_deployed'}
+    # Yesterday's card is never published today, and an uncertain claim is never replayed.
+    assert publish_weather(store,late+timedelta(days=1),SITE,adapter(forecast))=={'status':'not_ready'}
+    with store.db:store.db.execute("UPDATE weather_stories SET status='uncertain'")
+    assert publish_weather(store,late,SITE,adapter(forecast))=={'status':'awaiting_resolution'}
+    api.container.assert_not_called()
+    assert store.rows('SELECT status FROM weather_stories')==[{'status':'uncertain'}]
+
+
+def test_late_bulletin_that_no_longer_covers_this_morning_blocks_instead_of_guessing(store,monkeypatch):
+    late=MORNING.replace(hour=11)
+    html=HTML.replace('15.10.2026-18:00','16.10.2026-12:00').replace('16.10.2026-18:00','17.10.2026-06:00')
+    fetcher=Mock();fetcher.get.return_value=(html,SOURCE)
+    monkeypatch.setattr('seferihisar.weather.now',lambda:late)
+    refresh_weather(store,late,fetcher)
+    assert store.rows('SELECT status,last_result FROM weather_stories')==[{'status':'blocked','last_result':'forecast_invalid'}]
+    api=Mock();api.enabled.return_value=True
+    assert publish_weather(store,late,SITE,api)=={'status':'forecast_invalid'}
+    api.container.assert_not_called()
 
 
 def test_claim_is_durable_before_meta_and_one_story_per_day(store):
@@ -207,6 +272,9 @@ def test_workflow_is_cloud_scheduled_trusted_and_serialized():
     assert job['concurrency']=={'group':'seferihisar-production','cancel-in-progress':'false'}
     assert job['environment']=='instagram-production' and job['permissions']=={'contents':'write'}
     assert 'head_repository.full_name == github.repository' in job['if'] and "conclusion == 'success'" in job['if']
+    # Morning research (04-05 UTC) and the same-day late backup (06-08 UTC = 09:00-11:59 TR) only.
+    hours=re.findall(r"contains\(github\.event\.workflow_run\.created_at, 'T(\d\d):'\)",job['if'])
+    assert hours==['04','05','06','07','08']
     assert job['steps'][0]['with']['ref']=='main'
     assert job['timeout-minutes']=='35'
     assert sum(s.get('run')=='python -m seferihisar.weather --wait-for-morning' for s in job['steps'])==1
@@ -350,7 +418,10 @@ def test_early_ready_runner_waits_without_a_claim_then_rechecks_at_eight(store,e
     ('2026-10-16T08:00:00+03:00',True,'published'),
     ('2026-10-16T08:21:00+03:00',True,'published'),
     ('2026-10-16T08:59:59+03:00',True,'published'),
-    ('2026-10-16T09:00:00+03:00',True,'outside_window'),
+    ('2026-10-16T09:00:00+03:00',True,'published'),
+    ('2026-10-16T11:59:59+03:00',True,'published'),
+    ('2026-10-16T12:00:00+03:00',True,'outside_window'),
+    ('2026-10-16T12:00:00+03:00',False,'outside_window'),
 ])
 def test_wait_is_opt_in_bounded_and_preserves_the_existing_publication_window(store,at,wait,status):
     stamp=parse_date(at)

@@ -199,8 +199,10 @@ def test_monitor_distinguishes_empty_sources_from_failure_and_waiting_from_missi
     v['source_health'] = [{'status': 'empty'}] * 10
     assert evaluate(v, at) == []
     v['weather_story'] = {'day': at.date().isoformat(), 'status': 'prepared'}
-    assert 'weather_missing' in evaluate(v, at)
-    assert 'weather_missing' not in evaluate(v, at.replace(hour=8, minute=30))
+    # The same-day late window runs until 12:00; the alert opens after it closes.
+    assert 'weather_missing' not in evaluate(v, at)
+    assert 'weather_missing' not in evaluate(v, at.replace(hour=12, minute=19))
+    assert 'weather_missing' in evaluate(v, at.replace(hour=12, minute=20))
     v['runs'][0]['finished_at'] = (at - timedelta(hours=2)).isoformat()
     assert 'research_stale' in evaluate(v, at)
     v['source_health'] = [{'status': 'failed'}] * 4 + [{'status': 'ok'}] * 6
