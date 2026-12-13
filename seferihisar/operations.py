@@ -23,6 +23,8 @@ STATUSES = frozenset(('complete', 'published', 'already_published', 'outside_win
     # Owner rules, 1 and 2 Dec 2026: no surveys; theatre as a story only
     # (theatre_excluded: 1–2 Dec 2026). A held card, never a failure.
     'theatre_excluded', 'survey_excluded', 'theatre_story_only',
+    # 13 Dec 2026: news set in another province, with no Seferihisar evidence.
+    'news_outside_district',
     # 26 Nov 2026: a prepared card still showing a retired free AI scene waits
     # for the next research render; never a failure.
     'article_scene_retired'))

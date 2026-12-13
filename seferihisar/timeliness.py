@@ -126,6 +126,30 @@ def title_day_passed(item: dict, at: datetime) -> bool:
     return nearest < at.astimezone(TZ).date()
 
 
+EXPIRED = ('expired_news', 'expired_dated_news', 'expired_event', 'expired_service_notice')
+
+
+def deadline_passed(item: dict, at: datetime) -> str | None:
+    """Only the clock: is the news, notice or event over, whatever else holds it?
+
+    `publication_reason` returns the first reason it finds, so a card held for
+    an editorial or owner reason never reached "expired" and sat in the queue:
+    on 13 Dec 2026 four held cards from 14-15 Oct were still `blocked_source`.
+    """
+    expiry = parse_date(item.get('valid_until')) if item.get('valid_until') else None
+    if expiry and expiry <= at:
+        return 'expired_service_notice'
+    if item.get('kind') == 'news':
+        published = parse_date(item.get('published_at'))
+        if published and at - published > timedelta(hours=48):
+            return 'expired_news'
+    elif item.get('kind') == 'event':
+        end = parse_date(item.get('end'))
+        if end and (end <= at if item.get('time_known') else end.date() < at.date()):
+            return 'expired_event'
+    return None
+
+
 def publication_reason(item: dict, at: datetime) -> str | None:
     """Recheck stored items for every destination, including legacy queues."""
     from .publication_policy import owner_exclusion

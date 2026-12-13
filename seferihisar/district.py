@@ -22,7 +22,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlsplit
 
-from .domain import normalized
+from .domain import PLACES, normalized
 
 # Seferihisar district: TÜİK neighbourhood list (citypopulation.de, 2022) plus
 # the Ürkmez/Doğanbey settlements, Akarca (GDZ, Wikipedia) and the Teos site.
@@ -65,7 +65,7 @@ SURVEY_TEXT = re.compile(r'\banket\w*|\bkamuoyu ara[sş]tirma\w*|\bmemnuniyet ar
 
 REASONS = ('outage_outside_district', 'outage_mixed_districts',
            'theatre_outside_district', 'theatre_location_unconfirmed',
-           'theatre_story_only', 'survey_excluded')
+           'theatre_story_only', 'survey_excluded', 'news_outside_district')
 # The `formats` of a card that goes out as a story and never as a feed post.
 STORY_ONLY = ('story',)
 
@@ -75,6 +75,10 @@ def _words(values):
 
 
 _EVIDENCE, _OWN, _FOREIGN = _words(EVIDENCE), _words(OWN_COMPOUNDS), _words(FOREIGN)
+_PROVINCES = _words(PROVINCES)
+_PLACES = _words(PLACES)
+SERVICE_CATEGORIES = ('weather',)
+SERVICE_SOURCES = ('mgm', 'afad')
 
 
 def _has(value, names):
@@ -85,11 +89,11 @@ def seferihisar(text: str) -> bool:
     return _has(normalized(text or ''), _EVIDENCE)
 
 
-def foreign(text: str) -> bool:
+def foreign(text: str, names=None) -> bool:
     value = normalized(text or '')
     for own in _OWN:
         value = re.sub(r'\b' + re.escape(own) + r'\b', ' ', value)
-    for name in _FOREIGN:
+    for name in (_FOREIGN if names is None else names):
         for match in re.finditer(r'\b' + re.escape(name) + r'\b', value):
             before, after = value[:match.start()].split()[-1:], value[match.end():]
             if before == ['adnan'] or re.match(r'\s+' + STREET, after):
@@ -165,6 +169,28 @@ def _theatre_reason(item):
     return None
 
 
+def _news_place_reason(item):
+    """A news story set in another province, with no Seferihisar evidence.
+
+    13 Dec 2026: a national feed's Tekirdağ story ("Tekirdağ'da Roman çocuk ve
+    gençlere yönelik gölge mentörlük programı") passed `domain.local` because
+    a person in it is called Özdere, a Menderes locality. A story that names
+    Seferihisar keeps the existing rule; nearby İzmir news (Urla, Güzelbahçe…)
+    keeps `domain.local`; only another province with no Seferihisar evidence is
+    held. Streets named after a place ("Adnan Menderes Cad.") do not count.
+    `domain.PLACES` (Akarca, …) is Seferihisar evidence too. Official weather
+    warnings and AFAD records name several provinces by design and keep their
+    own readers' rules.
+    """
+    if item.get('kind') != 'news' or item.get('category') in SERVICE_CATEGORIES \
+            or item.get('source_id') in SERVICE_SOURCES:
+        return None
+    text = (item.get('title') or '') + '\n' + (item.get('description') or '')
+    if seferihisar(text) or _has(normalized(text), _PLACES) or not foreign(text, _PROVINCES):
+        return None
+    return 'news_outside_district'
+
+
 def reason(item: dict | None) -> str | None:
     """Why an item is not published at all under the owner's rules, or None."""
     if not item:
@@ -175,7 +201,7 @@ def reason(item: dict | None) -> str | None:
         return _outage_reason(item)
     if theatre_like(item):
         return _theatre_reason(item)
-    return None
+    return _news_place_reason(item)
 
 
 def feed_reason(item: dict | None) -> str | None:
