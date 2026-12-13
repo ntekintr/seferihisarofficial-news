@@ -171,7 +171,9 @@ def test_unread_detail_page_never_falls_back_to_the_feed_entry():
 
 def test_shisarbel_is_read_like_the_other_instagram_sources():
     source, peer = SOURCES['instagram-seferihisar-belediye'], SOURCES['instagram-life']
-    assert {k for k in source} == {k for k in peer}
+    # Panel notes (13 Dec 2026) describe a reader; they do not change how it reads.
+    notes = {'alternative_sources', 'quiet_acknowledged'}
+    assert {k for k in source} - notes == {k for k in peer} - notes
     assert username(source) == 'shisarbel' and source['verified_profile_link'] == 'https://seferihisar.bel.tr/'
     assert source in instagram_sources(SOURCES.values())
     # The web crawler never gains Instagram as a host.
@@ -182,7 +184,9 @@ def test_district_education_instagram_is_read_like_the_other_instagram_sources()
     # 30 Nov 2026: seferihisar.meb.gov.tr links @seferihisarilcemilliegitim in its
     # header and footer. The Kaymakamlık site shows no Instagram link, so none is added.
     source, peer = SOURCES['instagram-seferihisar-mem'], SOURCES['instagram-seferihisar-belediye']
-    assert {k for k in source} == {k for k in peer}
+    # Panel notes (13 Dec 2026) describe a reader; they do not change how it reads.
+    notes = {'alternative_sources', 'quiet_acknowledged'}
+    assert {k for k in source} - notes == {k for k in peer} - notes
     assert username(source) == 'seferihisarilcemilliegitim'
     assert source['verified_profile_link'] == 'https://seferihisar.meb.gov.tr/'
     assert source in instagram_sources(SOURCES.values()) and len(instagram_sources(SOURCES.values())) <= 20

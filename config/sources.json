@@ -65,7 +65,8 @@
     "title_selector": ".panel-heading h3",
     "published_date_selector": ".panel-heading > span",
     "body_text_fallback": true,
-    "quiet_acknowledged": "1 Kasım 2026'dan beri bulut sunucularından her turda zaman aşımı; yerel okuma 200 ve okuyucu çalışıyor. Engel aşılmaz."
+    "quiet_acknowledged": "1 Kasım 2026'dan beri bulut sunucularından her turda zaman aşımı; yerel okuma 200 ve okuyucu çalışıyor. Engel aşılmaz.",
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun 100'ünde zaman aşımı; aynı sayfa Türkiye bağlantısından 0,2 sn'de 200 döndü. Sunucu GitHub bulut adreslerini yanıtlamıyor; engel aşılmaz, okuyucu artan beklemeyle denenir."
   },
   {
     "id": "izsu",
@@ -321,7 +322,8 @@
     "trusted": true,
     "access": "robots",
     "max_pages": 6,
-    "follow_feed_details": false
+    "follow_feed_details": false,
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir."
   },
   {
     "id": "urla-ada-haber",
@@ -333,7 +335,8 @@
     "access": "robots",
     "max_pages": 6,
     "follow_feed_details": false,
-    "transient_retries": 1
+    "transient_retries": 1,
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir."
   },
   {
     "id": "seferihisar-esnaf",
@@ -362,11 +365,12 @@
     "name": "TeosFest",
     "url": "https://www.teosfest.com/tr/feed/",
     "kind": "rss",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "max_pages": 6,
-    "follow_feed_details": false
+    "follow_feed_details": false,
+    "disabled_reason": "13 Aralık 2026: teosfest.com alan adı yalnız bir park sayfasına (/lander) yönleniyor; /tr/feed/ ve /feed/ HTML döndürüyor, site haritasında yalnız /lander var. Festivalin yeni resmî adresi doğrulanmadan okuyucu kapalı; park alan adı okunmaz."
   },
   {
     "id": "izmir-art",
@@ -496,7 +500,12 @@
     "trusted": true,
     "access": "api",
     "instagram_username": "shisarbel",
-    "verified_profile_link": "https://seferihisar.bel.tr/"
+    "verified_profile_link": "https://seferihisar.bel.tr/",
+    "alternative_sources": [
+      "seferihisar-belediye",
+      "seferihisar-duyurular"
+    ],
+    "quiet_acknowledged": "13 Aralık 2026: son 100 turun 99'unda Business Discovery bu hesabı okuyamadı (instagram_source_unavailable). Belediyenin sitesi hâlâ @shisarbel adresini gösteriyor; hesap türü veya erişimi API ile okunamıyor. Yeni izin/anahtar istenmez. Belediyenin web haberleri (seferihisar-belediye) ve duyuruları (seferihisar-duyurular) ayrı okuyucularla her turda okunuyor."
   },
   {
     "id": "instagram-urla",
@@ -670,7 +679,8 @@
     "trusted": true,
     "access": "robots",
     "program_title": "Barbaros Oyuk Festivali",
-    "program_location": "Barbaros, Urla"
+    "program_location": "Barbaros, Urla",
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir."
   },
   {
     "id": "izmir-valilik",
@@ -696,7 +706,8 @@
     "enabled": true,
     "trusted": true,
     "access": "robots",
-    "max_pages": 4
+    "max_pages": 4,
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir."
   },
   {
     "id": "instagram-teos",
@@ -716,7 +727,8 @@
     "kind": "rss",
     "enabled": true,
     "trusted": true,
-    "access": "robots"
+    "access": "robots",
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir."
   },
   {
     "id": "bubilet-bademler",
@@ -804,7 +816,8 @@
     "published_date_format": "dotted_slash",
     "body_text_fallback": true,
     "strict_article_fields": true,
-    "prefer_headline_category": true
+    "prefer_headline_category": true,
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun 100'ünde zaman aşımı; aynı sayfa Türkiye bağlantısından 1 sn'de 200 döndü. Sunucu GitHub bulut adreslerini yanıtlamıyor; engel aşılmaz, okuyucu artan beklemeyle denenir."
   },
   {
     "id": "izmir-orman",
