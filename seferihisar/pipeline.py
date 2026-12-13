@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import tempfile
+import time
 import xml.etree.ElementTree as ET
 import requests
 from datetime import datetime, timedelta
@@ -72,10 +73,18 @@ def run(db_path: Path, public_dir: Path, sources_path: Path, at: datetime | None
                     errors.append({'source_id':row['source_id'], 'code':row['code']})
             fetcher = Fetcher(sources)
             tracked = [e for e in store.items("event") if parse_date(e["start"]).date() >= at.date() - timedelta(days=1)]
+            from .source_backoff import DEFERRED, plan as backoff_plan, skip as backoff_skip
+            backoff = backoff_plan(store, sources)
+            started = time.monotonic()
             for source in sources:
                 if not source.get("enabled") or source.get("access") not in ("robots", "api", "licensed"):
                     continue
                 if source.get('kind') == 'instagram_api':
+                    continue
+                if backoff_skip(backoff.get(source['id']), time.monotonic() - started):
+                    # A reader in a timeout streak waits; its last real check
+                    # stays in source_health. Not a new failure, not a bypass.
+                    errors.append({'source_id': source['id'], 'code': DEFERRED})
                     continue
                 try:
                     found, discovered, detail_errors = collect_source(source, fetcher, tracked)
@@ -283,6 +292,8 @@ def _export(store: Store, public_dir: Path, sources: list[dict], at: datetime, d
     from .operations import summary, quiet_sources
     snapshot['operations'] = summary(store, at)
     snapshot['quiet_sources'] = quiet_sources(store, sources, at)
+    from .source_backoff import unreadable
+    snapshot['unreadable_sources'] = unreadable(store, sources, at)
     from .factory import summary as factory_summary
     snapshot['factory'] = factory_summary(store, at)
     if not demo:
