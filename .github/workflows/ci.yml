@@ -18,9 +18,13 @@ jobs:
           cache: pip
       - run: python -m pip install -e '.[test]'
       - name: Install and verify local illustration text checker
+        # One retry after a package-mirror error (exit 100), as in the research job.
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-tur
+          for attempt in 1 2; do
+            sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-tur && break
+            [ "$attempt" = 2 ] && exit 1
+            sleep 30
+          done
           tesseract --version
       - run: python -m pytest -q
       - name: Keep synthetic native OCR regression image when validation fails
@@ -54,7 +58,13 @@ jobs:
       - run: python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e '.[test,visual]'
       - run: python -m seferihisar.visual_match --download
-      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-tur
+      # 13 Dec 2026: this step exited 100 once on a package mirror; one retry.
+      - run: |
+          for attempt in 1 2; do
+            sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-tur && exit 0
+            [ "$attempt" = 2 ] || sleep 30
+          done
+          exit 1
       - name: Actual model regression on reviewed photo crops
         env:
           RUN_VISUAL_NATIVE: 'true'
