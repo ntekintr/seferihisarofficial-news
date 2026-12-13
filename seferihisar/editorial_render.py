@@ -21,6 +21,9 @@ LEFT, RIGHT = 80, 1000
 # fit step down once; a shortened summary stays at its size.
 SCALE = {'heading': (52, 44), 'date': (34,), 'details': (30, 28), 'summary': (30,), 'note': (26,), 'label': (28, 24)}
 MAX_HERO_GROWTH = 240
+# v4 cards without a picture: the summary takes the largest size that shows it
+# whole, and the label, heading and summary are centred between header and footer.
+CENTERED_SUMMARY = (40, 38, 36, 34, 32, 30)
 # Claimed v1 cards keep the per-card fitting they were published with.
 FITTED_SCALE = {'heading': (76, 70, 64, 58, 54, 50, 46, 42), 'date': (40, 36, 34, 32, 30),
                 'details': (36, 34, 32, 30, 28), 'summary': (40, 38, 36, 34, 32, 30),
@@ -33,28 +36,32 @@ class TextFields:
     def __init__(self, draw):
         self.draw = draw
         self.bounds = []
+        # 'lt' places each line by its own ink top, so a line starting with
+        # İ, Ü or Ç sits higher than its neighbours. v4 cards without a picture
+        # use the ascender line ('la') for an even rhythm; others keep 'lt'.
+        self.anchor = 'lt'
 
     def line(self, value, x, y, size, color, role, box, bold=False):
         face = font(size, bold)
         ensure_glyphs(value, face)
-        bounds = self.draw.textbbox((x, y), value, font=face, anchor='lt')
+        bounds = self.draw.textbbox((x, y), value, font=face, anchor=self.anchor)
         # Some glyphs (for example a bold y) have a negative left bearing.
         # Align the actual ink with the field rather than clipping that glyph.
         if bounds[0] < box[0]:
             x += box[0] - bounds[0]
-            bounds = self.draw.textbbox((x, y), value, font=face, anchor='lt')
+            bounds = self.draw.textbbox((x, y), value, font=face, anchor=self.anchor)
         # Right-aligned text is placed by its advance, which can round past the
         # field. Ten-page cards failed this way on Linux text layout.
         if bounds[2] > box[2]:
             x -= bounds[2] - box[2]
-            bounds = self.draw.textbbox((x, y), value, font=face, anchor='lt')
+            bounds = self.draw.textbbox((x, y), value, font=face, anchor=self.anchor)
         l, t, r, b = bounds
         if l < box[0] or t < box[1] or r > box[2] or b > box[3] or l >= r or t >= b:
             raise TextRenderError('Editorial text exceeds its reserved field')
         for old, _ in self.bounds:
             if max(l, old[0]) < min(r, old[2]) and max(t, old[1]) < min(b, old[3]):
                 raise TextRenderError('Editorial text fields overlap')
-        self.draw.text((x, y), value, font=face, fill=color, anchor='lt')
+        self.draw.text((x, y), value, font=face, fill=color, anchor=self.anchor)
         self.bounds.append((bounds, role))
 
     def block(self, value, box, sizes, role, *, bold=False, color=BODY, complete=False, heading=False, max_lines=None):
@@ -122,6 +129,24 @@ def _event_body(value):
     return '\n'.join(venues + fees + organizers)
 
 
+def _centre(image, fields, first, block_top, area_top, area_bottom):
+    """Move the drawn label/heading/summary block to the middle of the ivory area.
+
+    The block is moved as pixels, so every field keeps the size and wrapping
+    that were already checked; only their positions change.
+    """
+    block_bottom = max(bounds[3] for bounds, _ in fields.bounds[first:])
+    offset = ((area_bottom - block_bottom) - (block_top - area_top)) // 2
+    if offset <= 0:
+        return
+    width = image.size[0]
+    block = image.crop((0, block_top, width, block_bottom))
+    ImageDraw.Draw(image).rectangle((0, block_top, width, block_bottom), fill=IVORY)
+    image.paste(block, (0, block_top + offset))
+    fields.bounds[first:] = [((l, t + offset, r, b + offset), role)
+                             for (l, t, r, b), role in fields.bounds[first:]]
+
+
 def editorial_card(title: str, body: str, category: str, target: Path, *, fill_hero=False, **options):
     image, spare = _compose(title, body, category, **options)
     if fill_hero and options.get('illustration') is not None and spare > 0:
@@ -134,8 +159,9 @@ def editorial_card(title: str, body: str, category: str, target: Path, *, fill_h
 
 def _compose(title, body, category, *, story=False, index='', illustration=None, preview=False,
              event_details=False, photo_centering=(0.5, 0.5), story_details=False, source_photo=False,
-             caption_note=False, brand_version=BRAND_VERSION, fixed_scale=True, grow=0):
+             caption_note=False, brand_version=BRAND_VERSION, fixed_scale=True, grow=0, centered=False):
     sizes = SCALE if fixed_scale else FITTED_SCALE
+    centered = centered and illustration is None
     width, height = 1080, 1920 if story else 1350
     top, bottom = (260, 1600) if story else (0, 1260)
     brand_top = bottom - 70
@@ -178,7 +204,15 @@ def _compose(title, body, category, *, story=False, index='', illustration=None,
     if label_width > RIGHT - LEFT:
         raise TextRenderError('Editorial category does not fit')
     draw.rounded_rectangle((LEFT, category_top, LEFT + label_width, category_top + 44), radius=8, fill=ORANGE)
-    fields.line(label, LEFT + 18, category_top + 7, size, NAVY, 'category',
+    label_top = category_top + 7
+    if centered:
+        fields.anchor = 'la'
+        # Centre the cap height in the pill, not the font's line box; dots of
+        # İ and cedillas of Ç/Ş stay outside the measure, as optical centring.
+        _, ink_top, _, ink_bottom = draw.textbbox((0, 0), 'H', font=font(size, True), anchor='la')
+        label_top = category_top + (44 - (ink_bottom - ink_top)) // 2 - ink_top
+    first_field = len(fields.bounds)
+    fields.line(label, LEFT + 18, label_top, size, NAVY, 'category',
                 (LEFT, category_top, RIGHT, category_top + 44), True)
     title_top = category_top + 66
     photo = illustration is not None
@@ -215,11 +249,19 @@ def _compose(title, body, category, *, story=False, index='', illustration=None,
     else:
         # This is an explicitly shortened on-card excerpt, not a rewritten
         # claim. The complete factual text and source remain in the caption.
+        summary_sizes = sizes['summary']
+        if centered:
+            # Largest size that shows the whole excerpt; a long one keeps the
+            # usual size and ellipsis.
+            summary_sizes = tuple(size for size in CENTERED_SUMMARY if size >= sizes['summary'][-1])
         content_end = fields.block(content, (LEFT, y, RIGHT, content_bottom),
-                                   sizes['summary'], 'summary', max_lines=7 if not photo else 5)
+                                   summary_sizes, 'summary', max_lines=7 if not photo else 5)
     if caption_note:
         content_end = fields.block(CAPTION_NOTE, (LEFT, content_end + 12, RIGHT, brand_top - 24 + grow),
                                    sizes['note'], 'note', color=TEAL, complete=True)
+    if centered:
+        _centre(image, fields, first_field, category_top, hero_bottom + 5, brand_top - 8)
+        fields.anchor = 'lt'
     draw.line((LEFT, brand_top - 8, RIGHT, brand_top - 8), fill=TURQUOISE, width=2)
     fields.line('@seferihisarofficial', LEFT, brand_top + 23, 23, IVORY, 'handle',
                 (LEFT, brand_top, RIGHT, bottom), True)

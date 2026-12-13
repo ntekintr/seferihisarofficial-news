@@ -3,8 +3,12 @@
 LEGACY='caption-note-v1'
 FITTED='editorial-cream-v1'
 ONE_SCALE='editorial-cream-v2'
-VERSION='editorial-cream-v3'
-SUPPORTED=(LEGACY,FITTED,ONE_SCALE,VERSION)
+FILLED_HERO='editorial-cream-v3'
+# 13 Dec 2026: a card without a picture centres its label, heading and summary
+# between header and footer, and the summary grows when there is room. Cards
+# with a picture draw exactly as in v3.
+VERSION='editorial-cream-v4'
+SUPPORTED=(LEGACY,FITTED,ONE_SCALE,FILLED_HERO,VERSION)
 CAPTION_NOTE='Detaylar açıklamada.'
 
 
@@ -23,13 +27,20 @@ def inline_note(post):
 def editorial(post):
     # Explicit legacy claims retain their old bytes. New claims retain their
     # selected layout after publication, independent of later defaults.
-    return (post.get('card_layout') in (FITTED,ONE_SCALE,VERSION)
+    return (post.get('card_layout') in (FITTED,ONE_SCALE,FILLED_HERO,VERSION)
             or post.get('status','prepared') in ('prepared','blocked_source'))
 
 
 def filled_hero(post):
     # Short text once left an empty band; the picture now takes that space.
     # Claimed earlier layouts keep the bytes they were published with.
+    return (post.get('card_layout') in (FILLED_HERO,VERSION)
+            or (not post.get('card_layout') and post.get('status','prepared') in ('prepared','blocked_source')))
+
+
+def centered_text(post):
+    # A card without a picture once left its lower half empty. Claimed v3 and
+    # earlier cards keep the bytes they were published with.
     return (post.get('card_layout')==VERSION
             or (not post.get('card_layout') and post.get('status','prepared') in ('prepared','blocked_source')))
 
