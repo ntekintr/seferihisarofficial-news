@@ -45,6 +45,7 @@ işinde `apt-get` 30 saniye sonra, `pip install -e .` adımları (araştırma, I
 kaynakları, geri bildirim ve yayın işi) 20 saniye sonra bir kez daha denenir. Bu adımlar
 yalnız paket kurar; durum geri yükleme, talep (claim) kaydı ve Meta isteğinden
 öncedir. Yayın komutu iş akışında tekrarlanmaz; belirsiz teslim asla yeniden
-gönderilmez. Durum okuma (`state_git restore`) kendi 3/10/30 sn tekrarını zaten yapar.
+gönderilmez. CI'daki iki tesseract kurulumu da (13 Aralık'ta `visual-runtime` aynı
+çıkış kodu 100 ile düştü) 30 saniye sonra bir kez daha denenir. Durum okuma (`state_git restore`) kendi 3/10/30 sn tekrarını zaten yapar.
 
 Testler: `tests/test_queue_hygiene.py`.
