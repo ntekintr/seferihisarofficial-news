@@ -116,3 +116,11 @@ test('service intervals appear with local news only before their verified end',(
  assert.equal(context.displayNews(data,Date.parse('2026-10-15T17:31:00+03:00')).length,1);
 });
 
+
+test('long unreadable sources show their reviewed reason without provider text',()=>{
+ assert.match(label('source_deferred'),/artan bekleme/);
+ assert.match(context.unreadableNote({cloud_blocked:true,acknowledged:true,alternatives:[]}),/engel aşılmaz/);
+ assert.match(context.unreadableNote({cloud_blocked:false,acknowledged:true,alternatives:['seferihisar-belediye',{}]}),/Tamamlayıcı okuyucu: seferihisar-belediye\./);
+ assert.equal(context.unreadableNote({}),'');
+ assert.equal(context.unreadableNote(null),'');
+});
