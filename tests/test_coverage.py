@@ -98,8 +98,10 @@ def test_checked_rss_and_event_sources_are_connected():
     sources={s['id']:s for s in json.loads(Path('config/sources.json').read_text(encoding='utf-8'))}
     assert sources['izsu']['url'].startswith('https://izsu.gov.tr/')
     assert sources['izmir-art']['kind']=='izmir_art' and not sources['izmir-art']['follow_feed_details']
-    for sid in ('seferihisar-life','urla-ada-haber','seferihisar-esnaf','seferihisar-mem','teosfest'):
+    for sid in ('seferihisar-life','urla-ada-haber','seferihisar-esnaf','seferihisar-mem'):
         assert sources[sid]['enabled'] and sources[sid]['kind']=='rss'
+    # 13 Dec 2026: teosfest.com became a parked domain; its reader is off.
+    assert sources['teosfest']['kind']=='rss' and not sources['teosfest']['enabled']
     assert sources['gdz']['enabled'] and sources['gdz']['kind']=='gdz_planned' and sources['biletix']['enabled']
 
 
