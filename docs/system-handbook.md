@@ -24,6 +24,15 @@ yayımlanmıştı; alaka puanı 7'yi geçmişti.
   ilk satırından kesilmiş başlık), `headline_too_short` (3 kelimeden kısa başlık).
   Sayılar `operations.editorial_holds` altında.
 
+### 13 Aralık: kaynak artan bekleme, okunamayan kaynak uyarısı, TeosFest kapatıldı
+
+Art arda zaman aşımı veren okuyucu 2/4/8 tur bekletilir (`source_backoff.py`,
+`source_deferred`); toplama 9 dakikayı geçince son turda düşmüş okuyucular o turu
+atlar. 2 gün hiç okunamayan kaynak panelde `unreadable_sources` ile görünür. eshot,
+izmir-tarim ve aynı turlarda birlikte düşen beş kaynak bulut IP engeli olarak
+işaretlendi (`cloud_blocked`); engel aşılmaz. teosfest.com park alan adı oldu,
+okuyucusu kapandı. Ayrıntı: [kaynak kendini onarma](source-self-healing.md).
+
 ### 16 Kasım: şehir köşesi (tarih gönderileri ve yanıt isteyen story'ler)
 
 Kullanıcı 14 Kasım'da kaynak haberlerinin yanında etkileşim alacak şehir içerikleri
