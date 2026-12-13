@@ -37,8 +37,8 @@
     "name": "TeosFest",
     "url": "https://www.teosfest.com/tr/ana-sayfa/",
     "group": "festival",
-    "status": "connected",
-    "note": "Doğrulanmış adres; kaydın güncelliği ve kapsamı her turda ayrıca kontrol edilir."
+    "status": "retired",
+    "note": "13 Aralık 2026'da okuyucu kapatıldı: teosfest.com alan adı park sayfasına (/lander) yönleniyor, haber akışı yok. Festivalin yeni resmî adresi doğrulanınca yeniden bağlanabilir. Okuyucu ayarı silinmedi."
   },
   {
     "id": "urla-ot",
@@ -314,7 +314,11 @@
     "url": "https://www.instagram.com/shisarbel/",
     "group": "kamu",
     "status": "connected",
-    "note": "Resmî profil belediyenin kendi sitesinden (seferihisar.bel.tr) doğrulandı. Mevcut Meta izinleriyle açık hesap açıklamaları okunur; hesabın erişimi ve son paylaşım tarihi ilk API turunda ölçülür."
+    "note": "Resmî profil belediyenin kendi sitesinden (seferihisar.bel.tr) doğrulandı. Mevcut Meta izinleriyle açık hesap açıklamaları okunur; hesabın erişimi ve son paylaşım tarihi ilk API turunda ölçülür.",
+    "fallback_reader_ids": [
+      "seferihisar-belediye",
+      "seferihisar-duyurular"
+    ]
   },
   {
     "id": "instagram-guzelbahce",
