@@ -44,6 +44,14 @@ dosyalarından gelir. Çalışma sırasında hiçbir metin veya görsel üretilm
 - **Facebook:** Şehir köşesi şimdilik yalnız Instagram'da yayınlanır.
 - **Durdurma:** `seferihisar/city_features.py` içinde `ENABLED = False`.
 
+### 13 Aralık: süresi geçen tutulmuş kart, başka il haberi, kurulum tekrarı
+
+Tutulmuş kart da süresi geçince `expired` olur (`timeliness.deadline_passed`).
+Seferihisar kanıtı olmayan ve başka il geçen haber `news_outside_district` ile tutulur
+(Tekirdağ örneği). Araştırma işinin apt/pip kurulum adımları bir kez daha denenir;
+yayın komutu tekrarlanmaz. Kuyruktaki kesinti kayıtları 14–15 Aralık kesintileri
+içindir, bayat değildir. Ayrıntı: [kuyruk hijyeni](queue-hygiene.md).
+
 ### 15 Kasım: günlük sınır yok, güncel haber bulunduğu turda paylaşılır
 
 Kullanıcı 14 Kasım'da iki fabrika için de kuralı değiştirdi: günlük paylaşım sınırı
