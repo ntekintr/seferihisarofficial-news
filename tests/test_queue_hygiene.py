@@ -131,6 +131,9 @@ def test_install_steps_retry_once_and_the_publish_step_does_not():
     research = Path('.github/workflows/automation.yml').read_text(encoding='utf-8')
     assert 'for attempt in 1 2; do' in research and 'tesseract-ocr tesseract-ocr-tur && exit 0' in research
     assert research.count('python -m pip install -e . || { sleep 20; python -m pip install -e .; }') == 3
+    # CI's two tesseract installs (visual-runtime exited 100 on 13 Dec) retry once too.
+    ci = Path('.github/workflows/ci.yml').read_text(encoding='utf-8')
+    assert ci.count('for attempt in 1 2; do') == 2
     publish = Path('.github/workflows/publish.yml').read_text(encoding='utf-8')
     assert publish.count('python -m pip install -e . || { sleep 20; python -m pip install -e .; }') == 1
     # The publication command itself is never repeated by the workflow.
