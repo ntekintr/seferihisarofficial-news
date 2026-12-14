@@ -4,6 +4,18 @@ Son gözden geçirme: **26 Ekim 2026**. Bu dosya kod haritası ve kalıcı çal�
 notudur. Anlık sağlık/teslim kanıtı zaman damgalı çıktılardan alınır; burada bir
 kez başarılı olması sonraki ay kesintisiz çalışacağı anlamına gelmez.
 
+### 13 Aralık: iki saat sonra fotoğrafsız haber kartı
+
+Sahip kararı ("Tamam hazırlat"): kaynağında fotoğraf bulunmayan haber/duyuru süresi
+dolup düşmesin. Taslak kuyruğa girdikten iki saat sonra hâlâ resim bağlanmamışsa
+markalı, fotoğrafsız bilgi kartıyla çıkabilir (`visual_policy.news_card`,
+`NEWS_CARD_AFTER`). Kart kendi `visual_review` kaydını (içerik özeti + JPEG parmak
+izleri) taşır; yapay zekâ sahnesi kapalı kalır, gerçek fotoğraf sonradan bulunursa
+önceliklidir. Fotoğrafsız kart `editorial-cream-v4` ile etiket/başlık/özet bloğunu
+dikeyde ortalar, kısa özeti büyütür; fotoğraflı kartlar değişmez. Ayrıntı:
+[haber kartı yedeği](news-card-fallback.md). Aşağıdaki
+26 Kasım notundaki "bilgi kartı yayınlanmadığından" cümlesinin yerini alır.
+
 ### 26 Kasım: serbest yapay zekâ sahnesi kapalı, kısa başlık ve cep numaralı çağrı tutulur
 
 Sahip kararı: "Bu tarz içerikler olmasın alakasız anlamsız görsel." SEHAYDER'in

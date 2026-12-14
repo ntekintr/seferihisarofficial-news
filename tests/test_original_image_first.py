@@ -130,7 +130,9 @@ def test_research_generates_a_scene_only_for_an_article_without_a_picture(store,
     post = store.posts()[0]
     assert scenes.call_count == generated and bool(post['illustration_keys']) == bool(generated)
     assert not post.get('source_photo_keys')
-    assert image_reason(post) == (None if generated else 'awaiting_content_visual')
+    # Right after research the draft waits; the photo-free news card is a later
+    # fallback (owner, 13 Dec 2026), never an immediate replacement.
+    assert image_reason(post, at=AT) == (None if generated else 'awaiting_content_visual')
 
 
 def test_a_scene_already_drawn_gives_way_to_the_articles_own_picture(store, tmp_path, monkeypatch, scenes):
