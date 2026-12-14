@@ -32,6 +32,32 @@ def delivery_error(exc: Exception) -> str:
     return 'media_processing' if str(exc).startswith('Meta media') else 'unverified_response'
 
 
+class MetaAPIError(RuntimeError):
+    """A failed Graph call: HTTP status plus Meta's numeric error code/subcode only.
+
+    The message keeps its historical form; the body, URL and token are never kept.
+    """
+    def __init__(self, response):
+        super().__init__(f"Meta API request failed (HTTP {response.status_code})")
+        self.status = response.status_code
+        self.code = self.subcode = None
+        try:
+            error = response.json().get('error')
+        except (ValueError, AttributeError, TypeError):
+            error = None
+        if isinstance(error, dict):
+            self.code = error.get('code') if type(error.get('code')) is int else None
+            self.subcode = error.get('error_subcode') if type(error.get('error_subcode')) is int else None
+
+
+def meta_error(exc: Exception) -> dict:
+    """Public-safe diagnostics for a run log: a short code and Meta's numbers."""
+    value = {'error': delivery_error(exc)}
+    if isinstance(exc, MetaAPIError):
+        value.update(meta_code=exc.code, meta_subcode=exc.subcode)
+    return value
+
+
 class Instagram:
     def __init__(self, session=None):
         self.session = session or requests.Session()
@@ -54,7 +80,7 @@ class Instagram:
                                         data=params if method != "GET" else None, timeout=(8, 30))
         # Do not propagate a response body, request URL, token or raw API error to logs.
         if not response.ok:
-            raise RuntimeError(f"Meta API request failed (HTTP {response.status_code})")
+            raise MetaAPIError(response)
         return response.json()
 
     def wait(self, container: str):
