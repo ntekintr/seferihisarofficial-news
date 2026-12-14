@@ -54,6 +54,24 @@ taslak öndedir. Fotoğraf bağlanırsa içerik özeti değişir, yeni `visual_r
 resmi kapsar ve kart yerine fotoğraflı kapak gider. Yayımlanmış, işlemde veya
 belirsiz kayıtlar değişmez.
 
+## Kart düzeni (`editorial-cream-v4`)
+
+İlk örneklerde fotoğrafsız kartın alt yarısı boş kalıyordu. Isparta'nın metin kartı
+(PR #81) örnek alınarak yeni sürümde:
+
+- etiket, başlık ve özet bloğu üst bant ile alt çizgi arasında dikeyde ortalanır;
+  blok çizildikten sonra piksel olarak kaydırılır, satır kırılımı ve alan
+  denetimleri değişmez;
+- özet, tamamı sığıyorsa 40 px'e kadar büyür (40→30); uzun özet 30 px ve üç
+  noktayla kalır. Etkinlik ve kesinti bilgileri (tarih, yer, ücret) 30 px kalır;
+- etiket yazısının büyük harf yüksekliği hapın içinde ortalanır (İ noktası ve
+  Ç/Ş çengeli ölçüye girmez);
+- satırlar yazı tipinin üst çizgisine (`la`) göre dizilir; İ, Ü, Ç ile başlayan
+  satır komşularından yukarıda durmaz.
+
+Fotoğraflı kartlar v4'te v3 ile bayt bayt aynıdır. Yayımlanmış veya talep edilmiş
+v3 ve önceki kartlar eski düzenlerini korur (`card_layout.centered_text`).
+
 ## Değişmeyenler
 
 Kaynak/tarih/yerellik, ilçe kuralı (kesinti ve tiyatro yalnız Seferihisar, tiyatro
@@ -61,4 +79,4 @@ yalnız story, anket yok), hassas konu ve tekrar kontrolleri, 45 dakika aralığ
 talep (claim) kaydı ve belirsiz teslimi yeniden göndermeme kuralları aynen geçerlidir.
 Kart reklam/tanıtım üretmez; metin kaynağın doğrulanmış metnidir.
 
-Testler: `tests/test_news_card_fallback.py`.
+Testler: `tests/test_news_card_fallback.py`, `tests/test_centered_text_card.py`.

@@ -11,7 +11,9 @@ dolup düşmesin. Taslak kuyruğa girdikten iki saat sonra hâlâ resim bağlanm
 markalı, fotoğrafsız bilgi kartıyla çıkabilir (`visual_policy.news_card`,
 `NEWS_CARD_AFTER`). Kart kendi `visual_review` kaydını (içerik özeti + JPEG parmak
 izleri) taşır; yapay zekâ sahnesi kapalı kalır, gerçek fotoğraf sonradan bulunursa
-önceliklidir. Ayrıntı: [haber kartı yedeği](news-card-fallback.md). Aşağıdaki
+önceliklidir. Fotoğrafsız kart `editorial-cream-v4` ile etiket/başlık/özet bloğunu
+dikeyde ortalar, kısa özeti büyütür; fotoğraflı kartlar değişmez. Ayrıntı:
+[haber kartı yedeği](news-card-fallback.md). Aşağıdaki
 26 Kasım notundaki "bilgi kartı yayınlanmadığından" cümlesinin yerini alır.
 
 ### 26 Kasım: serbest yapay zekâ sahnesi kapalı, kısa başlık ve cep numaralı çağrı tutulur
