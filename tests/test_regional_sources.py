@@ -95,8 +95,11 @@ def test_homepage_schema_url_does_not_collapse_articles(source):
     assert item['url'].endswith('/konser')
 
 
-def test_nearby_items_still_obey_date_and_sensitive_checks(source, event, at):
+def test_local_items_still_obey_date_and_sensitive_checks(source, event, at):
+    # 14 Dec 2026, "Sadece Seferihisar": a nearby (Urla) event is held by place.
     item = {**event, 'title':'Urla konseri', 'description':'Konser programı', 'location':'Urla'}
+    assert verify(item,source,at) == 'event_outside_district'
+    item = {**event, 'title':'Sığacık konseri', 'description':'Konser programı', 'location':'Sığacık'}
     assert verify(item,source,at) is None
     item['description'] = 'Konserde yaralı var'
     assert verify(item,source,at) == 'human_review_required'

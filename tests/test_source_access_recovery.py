@@ -29,7 +29,7 @@ def wp_item():
     return json.dumps([{'status':'publish', 'date_gmt':'2026-10-10T06:00:00',
                        'link':'https://menderes.bel.tr/ozdere-programi/',
                        'title':{'rendered':'Özdere için yeni konser programı'},
-                       'content':{'rendered':'Özdere ve Menderes mahallelerinde belediyenin yeni konser programı açıklandı. ' * 3}}])
+                       'content':{'rendered':'Özdere ve Seferihisar mahallelerinde belediyenin yeni konser programı açıklandı. ' * 3}}])
 
 
 @pytest.mark.parametrize('bad_first', [True, False])

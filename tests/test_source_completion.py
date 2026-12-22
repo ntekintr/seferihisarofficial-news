@@ -151,6 +151,12 @@ def test_official_city_api_links_true_session_venue_and_curated_web_origin():
     item=culture_items(*culture_data(),SOURCES['izmir-kultur'])[0]
     assert item['start']=='2026-10-22T20:00:00+03:00' and item['category']=='concert'
     assert item['url'].startswith('https://kultursanat.izmir.bel.tr/event/session/')
+    # 14 Dec 2026, "Sadece Seferihisar": an Urla venue is held; a Seferihisar venue passes.
+    assert verify(item,SOURCES['izmir-kultur'],parse_date('2026-10-14T10:00:00+03:00')) == 'event_outside_district'
+    sessions,events,venues=culture_data()
+    venues[0]['address']='Seferihisar / İzmir'
+    events[0]['name']='Seferihisar müzik konseri'
+    item=culture_items(sessions,events,venues,SOURCES['izmir-kultur'])[0]
     assert verify(item,SOURCES['izmir-kultur'],parse_date('2026-10-14T10:00:00+03:00')) is None
 
 
