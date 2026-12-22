@@ -16,7 +16,9 @@ RESULTS = {'prepared', 'published', 'already_published', 'outside_window', 'disa
            'forecast_invalid', 'forecast_stale', 'not_ready', 'media_not_deployed', 'awaiting_resolution', 'uncertain',
            'forecast_temperature_missing', 'forecast_district_missing', 'forecast_period_missing',
            'source_timeout', 'source_tls_failed', 'source_http_error', 'source_connection_failed', 'source_robots_denied',
-           'forecast_text_review_required', 'forecast_text_unreadable'}
+           'forecast_text_review_required', 'forecast_text_unreadable',
+           # Resolution of an uncertain claim (14 Dec 2026); see weather.resolve_weather.
+           'retry_ready', 'retry_claimed', 'retry_uncertain', 'not_published', 'container_published'}
 STATES = {'prepared', 'blocked', 'publishing', 'published', 'uncertain'}
 # 08:00 Turkish time stays the target. When GitHub drops or delays the morning
 # runs, the same day's story may still go out once until this hour (exclusive).

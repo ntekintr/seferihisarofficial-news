@@ -186,7 +186,7 @@ def test_claim_is_durable_before_meta_and_one_story_per_day(store):
 def test_ambiguous_publish_is_never_replayed_and_persists_no_provider_error(store):
     forecast=seed(store);api=adapter(forecast)
     api.call.side_effect=requests.Timeout('access_token=PRIVATE_PROVIDER_VALUE')
-    assert publish_weather(store,MORNING,SITE,api)=={'status':'uncertain'}
+    assert publish_weather(store,MORNING,SITE,api)=={'status':'uncertain','stage':'media_publish','error':'timeout'}
     before=store.rows('SELECT * FROM weather_stories')
     assert publish_weather(store,MORNING+timedelta(minutes=10),SITE,api)=={'status':'awaiting_resolution'}
     assert before==store.rows('SELECT * FROM weather_stories')
