@@ -14,7 +14,7 @@ def edition(kind, at):
         due = datetime.combine(monday + timedelta(days=4), time(12, 30), TZ)
         start = datetime.combine(monday + timedelta(days=5), time(), TZ)
         end = start + timedelta(days=2)
-        title = 'Seferihisar ve çevresinde bu hafta sonu'
+        title = 'Seferihisar’da bu hafta sonu'  # 14 Dec 2026: Seferihisar content only.
         active = at.weekday() in (3, 4, 5)
     else:
         due = datetime.combine(monday + timedelta(days=1), time(12, 30), TZ)

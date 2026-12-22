@@ -344,10 +344,11 @@ def slide_body(item: dict) -> str:
 def prepare_digest(store: Store, at: datetime, kind: str, days: int):
     if kind == "weekly":
         period = (at.date() - timedelta(days=at.weekday())).isoformat()
-        title = "Seferihisar ve Çevresinde Bu Hafta"
+        # 14 Dec 2026, "Sadece Seferihisar": selections hold Seferihisar events only.
+        title = "Seferihisar’da Bu Hafta"
     else:
         period = at.strftime("%Y-%m")
-        title = "Seferihisar ve Çevresi Etkinlik Takvimi"
+        title = "Seferihisar Etkinlik Takvimi"
     failed = blocked_sources(store)
     from .district import feed_reason
     # Short festivals can remain in an edition after their first day. A long

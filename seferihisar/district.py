@@ -13,8 +13,10 @@ Sadece story olarak yayınlansın." A Seferihisar stage show gets story-only
 cards (`STORY_ONLY`), like a power cut; it never takes a feed post and never
 appears in a feed digest. Another district's theatre stays unpublished.
 
-Other nearby content (concerts, festivals, roads, weather) keeps the existing
-`domain.local` rule. An unclear place is not published (safe side).
+14 Dec 2026: "Sadece Seferihisar". Nearby İzmir news, announcements and
+events (Urla, Güzelbahçe, Özdere…) are no longer published either; see
+`_place_reason`. Official weather and AFAD notices keep their own rules.
+An unclear place is not published (safe side).
 Standard library only: the state writer may import this module.
 """
 from __future__ import annotations
@@ -65,7 +67,8 @@ SURVEY_TEXT = re.compile(r'\banket\w*|\bkamuoyu ara[sş]tirma\w*|\bmemnuniyet ar
 
 REASONS = ('outage_outside_district', 'outage_mixed_districts',
            'theatre_outside_district', 'theatre_location_unconfirmed',
-           'theatre_story_only', 'survey_excluded', 'news_outside_district')
+           'theatre_story_only', 'survey_excluded', 'news_outside_district',
+           'event_outside_district')
 # The `formats` of a card that goes out as a story and never as a feed post.
 STORY_ONLY = ('story',)
 
@@ -169,26 +172,52 @@ def _theatre_reason(item):
     return None
 
 
-def _news_place_reason(item):
-    """A news story set in another province, with no Seferihisar evidence.
+def evidence(text: str) -> bool:
+    """Seferihisar named as a place: `EVIDENCE` or `domain.PLACES` (Akarca, …).
 
-    13 Dec 2026: a national feed's Tekirdağ story ("Tekirdağ'da Roman çocuk ve
-    gençlere yönelik gölge mentörlük programı") passed `domain.local` because
-    a person in it is called Özdere, a Menderes locality. A story that names
-    Seferihisar keeps the existing rule; nearby İzmir news (Urla, Güzelbahçe…)
-    keeps `domain.local`; only another province with no Seferihisar evidence is
-    held. Streets named after a place ("Adnan Menderes Cad.") do not count.
-    `domain.PLACES` (Akarca, …) is Seferihisar evidence too. Official weather
-    warnings and AFAD records name several provinces by design and keep their
-    own readers' rules.
+    A street or road named after Seferihisar ("Seferihisar Caddesi", "Urla-
+    Seferihisar yolu") is not evidence of a Seferihisar story.
     """
-    if item.get('kind') != 'news' or item.get('category') in SERVICE_CATEGORIES \
+    value = normalized(text or '')
+    for name in _EVIDENCE + _PLACES:
+        for match in re.finditer(r'\b' + re.escape(name) + r'\b', value):
+            if not re.match(r'\s+' + STREET, value[match.end():]):
+                return True
+    return False
+
+
+def _place_reason(item):
+    """Owner, 14 Dec 2026: "Sadece Seferihisar" — Seferihisar content only.
+
+    Until then nearby İzmir items (Urla, Güzelbahçe, Özdere…) passed through
+    `domain.local`; 13 Dec 2026 only held news from another province. Now a
+    news story, announcement or event without Seferihisar evidence is held,
+    so it also leaves the weekly/monthly selections (`schedule.prepare_digest`)
+    and any queued card (`post_reason`).
+
+    * News: Seferihisar evidence in the title, text or location.
+    * Event: the venue decides — a Seferihisar venue passes, another district's
+      venue is held; with no named venue, the title (or else the whole text)
+      must name Seferihisar and no other district.
+
+    Official weather warnings (MGM, category weather) and AFAD records keep
+    their own readers' rules; power cuts and theatre keep theirs above.
+    """
+    if item.get('kind') not in ('news', 'event') or item.get('category') in SERVICE_CATEGORIES \
             or item.get('source_id') in SERVICE_SOURCES:
         return None
-    text = (item.get('title') or '') + '\n' + (item.get('description') or '')
-    if seferihisar(text) or _has(normalized(text), _PLACES) or not foreign(text, _PROVINCES):
+    title, description = item.get('title') or '', item.get('description') or ''
+    location = item.get('location') or ''
+    if item.get('kind') == 'news':
+        return None if evidence(title + '\n' + description + '\n' + location) else 'news_outside_district'
+    if evidence(location):
         return None
-    return 'news_outside_district'
+    if foreign(location):
+        return 'event_outside_district'
+    if evidence(title) and not foreign(title):
+        return None
+    text = title + '\n' + description
+    return None if evidence(text) and not foreign(text) else 'event_outside_district'
 
 
 def reason(item: dict | None) -> str | None:
@@ -201,7 +230,7 @@ def reason(item: dict | None) -> str | None:
         return _outage_reason(item)
     if theatre_like(item):
         return _theatre_reason(item)
-    return _news_place_reason(item)
+    return _place_reason(item)
 
 
 def feed_reason(item: dict | None) -> str | None:

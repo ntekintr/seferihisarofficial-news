@@ -25,6 +25,8 @@ STATUSES = frozenset(('complete', 'published', 'already_published', 'outside_win
     'theatre_excluded', 'survey_excluded', 'theatre_story_only',
     # 13 Dec 2026: news set in another province, with no Seferihisar evidence.
     'news_outside_district',
+    # 14 Dec 2026, "Sadece Seferihisar": nearby İzmir news and events are held too.
+    'event_outside_district',
     # 26 Nov 2026: a prepared card still showing a retired free AI scene waits
     # for the next research render; never a failure.
     'article_scene_retired'))
