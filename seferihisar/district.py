@@ -186,6 +186,17 @@ def evidence(text: str) -> bool:
     return False
 
 
+# Owner, 23 Dec 2026 ("Hepsi için evet", task #77): events at Bademler Sanat
+# Köyü (an Urla venue near Seferihisar) stay published as the one exception.
+# Only that venue named as the event's location; other Bademler or Urla
+# content is still held, and the theatre rule above is unchanged.
+EXEMPT_VENUE = re.compile(r'\bbademler sanat k[oö]y\w*')
+
+
+def exempt_venue(location: str) -> bool:
+    return bool(EXEMPT_VENUE.search(normalized(location or '')))
+
+
 def _place_reason(item):
     """Owner, 14 Dec 2026: "Sadece Seferihisar" — Seferihisar content only.
 
@@ -198,7 +209,8 @@ def _place_reason(item):
     * News: Seferihisar evidence in the title, text or location.
     * Event: the venue decides — a Seferihisar venue passes, another district's
       venue is held; with no named venue, the title (or else the whole text)
-      must name Seferihisar and no other district.
+      must name Seferihisar and no other district. Bademler Sanat Köyü is the
+      single owner-approved outside venue (`EXEMPT_VENUE`, 23 Dec 2026).
 
     Official weather warnings (MGM, category weather) and AFAD records keep
     their own readers' rules; power cuts and theatre keep theirs above.
@@ -210,7 +222,7 @@ def _place_reason(item):
     location = item.get('location') or ''
     if item.get('kind') == 'news':
         return None if evidence(title + '\n' + description + '\n' + location) else 'news_outside_district'
-    if evidence(location):
+    if evidence(location) or exempt_venue(location):
         return None
     if foreign(location):
         return 'event_outside_district'
