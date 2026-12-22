@@ -2,8 +2,10 @@
 
 The queue of that morning held an Urla roads story (12:30), Urla quiz-night
 announcements and a weekly selection with an Urla concert. All passed the old
-`domain.local` rule; all are held now. Seferihisar items, official weather/MGM,
-AFAD and the power-cut rule are unchanged.
+`domain.local` rule; the Urla items are held now. 23 Dec 2026: events at
+Bademler Sanat Köyü stay published as the owner's single exception, so that
+concert may join the selection. Seferihisar items, official weather/MGM, AFAD
+and the power-cut rule are unchanged.
 """
 from datetime import timedelta
 
@@ -31,12 +33,38 @@ REBETIKO = {'kind': 'event', 'category': 'concert', 'source_id': 'bubilet-bademl
             'description': 'Yunan müzikleri ve yemekleri.', 'location': 'Bademler Sanat Köyü, Urla/İzmir'}
 
 
-def test_the_three_queued_examples_were_local_and_are_now_held():
+def test_the_queued_urla_examples_were_local_and_are_now_held():
     assert local(URLA_ROADS['title'] + ' ' + URLA_ROADS['description'] + ' yol çalış')
     assert reason(URLA_ROADS) == 'news_outside_district'
     assert reason(QUIZ_NIGHT) == 'event_outside_district'
-    assert reason(REBETIKO) == 'event_outside_district'
     assert 'event_outside_district' in STATUSES and 'event_outside_district' not in FAILURES
+
+
+# Owner, 23 Dec 2026 ("Hepsi için evet", task #77): Bademler Sanat Köyü is an exception.
+@pytest.mark.parametrize('location', ['Bademler Sanat Köyü, Urla/İzmir',
+                                      'Bademler Sanat Köyü Bademler Caddesi No:8 Bademler Mahallesi Urla İzmir İzmir',
+                                      'BADEMLER SANAT KOYU'])
+def test_bademler_sanat_koyu_events_stay_published(location):
+    assert reason({**REBETIKO, 'location': location}) is None
+    # The title naming Urla does not matter: the venue decides.
+    assert reason({**REBETIKO, 'location': location, 'title': 'Urla’dan konuk sanatçıyla gece'}) is None
+
+
+@pytest.mark.parametrize('item,code', [
+    # Another venue in the Bademler neighbourhood is not the exempt venue.
+    ({**REBETIKO, 'location': 'Bademler Mahallesi Köy Kahvesi, Urla/İzmir'}, 'event_outside_district'),
+    ({**REBETIKO, 'source_id': 'biletinial-bademler', 'location': 'Avlu Urla, Urla/İzmir'}, 'event_outside_district'),
+    # A venue named only in the blurb is not the event's location.
+    ({**REBETIKO, 'location': '', 'description': 'Bademler Sanat Köyü ekibi Urla’da sahnede.'}, 'event_outside_district'),
+    # News about Bademler or the venue is still held: the exception is for its events.
+    ({'kind': 'news', 'category': 'culture', 'title': 'Bademler Sanat Köyü yeni sezonu açtı', 'description': 'Urla’daki köyde.'},
+     'news_outside_district'),
+    # The theatre rule (22 Nov 2026) still keeps other districts' plays out.
+    ({**REBETIKO, 'category': 'theatre', 'title': 'Köy tiyatrosu oyunu', 'description': 'Tiyatro oyunu.'},
+     'theatre_outside_district'),
+])
+def test_the_exception_is_only_the_venue_events(item, code):
+    assert reason(item) == code
 
 
 @pytest.mark.parametrize('item', [
@@ -111,18 +139,21 @@ def event_item(event, title, location, start, url):
             'start': start.isoformat(), 'end': (start + timedelta(hours=2)).isoformat(), 'status': 'scheduled'}
 
 
-def test_weekly_selection_keeps_only_seferihisar_events(store, event):
+def test_weekly_selection_keeps_seferihisar_and_bademler_sanat_koyu_events(store, event):
     start = AT + timedelta(days=2)
     own = event_item(event, 'Sığacık’ta akustik buluşma', 'Sığacık Kaleiçi', start, 'https://seferihisar.bel.tr/ornek/a')
-    other = event_item(event, "Rebetiko Kordelio 'Yunan Yemekleri & Gecesi'", 'Bademler Sanat Köyü, Urla/İzmir',
-                       start + timedelta(hours=3), 'https://seferihisar.bel.tr/ornek/b')
-    for value in (own, other):
+    bademler = event_item(event, "Rebetiko Kordelio 'Yunan Yemekleri & Gecesi'", 'Bademler Sanat Köyü, Urla/İzmir',
+                          start + timedelta(hours=3), 'https://seferihisar.bel.tr/ornek/b')
+    urla = event_item(event, 'Blues Night', 'Avlu Urla Yeni, Zafer Cd. No:69, 35430 Urla/İzmir',
+                      start + timedelta(hours=4), 'https://seferihisar.bel.tr/ornek/c')
+    for value in (own, bademler, urla):
         store.upsert(value, AT.isoformat())
     prepare_digest(store, AT, 'weekly', 7)
     weekly = next(p for p in store.posts() if p['kind'] == 'weekly')
     assert weekly['title'] == 'Seferihisar’da Bu Hafta'
-    assert weekly['source_urls'] == [own['url']]
-    assert 'Rebetiko' not in weekly['caption'] and 'Rebetiko' not in str(weekly['slides'])
+    assert weekly['source_urls'] == [own['url'], bademler['url']]
+    assert 'Rebetiko' in weekly['caption'] and 'Blues Night' not in weekly['caption']
+    assert 'Blues Night' not in str(weekly['slides'])
     items = {i['id']: i for i in store.items()}
     assert post_reason(weekly, items) is None
 
