@@ -38,11 +38,12 @@ def test_the_tekirdag_story_passed_the_old_rule_and_is_now_held():
 @pytest.mark.parametrize('title,description,expected', [
     # Seferihisar evidence keeps the existing rule, even beside another province.
     ('Seferihisarlı sporcu Ankara’da şampiyon oldu', 'Sığacık’ta antrenman yapan sporcu madalya aldı.', None),
-    # Nearby İzmir news keeps domain.local.
-    ('Urla’da yol çalışması', 'Urla’da yol çalışması nedeniyle trafik düzenlemesi yapılacak.', None),
-    ('Güzelbahçe’de konser', 'Güzelbahçe’de açık hava konseri düzenlenecek.', None),
-    # A street named after a person or place is not that place.
-    ('Urla’da yol çalışması', 'Adnan Menderes Caddesi ve Manisa Sokak trafiğe kapatılacak.', None),
+    # 14 Dec 2026, "Sadece Seferihisar": nearby İzmir news is held too.
+    ('Urla’da yol çalışması', 'Urla’da yol çalışması nedeniyle trafik düzenlemesi yapılacak.', 'news_outside_district'),
+    ('Güzelbahçe’de konser', 'Güzelbahçe’de açık hava konseri düzenlenecek.', 'news_outside_district'),
+    # A street named after a place is not that place.
+    ('Seferihisar’da yol çalışması', 'Adnan Menderes Caddesi ve Manisa Sokak trafiğe kapatılacak.', None),
+    ('Urla’da yol çalışması', 'Seferihisar Caddesi trafiğe kapatılacak.', 'news_outside_district'),
     # Another province with no Seferihisar evidence is held.
     ('Manisa’da festival', 'Özdere’den gelen ekip Manisa’daki festivale katıldı.', 'news_outside_district'),
     ('Urla’da konser', 'İstanbul Devlet Senfoni Orkestrası Urla’da konser verecek.', 'news_outside_district'),
@@ -64,9 +65,11 @@ def test_real_seferihisar_and_service_items_are_not_caught():
 
 
 def test_events_and_existing_codes_are_unchanged():
+    # 14 Dec 2026: an event at another district's venue is held as well.
     event = {'kind': 'event', 'category': 'concert', 'title': 'Ankara’dan gelen grup sahnede',
              'location': 'Avlu Urla İzmir', 'description': 'Konser.'}
-    assert reason(event) is None
+    assert reason(event) == 'event_outside_district'
+    assert reason({**event, 'location': 'Sığacık Kaleiçi, Seferihisar'}) is None
     outage = {'kind': 'news', 'category': 'outage', 'title': 'Manisa’da elektrik kesintisi',
               'description': 'Manisa Yunusemre’de elektrik kesintisi yapılacak.'}
     assert reason(outage) == 'outage_outside_district'

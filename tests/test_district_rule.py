@@ -111,10 +111,12 @@ def test_a_venue_called_a_theatre_is_not_a_play(changes):
     assert district.feed_reason(item) is None
 
 
-def test_other_nearby_content_keeps_the_existing_rule():
+def test_other_nearby_content_is_held_since_seferihisar_only():
+    # 14 Dec 2026, "Sadece Seferihisar": a nearby concert no longer keeps domain.local.
     concert = play('Urla Hakan Çeken Kültür Merkezi', url='https://example.org/konser',
                    category='concert', ticket_url=None, description='Açık hava konseri.')
-    assert district.reason(concert) is None
+    assert district.reason(concert) == 'event_outside_district'
+    assert district.reason({**concert, 'location': 'Sığacık Kaleiçi Seferihisar'}) is None
 
 
 def news(title, description='', category='news'):
@@ -217,8 +219,9 @@ def theatre_and_concert(store):
                                       'Seferihisar Çağan Irmak Kültür Merkezi Seferihisar İzmir')):
         url = f'https://biletinial.com/tr-tr/tiyatro/oyun-{index}'
         plays[index], _ = store.upsert(play(location, url=url, title=f'Oyun {index}'), AT.isoformat())
-    concert = play('Urla Hakan Çeken Kültür Merkezi', url='https://example.org/konser', category='concert',
-                   ticket_url=None, title='Urla konseri', description='Açık hava konseri.')
+    # 14 Dec 2026: only a Seferihisar concert can join the selection.
+    concert = play('Sığacık Kaleiçi Seferihisar', url='https://example.org/konser', category='concert',
+                   ticket_url=None, title='Sığacık konseri', description='Açık hava konseri.')
     store.upsert(concert, AT.isoformat())
     return plays
 
@@ -229,12 +232,12 @@ def test_seferihisar_theatre_is_queued_as_a_story_only_and_left_out_of_the_diges
     weekly = next(p for p in store.posts() if p['kind'] == 'weekly')
     titles = [s['title'] for s in weekly['slides'][1:]]
     assert not any('Oyun' in t for t in titles)
-    assert any('Urla konseri' in t for t in titles)
+    assert any('Sığacık konseri' in t for t in titles)
     assert post_reason(store, weekly, AT) is None
     assert not [p for p in store.posts() if p.get('item_id') == urla]
     cards = [p for p in store.posts() if p.get('item_id') == local]
     assert cards and all(p['formats'] == ['story'] and story_only(p) for p in cards)
-    concert = next(p for p in store.posts() if p['title'].startswith('Urla konseri') or 'Urla konseri' in p['title'])
+    concert = next(p for p in store.posts() if p['title'].startswith('Sığacık konseri') or 'Sığacık konseri' in p['title'])
     assert not story_only(concert)
 
 

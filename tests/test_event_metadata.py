@@ -26,7 +26,9 @@ def yoga():
 def allowed_yoga(yoga):
     # Keep the raw rejected-class fixture for role parsing; preparation tests
     # exercise another class so the later owner exclusion is not their subject.
-    return {**yoga, 'title': 'ÖRNEK · Başka bir eğitmenle Hatha Yoga'}
+    # 14 Dec 2026, "Sadece Seferihisar": the publication path needs a Seferihisar venue.
+    return {**yoga, 'title': 'ÖRNEK · Başka bir eğitmenle Hatha Yoga',
+            'location': 'Sığacık Kültür Evi Sığacık Mahallesi Seferihisar İzmir'}
 
 
 def test_actual_raw_yoga_roles_are_not_presented_as_verified_organizer(yoga):
@@ -161,6 +163,8 @@ def test_export_holds_old_bad_event_metadata_instead_of_rendering_a_ready_card(s
     at = parse_date('2026-10-18T08:30:00+03:00')
     source = next(s for s in json.loads(Path('config/sources.json').read_text(encoding='utf-8'))
                   if s['id'] == yoga['source_id'])
+    # A Seferihisar venue, so the 14 Dec 2026 place rule is not the subject here.
+    yoga = {**yoga, 'location': 'Sığacık Kültür Evi Sığacık Mahallesi Seferihisar İzmir'}
     store.upsert(yoga, at.isoformat()); item = store.items()[0]
     queue_item(store, item, 'reminder_day', at, at); post = store.posts()[0]
     post['slides'][0]['body'] += '\nDüzenleyen: Bubilet'
