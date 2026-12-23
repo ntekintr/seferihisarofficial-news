@@ -150,7 +150,7 @@ def publish_one(store: Store, at: datetime, site_url: str, assets: dict[str, dic
     if not story and (require_visual_review or isinstance(api, Instagram)):
         from .visual_policy import image_reason
         current_items = {i['id']: i for i in store.items()}
-        visual_reasons = {p['id']: image_reason(p, current_items, at) for p in prepared}
+        visual_reasons = {p['id']: image_reason(p, current_items) for p in prepared}
         eligible_before_visual = bool(prepared)
         prepared = [p for p in prepared if visual_reasons[p['id']] is None]
         if eligible_before_visual and not prepared:
@@ -473,7 +473,7 @@ def publish_outage_story(store: Store, at: datetime, site_url: str, assets: dict
     parents = outage_story_parents(store, at)
     if require_visual_review or isinstance(api, Instagram):
         from .visual_policy import image_reason
-        parents = [p for p in parents if image_reason(p, at=at) is None]
+        parents = [p for p in parents if image_reason(p) is None]
     if not parents:
         return {'status':'empty'}
     return publish_one(store, at, site_url, assets, story=True, adapter=api, checkpoint=checkpoint,
