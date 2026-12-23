@@ -4,6 +4,26 @@ Son gözden geçirme: **26 Ekim 2026**. Bu dosya kod haritası ve kalıcı çal�
 notudur. Anlık sağlık/teslim kanıtı zaman damgalı çıktılardan alınır; burada bir
 kez başarılı olması sonraki ay kesintisiz çalışacağı anlamına gelmez.
 
+### 23 Aralık: haber ve etkinliklerde yapay zekâ görseli tamamen kapalı
+
+Sahip kararı: "fotoğrafsız paylaşım olmasın alakasız ai görseli de olmasın istiyorum."
+
+- `illustrations.GENERATED_SCENES_ENABLED = False`: konu listesi sahneleri, takvim
+  kapağı, sahip sahnesi ve depodaki üretilmiş stok sahneler dahil hiçbir habere ya
+  da etkinliğe üretilmiş görsel bağlanmaz; yeni Cloudflare isteği yapılmaz (panelde
+  `illustrations.generated_scene_disabled`). Kart kaynağın kendi doğrulanmış
+  fotoğrafını bekler; fotoğraf gelmezse paylaşım çıkmaz.
+- Araştırma adımı Cloudflare kimliğini artık almaz; `SOURCE_PHOTOS_ENABLED: 'true'`
+  açıkça yazılır. `ILLUSTRATIONS_ENABLED: 'true'` yalnız araştırma tarafı anahtarı
+  olarak kalır (kartı yeniden inceler ve eski sahne bağını düşürür); `false`
+  yapılsaydı araştırma yayımcı kipine geçer, eski inceleme kanıtı korunurdu.
+- Elle çalışan `illustration-check.yml` önizleme iş akışı kaldırıldı.
+- Kuyrukta hâlâ sahneye bağlı hazır kart ya da story `generated_scene_retired` ile
+  bekler (hata sayılmaz). Yayımlanmış sahneli bir kartın story'si de seçilmez.
+  Yayımlanmış kartlar yalnız kendi web sayfalarında dondurulmuş görselini korur.
+- Hava durumu salyangozu, eczane arka planı ve logo sabit marka varlıklarıdır;
+  haber/etkinlik görseli değildir, bu karar onları değiştirmez.
+
 ### 26 Kasım: serbest yapay zekâ sahnesi kapalı, kısa başlık ve cep numaralı çağrı tutulur
 
 Sahip kararı: "Bu tarz içerikler olmasın alakasız anlamsız görsel." SEHAYDER'in
