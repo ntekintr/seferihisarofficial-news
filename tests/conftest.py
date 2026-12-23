@@ -22,6 +22,17 @@ def no_weather_source_request_from_pipeline_tests(monkeypatch):
     monkeypatch.setattr('seferihisar.weather.refresh_weather', lambda *a, **k: None)
 
 
+@pytest.fixture(autouse=True)
+def dormant_generated_scene_machinery(monkeypatch):
+    """Production has illustrations.GENERATED_SCENES_ENABLED = False (23 Dec 2026).
+
+    The older cache, quota, OCR and binding tests still exercise that dormant
+    code, so they opt it back in here. tests/test_generated_scenes_retired.py
+    switches it off explicitly and checks the production constant itself.
+    """
+    monkeypatch.setattr('seferihisar.illustrations.GENERATED_SCENES_ENABLED', True)
+
+
 @pytest.fixture
 def event():
     return json.loads(Path("tests/fixtures/items.json").read_text())[0]

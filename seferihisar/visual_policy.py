@@ -38,9 +38,24 @@ def retired_scene(post, items):
     return subject(item) is None and unclassified_news(item)
 
 
+def generated_scene(post):
+    """An unpublished card or story still bound to any generated picture.
+
+    Owner, 23 Dec 2026: no generated picture on a news or event card. Research
+    drops a prepared parent's binding on its next render; a story inherits its
+    parent's binding, so a story of an already-published scene card is held too.
+    """
+    from .illustrations import GENERATED_SCENES_ENABLED
+    if GENERATED_SCENES_ENABLED or post.get('status') in ('published', 'publishing', 'uncertain'):
+        return False
+    return bool(post.get('illustration_keys'))
+
+
 def image_reason(post, items=None):
     if post.get('status') in ('published', 'publishing', 'uncertain'):
         return None
+    if generated_scene(post):
+        return 'generated_scene_retired'
     if items is not None and retired_scene(post, items):
         return 'article_scene_retired'
     proof = post.get('visual_review', {})

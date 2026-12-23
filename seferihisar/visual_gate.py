@@ -76,7 +76,9 @@ def deployed(store, post, site_url, paths, session=None, *, story=False):
         return reason
     if not public_url(site_url) or not valid_review(parent):
         return 'visual_review_missing'
-    from .visual_policy import image_reason
+    from .visual_policy import generated_scene, image_reason
+    if generated_scene(post):
+        return 'generated_scene_retired'  # 23 Dec 2026, also a story of a published scene card.
     if reason := image_reason(parent, items):
         return reason
     proof = parent['visual_review']

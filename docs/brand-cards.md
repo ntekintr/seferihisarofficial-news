@@ -64,6 +64,11 @@ yeni düzenin taşma, gerçek yazı sınırı ve okunabilirlik denetimlerini aç
 - Takvim kapağı ve kaynak/ayrıntı slaytları başka slaydın fotoğrafını otomatik
   devralmaz. Her fotoğraf açık bir slayt bağıyla atanır.
 
+**23 Aralık 2026'dan beri kapalı:** Sahip kararıyla haber ve etkinliklere
+üretilmiş görsel bağlanmaz (`illustrations.GENERATED_SCENES_ENABLED = False`),
+araştırma adımı Cloudflare kimliğini almaz; kart kaynağın kendi fotoğrafını
+bekler. Aşağıdaki sınırlar yalnız uyuyan kod yolunu anlatır.
+
 Üretilmiş etkinlik görselleri mevcut Cloudflare bağlantısıyla araştırma işinde
 hazırlanabilir; bu belge güncel servis fiyatı veya kota vaadi değildir.
 Uygulama sınırı tur başına iki ve UTC gününde yirmi görsel üretim girişimidir.

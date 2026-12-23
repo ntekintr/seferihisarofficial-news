@@ -83,7 +83,7 @@ Hazır kart ≠ yeşil workflow ≠ Meta'nın kalıcı API teslim kaydı ≠ do�
 
 Python >=3.11 (bulut 3.12), SQLite, Requests, BeautifulSoup, Pillow, pytest, PyYAML; statik HTML/CSS/JS Pages paneli. OCR Tesseract (tur/eng), konu kontrolü pinned CLIP/Transformers 4.57.1, CPU Torch 2.14.1 ve model cache. Bağımlılıkların kesin sürüm ve kurulum komutlarını `pyproject.toml`/CI'dan al. Bu devir bağımlılık eklemez.
 
-Cloudflare Workers AI Flux `@cf/black-forest-labs/flux-1-schnell` görsel üretimi; günlük/tur sınırı 20/2 korunur. Dokuz hash/tarif bağlı markasız stok sahne depoda paketlenmiştir; bilgisayar veya sohbet açık olmadan kullanılabilir. Geçersiz kekik stok resmi çıkarılmıştır. Her stok gerçek olay fotoğrafı değildir. Kaynak/başlık/tarih/seans bağı, JPEG temizleme, OCR ve görsel konu kapıları korunur. Başarısız iki deneme veya kota dolması “üretilmiş” değildir.
+23 Aralık 2026: haber/etkinlik görsel üretimi kapalı (`GENERATED_SCENES_ENABLED = False`, araştırma adımında Cloudflare kimliği yok; bkz. docs/system-handbook.md). Aşağısı uyuyan yol: Cloudflare Workers AI Flux `@cf/black-forest-labs/flux-1-schnell` görsel üretimi; günlük/tur sınırı 20/2 korunur. Dokuz hash/tarif bağlı markasız stok sahne depoda paketlenmiştir; bilgisayar veya sohbet açık olmadan kullanılabilir. Geçersiz kekik stok resmi çıkarılmıştır. Her stok gerçek olay fotoğrafı değildir. Kaynak/başlık/tarih/seans bağı, JPEG temizleme, OCR ve görsel konu kapıları korunur. Başarısız iki deneme veya kota dolması “üretilmiş” değildir.
 
 GitHub Actions, Pages, repository/environment Secrets ve Meta Graph API kullanılır. Cloudflare/Meta anahtar DEĞERLERİ bu dosyaya veya açık loga yazılmaz. GitHub commit kimliği, PR numarası ve kamuya açık repo URL'si sır değildir.
 

@@ -134,6 +134,10 @@ def publish_one(store: Store, at: datetime, site_url: str, assets: dict[str, dic
                        and (p.get("publish_format") == "story") == story), key=lambda p: p["due_at"])
     if not story:
         prepared = [p for p in prepared if not story_only(p)]
+    else:
+        # 23 Dec 2026: a story inheriting a generated picture is never picked.
+        from .visual_policy import generated_scene
+        prepared = [p for p in prepared if not generated_scene(p)]
     # Automatic announcements/reminders must not consume the daily feed slots
     # for the same event. Explicit corrections and cancellation notices remain eligible.
     if exclude_event_ids and not story:
@@ -154,8 +158,11 @@ def publish_one(store: Store, at: datetime, site_url: str, assets: dict[str, dic
         eligible_before_visual = bool(prepared)
         prepared = [p for p in prepared if visual_reasons[p['id']] is None]
         if eligible_before_visual and not prepared:
-            retired = 'article_scene_retired' in visual_reasons.values()
-            return {'status': 'article_scene_retired' if retired else 'awaiting_content_visual'}
+            reasons = set(visual_reasons.values())
+            for status in ('article_scene_retired', 'generated_scene_retired'):
+                if status in reasons:
+                    return {'status': status}
+            return {'status': 'awaiting_content_visual'}
     if editorial and not story:
         from .selection import EDITIONS, prioritize
         prepared = prioritize(store, prepared, at)
