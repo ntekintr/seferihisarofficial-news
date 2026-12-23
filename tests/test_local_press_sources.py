@@ -172,7 +172,8 @@ def test_unread_detail_page_never_falls_back_to_the_feed_entry():
 def test_shisarbel_is_read_like_the_other_instagram_sources():
     source, peer = SOURCES['instagram-seferihisar-belediye'], SOURCES['instagram-life']
     # Panel notes (13 Dec 2026) describe a reader; they do not change how it reads.
-    notes = {'alternative_sources', 'quiet_acknowledged'}
+    # quiet_after_hours (24 Dec 2026) only sets when the panel calls it quiet.
+    notes = {'alternative_sources', 'quiet_acknowledged', 'quiet_after_hours'}
     assert {k for k in source} - notes == {k for k in peer} - notes
     assert username(source) == 'shisarbel' and source['verified_profile_link'] == 'https://seferihisar.bel.tr/'
     assert source in instagram_sources(SOURCES.values())
@@ -185,7 +186,8 @@ def test_district_education_instagram_is_read_like_the_other_instagram_sources()
     # header and footer. The Kaymakamlık site shows no Instagram link, so none is added.
     source, peer = SOURCES['instagram-seferihisar-mem'], SOURCES['instagram-seferihisar-belediye']
     # Panel notes (13 Dec 2026) describe a reader; they do not change how it reads.
-    notes = {'alternative_sources', 'quiet_acknowledged'}
+    # quiet_after_hours (24 Dec 2026) only sets when the panel calls it quiet.
+    notes = {'alternative_sources', 'quiet_acknowledged', 'quiet_after_hours'}
     assert {k for k in source} - notes == {k for k in peer} - notes
     assert username(source) == 'seferihisarilcemilliegitim'
     assert source['verified_profile_link'] == 'https://seferihisar.meb.gov.tr/'
