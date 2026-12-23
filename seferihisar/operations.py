@@ -29,7 +29,10 @@ STATUSES = frozenset(('complete', 'published', 'already_published', 'outside_win
     'event_outside_district',
     # 26 Nov 2026: a prepared card still showing a retired free AI scene waits
     # for the next research render; never a failure.
-    'article_scene_retired'))
+    'article_scene_retired',
+    # 23 Dec 2026: no generated picture on any news/event card; a card or
+    # story still bound to one is held, never a failure.
+    'generated_scene_retired'))
 RESULT_FIELDS = frozenset(('status', 'feed', 'story', 'facebook', 'outage_story', 'outage_facebook', 'immediate'))
 FAILURES = frozenset(('media_missing', 'media_not_deployed', 'awaiting_resolution',
     'uncertain', 'account_mismatch', 'check_failed',

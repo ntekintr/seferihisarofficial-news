@@ -31,6 +31,14 @@ MODEL = '@cf/black-forest-labs/flux-1-schnell'
 # no generated picture and no cached one; their card waits for the source's own
 # photo. Reviewed topic scenes and source photos are unchanged.
 ARTICLE_SCENES_ENABLED = False
+# Owner, 23 Dec 2026: "fotoğrafsız paylaşım olmasın alakasız ai görseli de
+# olmasın istiyorum". No news or event card gets a generated picture any more:
+# no new Cloudflare request, no cached scene, no owned generated stock scene.
+# A draft without its own verified source photo waits. Already-published cards
+# keep their frozen bytes only for their own public page; publication of any
+# unpublished feed card or story still bound to a scene is withheld
+# (visual_policy.generated_scene).
+GENERATED_SCENES_ENABLED = False
 DAILY_ATTEMPTS = 20
 RUN_ATTEMPTS = 2
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
@@ -230,7 +238,8 @@ class Illustrator:
         self.stats.update({'subject_rejected': 0, 'subject_unavailable': 0, 'text_only': 0, 'stock_reused': 0, 'scene_reused': 0,
                            'article_scene': 0, 'scene_rejected': 0, 'scene_rejections': {}, 'scene_scores': [],
                            'cache_full': 0, 'released': 0,
-                           'article_scenes_enabled': ARTICLE_SCENES_ENABLED, 'article_scene_disabled': 0})
+                           'article_scenes_enabled': ARTICLE_SCENES_ENABLED, 'article_scene_disabled': 0,
+                           'generated_scenes_enabled': GENERATED_SCENES_ENABLED, 'generated_scene_disabled': 0})
 
     def check_subject(self, key: str, data: bytes, expected: str):
         from .editorial_stock import reviewed_calendar
@@ -346,6 +355,9 @@ class Illustrator:
 
     def image(self, item: dict, generate: bool) -> Path | None:
         if not self.enabled or contains_secret(item):
+            return None
+        if not GENERATED_SCENES_ENABLED:
+            self.stats['generated_scene_disabled'] += 1
             return None
         expected = subject(item)
         if expected is None:
