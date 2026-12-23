@@ -104,7 +104,8 @@
     "kind": "afad_earthquakes",
     "enabled": true,
     "trusted": true,
-    "access": "robots"
+    "access": "robots",
+    "quiet_after_hours": 2160
   },
   {
     "id": "mgm",
@@ -523,7 +524,7 @@
     "name": "Güzelbahçe Belediyesi Instagram",
     "url": "https://www.instagram.com/guzelbahcebld/",
     "kind": "instagram_api",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "api",
     "instagram_username": "guzelbahcebld",
@@ -538,7 +539,8 @@
     "trusted": true,
     "access": "api",
     "instagram_username": "kultur.ekoloji",
-    "verified_profile_link": "https://www.kulturekoloji.org/"
+    "verified_profile_link": "https://www.kulturekoloji.org/",
+    "quiet_after_hours": 336
   },
   {
     "id": "instagram-sehayder",
@@ -582,7 +584,8 @@
     "trusted": true,
     "access": "api",
     "instagram_username": "seferihisarilcemilliegitim",
-    "verified_profile_link": "https://seferihisar.meb.gov.tr/"
+    "verified_profile_link": "https://seferihisar.meb.gov.tr/",
+    "quiet_after_hours": 336
   },
   {
     "id": "bubilet",
@@ -610,7 +613,8 @@
     "access": "robots",
     "max_pages": 4,
     "link_selector": "a[href*=\"/tr/e-\"]",
-    "local_links_only": true
+    "local_links_only": true,
+    "quiet_after_hours": 720
   },
   {
     "id": "rotary2440",
@@ -792,7 +796,8 @@
     "summary_selector": "#haberdetaybaslik h2",
     "published_date_selector": "meta[name=\"t_omni_pubdate\"]",
     "published_date_format": "us_meta_datetime",
-    "prefer_headline_category": true
+    "prefer_headline_category": true,
+    "quiet_after_hours": 240
   },
   {
     "id": "izmir-tarim",
