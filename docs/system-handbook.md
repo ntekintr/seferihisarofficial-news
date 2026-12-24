@@ -669,3 +669,15 @@ Canlı sonuç için tarihli dağıtım/SQL kanıtı gerekir; eski kurulum notlar
 Onarım mevcut 80 görsel/12 MiB sınırını yükseltmez. Yer gerekiyorsa yalnız süresi geçmiş veya yerini yeni sürüm almış taslaklara bağlı kullanılmayan önbellek satırları temizlenir. Aktif taslak/yayın görseli temizlenmez; yeterli yer yoksa onarım atlanır, normal durum yüklemesi kesilmez.
 
 29 Ekim: budama bütçesi önce dondurulmuş yayın görsellerine ayrılır; yeni taslaklar yalnız kalan alana sığar. Eski zaman damgalı korunan satırların en sonda sayılıp toplam sınırı aşması iki regresyonla (adet/bayt) yeniden üretildi ve düzeltildi. Silinen taslaklar bütçeyi tüketmez; sınırlar artırılmadı.
+
+## Ajans kaynakları (24 Aralık 2026)
+
+Sahip'in sözleri: "İzin aldım dha dan sorun yok. Isparta ve Seferihisar için takip e al bunları", "Evet izin fotoğrafları da kullanmayı kapsıyor", "Diğerlerinden de izin aldım", "Tüm kaynaklardan fotoğraf iznimiz var".
+
+- **DHA** (`dha`): mevcut `dha.com.tr/haberleri/seferihisar` okuyucusu aynen kalır; izin `access_permission` kaydında ve katalogda.
+- **Sondakika.com** (`sondakika`): yalnız `https://www.sondakika.com/seferihisar/` okunur (Haberler.com ile aynı yayıncı grubu; ajans haberlerini ajans adıyla yayımlar). robots.txt okumaya izin verir.
+- **MHA Haber Instagram** (`instagram-mhahaber`, Mahluklar Haber Ajansı): ulusal ve küresel gündem paylaşan hesap. Yalnız açıklamasında Seferihisar yerellik kanıtı olan gönderiler alınır; ilçe kuralı (yalnız Seferihisar) ayrıca uygulanır. `quiet_after_hours: 720`. Business Discovery ile okunabilirliği ilk bulut turunda görülecek.
+
+**Fotoğraflar.** Yalnız her kaynağın kendi görsel sunucusu ve haber fotoğrafı yolu: `image.dha.com.tr/i/dha/…`, `foto.sondakika.com/(crop/…/)haber/…`, Instagram'da hesabın kendi tek görselli gönderisi. Kart açıklamasında "Fotoğraf: DHA", "Fotoğraf: Sondakika.com" veya "Fotoğraf: MHA Haber" satırı zorunludur (`PHOTO_CREDITS`); eklenemezse kart `photo_credit_missing` ile bekler. MHA'nın yazılı/logolu tasarım kartları `photo_check: photograph_only` ile yalnız metin denetimli fotoğraf kontrolünden geçebilir. Boyut, kimlik ve görsel inceleme adımları aynen geçerlidir; robots.txt aşılmaz; filigran/logo silinmez. Haberler.com'un mevcut fotoğraf kuralı bu değişiklikte değişmedi.
+
+**Aynı haber tek gönderi.** Bir ajans haberi farklı başlıklarla birkaç siteden gelebilir. Bir kopyası yayımlandıysa diğerleri `duplicate_story` ile bekler (`same_story.same_report`): fotoğraf eşleştirmesindeki nadir kelime ölçütüne ek olarak bir metnin kelimelerinin en az %75'i ötekinde bulunmalıdır. 24 Aralık durumundaki 392 Seferihisar ve 930 Isparta haberinde bu eşikte farklı olay çifti çıkmadı (eşiği gevşetmek farklı olayları birleştiriyordu). Bir yerel sitenin aynı olayı kendi cümleleriyle yeniden yazdığı haber ayrı kalır.
