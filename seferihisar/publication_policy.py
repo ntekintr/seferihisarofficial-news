@@ -12,6 +12,12 @@ NEWS_DAILY_LIMIT = 3
 NEWS_EVENING_LIMIT = 4
 OUTAGE_STORY_LIMIT = 2
 OUTAGE_STORY_HOURS = (time(8, 30), time(21))
+# Sahip 24 Aralık 2026: "kesinti story'leri paylaşılmasın". Planned power and
+# water cut notices are no longer queued, published or mirrored; a card already
+# waiting is retired with `OUTAGE_DISABLED`. Theatre and revised-event stories,
+# which share the story-only path, and weather/pharmacy stories are unaffected.
+OUTAGE_STORIES_ENABLED = False
+OUTAGE_DISABLED = 'outage_stories_disabled'
 EVENING_EFFECTIVE_FROM = date.min
 CLAIMED = frozenset(('publishing', 'published', 'uncertain'))
 # Owner decision, 14 Nov 2026 (both factories, from 15 Nov): there is no daily
@@ -53,6 +59,19 @@ def story_only(value):
     if value.get('category') == 'outage':
         return 'elektrik' in normalized(value.get('title', ''))
     return value.get('kind') == 'update'
+
+
+def outage_disabled(value):
+    """A cut notice (source item, card or story) the owner switched off.
+
+    Source items: a planned-cut event. Cards and stories (they carry
+    `slides`): any announcement/update/cancellation of a cut, and a cut news
+    card that could only go out as a story. A cut news card with a feed slot
+    is ordinary news and keeps every other rule (its own real photograph).
+    """
+    if OUTAGE_STORIES_ENABLED or value.get('category') != 'outage':
+        return False
+    return value.get('kind') != 'news' or (bool(value.get('slides')) and story_only(value))
 
 
 def evening_enabled(at):
@@ -136,7 +155,7 @@ def outage_story_parents(store, at):
     # and one show gets one announcement or reminder story a day.
     told = {p.get('item_id') for p in outage_story_claims(store, at) if p.get('kind') in SHOW_STORY_KINDS}
     parents = [p for p in store.posts() if p['status'] == 'prepared' and p['id'] in ready and story_only(p)
-               and parse_date(p['due_at']) <= at
+               and not outage_disabled(p) and parse_date(p['due_at']) <= at
                and not (p.get('kind') in SHOW_STORY_KINDS and p.get('item_id') in told)
                and p.get('item_id') in items and outage_story_due(items[p['item_id']], at)]
     return prioritize(store, parents, at)

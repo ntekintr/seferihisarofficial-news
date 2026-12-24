@@ -18,7 +18,8 @@ from .schedule import blocked_sources, post_references, source_current
 from .security import public_url
 from .store import Store
 from .publication_policy import (NEWS_DAILY_LIMIT, NEWS_EVENING_LIMIT, caps_lifted, owner_exclusion, evening_post,
-                                 fourth_parent, outage_story_claims, story_only)
+                                 fourth_parent, outage_story_claims, story_only, OUTAGE_DISABLED, outage_disabled)
+from . import publication_policy
 
 
 class Facebook:
@@ -200,9 +201,11 @@ def publish_outage_story(store: Store, at: datetime, site_url, adapter=None, che
         return {'status': 'disabled'}
     at = at.astimezone(TZ)
     stories = sorted((p for p in outage_story_claims(store, at) if p['status'] == 'published'
+                      and not outage_disabled(p)
                       and at - timedelta(hours=1) <= parse_date(p['published_at']) <= at), key=lambda p: p['published_at'])
     if not stories:
-        return {'status': 'empty'}
+        # Owner, 24 Dec 2026: cut stories are off (see OUTAGE_STORIES_ENABLED).
+        return {'status': 'empty' if publication_policy.OUTAGE_STORIES_ENABLED else OUTAGE_DISABLED}
     if not api.check_identity():
         return {'status': 'account_mismatch'}
     for child in stories:

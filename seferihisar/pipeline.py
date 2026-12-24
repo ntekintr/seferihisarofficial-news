@@ -105,6 +105,7 @@ def run(db_path: Path, public_dir: Path, sources_path: Path, at: datetime | None
             refresh_discovery(store, sources, at)
         from .district import scope
         incoming = [scope(with_validity(item)) for item in incoming]
+        accepted = {}
         for item in incoming:
             source = source_map.get(item.get("source_id"), {})
             reason = verify(item, source, at)
@@ -112,6 +113,14 @@ def run(db_path: Path, public_dir: Path, sources_path: Path, at: datetime | None
                 store.withhold(item.get("url", "") + ":" + item.get("title", ""), reason, at.isoformat())
                 continue
             item = {k: v for k, v in item.items() if k in ITEM_FIELDS}
+            # One article read twice in a run (its feed entry, then its detail
+            # page) is one observation: the last reading wins, as it did before,
+            # without the intermediate one. 22-24 Dec 2026 Ege'de Son Söz's two
+            # texts of each story alternated every run, so each run added two
+            # revisions and superseded the story's card (Orhanlı: rev. 162).
+            accepted.pop((item["kind"], item.get("identity", item["url"])), None)
+            accepted[(item["kind"], item.get("identity", item["url"]))] = item
+        for item in accepted.values():
             if item['source_id'] in health:
                 health[item['source_id']]['accepted'] += 1
             key, changed = store.upsert(item, at.isoformat())

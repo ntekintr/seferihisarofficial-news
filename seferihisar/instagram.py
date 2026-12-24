@@ -482,7 +482,10 @@ def publish_outage_story(store: Store, at: datetime, site_url: str, assets: dict
         from .visual_policy import image_reason
         parents = [p for p in parents if image_reason(p) is None]
     if not parents:
-        return {'status':'empty'}
+        # Owner, 24 Dec 2026: cut stories are off, so "nothing to publish" here
+        # says so instead of reading as an empty queue.
+        from . import publication_policy
+        return {'status':'empty' if publication_policy.OUTAGE_STORIES_ENABLED else publication_policy.OUTAGE_DISABLED}
     return publish_one(store, at, site_url, assets, story=True, adapter=api, checkpoint=checkpoint,
                        target_id=digest(parents[0]['id'] + ':story:0'), require_visual_review=require_visual_review)
 
