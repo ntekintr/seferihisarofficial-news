@@ -66,6 +66,33 @@ def play_page(starts, rows):
     return f'<html><body><h1>Neşe-i Muhabbet</h1>{scripts}<ul>{listing}</ul></body></html>', url
 
 
+def cagan_page(venue, locality):
+    url = 'https://biletinial.com/tr-tr/tiyatro/ornek-oyun'
+    event = {'@context': 'https://schema.org', '@type': 'TheaterEvent', 'name': 'Örnek Oyun', 'url': url,
+             'startDate': '2027-01-10T20:00:00+03:00', 'endDate': '2027-01-10T22:00:00+03:00',
+             'description': 'Tiyatro oyunu.',
+             'location': {'@type': 'Place', 'name': venue,
+                          'address': {'@type': 'PostalAddress', 'streetAddress': locality,
+                                      'addressLocality': locality, 'addressRegion': 'İzmir'}}}
+    return f'<html><body><script type="application/ld+json">{json.dumps(event)}</script></body></html>', url
+
+
+def test_cagan_irmak_venue_reader_keeps_only_its_own_seferihisar_sessions():
+    # 24 Dec 2026: venue page added with the owner's approval; same method as Bademler.
+    source = SOURCES['biletinial-cagan-irmak']
+    assert source['strip_detail_query'] is True and source['local_links_only'] is False
+    venue = ('<li><a href="/tr-tr/tiyatro/ornek-oyun?cinemaBranchId=1">Oyun</a></li>'
+             '<li><a href="/tr-tr/mekan/baska-mekan">Başka mekân</a></li>')
+    fetcher = fetcher_for({source['url']: venue})
+    collect_tickets(source, fetcher, [], reader=Mock(return_value=[]))
+    assert [c.args[0] for c in fetcher.get.call_args_list] == [
+        source['url'], 'https://biletinial.com/tr-tr/tiyatro/ornek-oyun']
+    body, url = cagan_page('Seferihisar Çağan Irmak Kültür Merkezi', 'Seferihisar')
+    assert [i['start'] for i in ticket_items(body, url, source)] == ['2027-01-10T20:00:00+03:00']
+    # The same play at another hall is not kept by this venue's reader.
+    assert not ticket_items(cagan_page('Urla Hakan Çeken Kültür Merkezi', 'Urla')[0], url, source)
+
+
 def test_schema_session_three_hours_ahead_of_its_visible_row_is_that_session():
     # 5 Nov 2026: the page showed only 21 Kasım 20:00 in Urla; the schema also said 23:00.
     body, url = play_page(['2026-11-21T20:00:00+03:00', '2026-11-21T23:00:00+03:00'],

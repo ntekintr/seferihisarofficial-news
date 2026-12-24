@@ -404,6 +404,30 @@
     "note": "Mekânın Biletinial sayfasındaki etkinliklerin sorgusuz ayrıntı adresleri okunur; mekâna bağlı sorgulu sürüm seans saatlerini 3 saat kaydırdığı için kullanılmaz. Yalnız kendi kaydında Bademler Sanat Köyü ve Urla adresi bulunan seanslar alınır."
   },
   {
+    "id": "biletinial-cagan-irmak",
+    "name": "Seferihisar Çağan Irmak Kültür Merkezi — Biletinial etkinlikleri",
+    "url": "https://biletinial.com/tr-tr/mekan/seferihisar-cagan-irmak-kultur-merkezi",
+    "group": "etkinlik",
+    "status": "connected",
+    "note": "24 Aralık 2026'da Sahip onayıyla eklendi. Mekân sayfası robots izinli ve HTTP 200; mekân adı sayfa verisinde 'Seferihisar Çağan Irmak Kültür Merkezi'. O gün sayfada etkinlik bağlantısı yoktu. Bademler okuyucusuyla aynı yöntem: sorgusuz ayrıntı adresi, yalnız kendi kaydında bu mekân adı ve Seferihisar adresi bulunan seanslar alınır. İzmir tiyatro listesindeki aynı salonun seansları biletinial okuyucusuyla da gelebilir; aynı seans kimliği tekrar sayılmaz."
+  },
+  {
+    "id": "teos-kazi",
+    "name": "Teos Kazısı (Ankara Üniversitesi kazı ekibi)",
+    "url": "https://teos.ankara.edu.tr/",
+    "group": "kamu",
+    "status": "connected",
+    "note": "24 Aralık 2026'da Sahip onayıyla eklendi. Resmî kazı sitesinin RSS akışı robots izinli; o gün 8 kayıt, son kayıt 17 Şubat 2026. Seyrek yayımladığı için sessizlik eşiği 90 gün. Kayıtlar yalnız ilçe adı (Seferihisar, Sığacık vb.) geçerse alınır."
+  },
+  {
+    "id": "instagram-seferihisar-hastane",
+    "name": "Seferihisar Necat Hepkon Devlet Hastanesi Instagram",
+    "url": "https://www.instagram.com/seferihisarnhdh/",
+    "group": "kamu",
+    "status": "connected",
+    "note": "24 Aralık 2026'da Sahip onayıyla eklendi. Resmî profil hastanenin kendi sitesinden (seferihisardh.saglik.gov.tr) doğrulandı. Mevcut Meta izinleriyle açık hesap açıklamaları okunur; hesabın API ile okunabilirliği ilk turda kaynak sağlığında ölçülür."
+  },
+  {
     "id": "gercek-izmir",
     "name": "Gerçek İzmir",
     "url": "https://www.gercekizmir.com/",

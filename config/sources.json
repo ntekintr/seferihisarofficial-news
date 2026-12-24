@@ -588,6 +588,18 @@
     "quiet_after_hours": 336
   },
   {
+    "id": "instagram-seferihisar-hastane",
+    "name": "Seferihisar Necat Hepkon Devlet Hastanesi Instagram",
+    "url": "https://www.instagram.com/seferihisarnhdh/",
+    "kind": "instagram_api",
+    "enabled": true,
+    "trusted": true,
+    "access": "api",
+    "instagram_username": "seferihisarnhdh",
+    "verified_profile_link": "https://seferihisardh.saglik.gov.tr/",
+    "quiet_after_hours": 336
+  },
+  {
     "id": "bubilet",
     "name": "Bubilet — İzmir etkinlikleri",
     "url": "https://www.bubilet.com.tr/izmir",
@@ -725,6 +737,17 @@
     "verified_profile_link": "https://www.teoskultursanat.com/hakkimizda/iletisim/"
   },
   {
+    "id": "teos-kazi",
+    "name": "Teos Kazısı — resmî haber akışı",
+    "url": "https://teos.ankara.edu.tr/feed/",
+    "kind": "rss",
+    "enabled": true,
+    "trusted": true,
+    "access": "robots",
+    "max_pages": 4,
+    "quiet_after_hours": 2160
+  },
+  {
     "id": "sehayder",
     "name": "SEHAYDER — resmî duyuru akışı",
     "url": "https://www.sehayder.com/feed/",
@@ -762,6 +785,21 @@
     "local_links_only": false,
     "expected_venue": "Bademler Sanat Köyü",
     "strip_detail_query": true
+  },
+  {
+    "id": "biletinial-cagan-irmak",
+    "name": "Seferihisar Çağan Irmak Kültür Merkezi — Biletinial etkinlikleri",
+    "url": "https://biletinial.com/tr-tr/mekan/seferihisar-cagan-irmak-kultur-merkezi",
+    "kind": "ticketing",
+    "enabled": true,
+    "trusted": true,
+    "access": "robots",
+    "max_pages": 12,
+    "link_selector": "a[href^=\"/tr-tr/muzik/\"], a[href^=\"/tr-tr/etkinlik/\"], a[href^=\"/tr-tr/tiyatro/\"], a[href^=\"/tr-tr/egitim/\"]",
+    "local_links_only": false,
+    "expected_venue": "Seferihisar Çağan Irmak Kültür Merkezi",
+    "strip_detail_query": true,
+    "quiet_after_hours": 720
   },
   {
     "id": "biletinial-sahne",
