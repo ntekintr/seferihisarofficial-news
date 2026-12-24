@@ -681,3 +681,11 @@ Sahip'in sözleri: "İzin aldım dha dan sorun yok. Isparta ve Seferihisar için
 **Fotoğraflar.** Yalnız her kaynağın kendi görsel sunucusu ve haber fotoğrafı yolu: `image.dha.com.tr/i/dha/…`, `foto.sondakika.com/(crop/…/)haber/…`, Instagram'da hesabın kendi tek görselli gönderisi. Kart açıklamasında "Fotoğraf: DHA", "Fotoğraf: Sondakika.com" veya "Fotoğraf: MHA Haber" satırı zorunludur (`PHOTO_CREDITS`); eklenemezse kart `photo_credit_missing` ile bekler. MHA'nın yazılı/logolu tasarım kartları `photo_check: photograph_only` ile yalnız metin denetimli fotoğraf kontrolünden geçebilir. Boyut, kimlik ve görsel inceleme adımları aynen geçerlidir; robots.txt aşılmaz; filigran/logo silinmez. Haberler.com'un mevcut fotoğraf kuralı bu değişiklikte değişmedi.
 
 **Aynı haber tek gönderi.** Bir ajans haberi farklı başlıklarla birkaç siteden gelebilir. Bir kopyası yayımlandıysa diğerleri `duplicate_story` ile bekler (`same_story.same_report`): fotoğraf eşleştirmesindeki nadir kelime ölçütüne ek olarak bir metnin kelimelerinin en az %75'i ötekinde bulunmalıdır. 24 Aralık durumundaki 392 Seferihisar ve 930 Isparta haberinde bu eşikte farklı olay çifti çıkmadı (eşiği gevşetmek farklı olayları birleştiriyordu). Bir yerel sitenin aynı olayı kendi cümleleriyle yeniden yazdığı haber ayrı kalır.
+## Tüm kaynaklarda fotoğraf izni (24 Aralık 2026)
+
+Sahip'in sözleri: "Diğerlerinden de izin aldım", "Tüm kaynaklardan fotoğraf iznimiz var", "Tüm mevcut kaynaklar bugün ki ler dahil".
+
+- `config/photo_permission.json` tek izin kaydıdır (Sahip, 2026-12-24) ve her kaynağın kredi adını tutar. Kayıtta adı olmayan bir kaynak kayıt adıyla anılır.
+- Bir kaynağın fotoğrafı (kendi haberinden, kendi Instagram gönderisinden ya da aynı haberin başka kaynaktaki raporundan) kullanılan kartın açıklamasında "Fotoğraf: <kaynak>" satırı zorunludur (Haberler.com dahil); eklenemezse kart `photo_credit_missing` ile bekler. Satır kayıtlı fotoğraftan yazılır; yayıncı da aynı satırı basar.
+- Fotoğraf yine yalnız o kaynağın kendi sayfasından ve incelenmiş görsel sunucusundan gelir. Yeni açılan: Ege Telgraf, Ege'de Son Söz ve İz Gazete'nin kendi `teimg.com` kiracıları.
+- robots.txt ve 403 engelleri aşılmaz. Boyut (640 px), kimlik eşleşmesi, CLIP/OCR, ilçe ve aynı-haber kuralları değişmedi; filigran/logo silinmez; yapay zekâ sahneleri kapalı kalır.

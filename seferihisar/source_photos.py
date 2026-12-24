@@ -4,6 +4,7 @@ import json
 import os
 import re
 from datetime import timedelta
+from pathlib import Path
 from urllib.parse import unquote,urljoin,urlsplit
 
 import requests
@@ -33,6 +34,22 @@ ARCHIVE=re.compile(r'\b(?:ar[şs]iv\w*|temsili\w*|illustration\w*|ill[uü]strasy
 
 CHROME=re.compile(r'logo|avatar|banner|reklam|placeholder|no-image',re.I)
 RASTER=re.compile(r'\.(?:jpe?g|png|webp)$',re.I)
+
+
+PHOTO_PERMISSION=Path(__file__).resolve().parents[1]/'config/photo_permission.json'
+PHOTO_PERMISSION_FIELDS=('granted_by','recorded_on','scope','condition','owner_statement','credits')
+
+
+def photo_credits(path=None):
+    """The owner's common photo permission (24 Dec 2026): a credit per source."""
+    record=json.loads(Path(path or PHOTO_PERMISSION).read_text(encoding='utf8'))
+    if (not isinstance(record,dict) or set(record)!=set(PHOTO_PERMISSION_FIELDS)
+            or not all(isinstance(record[k],str) and record[k].strip() for k in PHOTO_PERMISSION_FIELDS[:-1])
+            or not isinstance(record['credits'],dict)
+            or not all(isinstance(k,str) and isinstance(v,str) and 2<=len(v.strip())<=80 and '\n' not in v
+                       for k,v in record['credits'].items())):
+        raise ValueError('Reviewed photo permission record required')
+    return record['credits']
 
 
 class NoArticleImage(ValueError):
@@ -440,6 +457,15 @@ class SourcePhotos:
                 origin=payload.get('photo_source_id') or payload.get('source_id')
                 if origin in PHOTO_CREDITS:
                     return PHOTO_CREDITS[origin]
+                # 24 Dec 2026, owner: "Tüm kaynaklardan fotoğraf iznimiz var".
+                # Every source's photograph carries that source's credit; one
+                # missing from the record is credited under its registry name.
+                credits=photo_credits()
+                if origin in credits:
+                    return credits[origin]
+                source=self.sources.get(origin) or {}
+                if isinstance(source.get('name'),str) and source['name'].strip():
+                    return source['name']
         return None
 
     def article_image(self,item):
