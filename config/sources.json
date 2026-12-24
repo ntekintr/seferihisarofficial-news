@@ -176,7 +176,8 @@
     "max_pages": 12,
     "follow_feed_details": false,
     "transient_retries": 1,
-    "article_selector": ".post-body .detay"
+    "article_selector": ".post-body .detay",
+    "photo_identity_reader": "rss-html-v1"
   },
   {
     "id": "ege-telgraf",
