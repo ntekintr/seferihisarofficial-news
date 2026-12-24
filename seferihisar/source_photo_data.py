@@ -32,7 +32,7 @@ IMAGE_ORIGINS = {
     'haberler': ('www.haberler.com', 'foto.haberler.com', r'/haber/\d{4}/\d{2}/\d{2}/[a-z0-9_-]+\.(?:jpe?g|png|webp)'),
 }
 # Biletinial names each session's poster on its own image host (13 Nov 2026 check).
-BILETINIAL = ('biletinial', 'biletinial-bademler', 'biletinial-sahne')
+BILETINIAL = ('biletinial', 'biletinial-bademler', 'biletinial-sahne', 'biletinial-cagan-irmak')
 IMAGE_ORIGINS.update({sid: ('biletinial.com', 'b6s54eznn8xq.merlincdn.net',
                             r'/Uploads/Films/[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp)') for sid in BILETINIAL})
 
