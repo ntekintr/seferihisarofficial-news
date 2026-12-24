@@ -94,7 +94,11 @@ def candidate_urls(html,final_url,item,source,*,feed_html=None):
     if len(matches)!=1:raise ValueError('Article identity mismatch')
     soup=BeautifulSoup(html,'html.parser')
     canonical_node=soup.select_one('link[rel="canonical"][href]')
-    if canonical_node and canonical(urljoin(final_url,canonical_node['href']))!=canonical(final_url if session_parent else item['url']):
+    # 24 Dec 2026: DHA prints "file:///yerel-haberler/..." as its canonical.
+    # A canonical that is no public web address names no other page; the
+    # identity above (address, headline, date) still binds this article.
+    if (canonical_node and urlsplit(urljoin(final_url,canonical_node['href'])).scheme=='https'
+            and canonical(urljoin(final_url,canonical_node['href']))!=canonical(final_url if session_parent else item['url'])):
         raise ValueError('Article canonical mismatch')
     if ticket_artwork_source(source):
         from .collect import objects
@@ -419,10 +423,23 @@ class SourcePhotos:
         return None
 
     def credit(self,post):
-        """The publisher to name when this card's photograph came from another source."""
+        """The publisher to name when this card's photograph came from another source,
+        or the credit a source's photo permission requires (24 Dec 2026)."""
         for photo in post.get('source_photo_keys',{}).values():
             for row in self.store.rows('SELECT payload FROM source_photos WHERE id=?',(photo,)):
-                return json.loads(row['payload']).get('photo_source_name')
+                payload=json.loads(row['payload'])
+                return self.required_credit(post) or payload.get('photo_source_name')
+        return None
+
+    def required_credit(self,post):
+        """The credit line a permitted photograph may never appear without."""
+        from .source_photo_data import PHOTO_CREDITS
+        for photo in post.get('source_photo_keys',{}).values():
+            for row in self.store.rows('SELECT payload FROM source_photos WHERE id=?',(photo,)):
+                payload=json.loads(row['payload'])
+                origin=payload.get('photo_source_id') or payload.get('source_id')
+                if origin in PHOTO_CREDITS:
+                    return PHOTO_CREDITS[origin]
         return None
 
     def article_image(self,item):
@@ -444,10 +461,16 @@ class SourcePhotos:
                 if (evidence['source_id']!=item['source_id'] or evidence['title']!=item['title']
                         or evidence['published_at']!=item['published_at'] or evidence['subject']!=expected):
                     raise ValueError('Instagram photo changed')
-                try:
-                    validate_news_photo(image,expected)
-                except MatchRejected:
+                if source.get('photo_check')=='photograph_only':
+                    # 24 Dec 2026, MHA Haber: a national account posts its own
+                    # lettered design cards. Only the photograph check, which
+                    # reads the whole file for printed text first, may pass one.
                     validate_news_photo(image,ARTICLE_PHOTO)
+                else:
+                    try:
+                        validate_news_photo(image,expected)
+                    except MatchRejected:
+                        validate_news_photo(image,ARTICLE_PHOTO)
                 return self.save(item,evidence,image)
             except MatchUnavailable:self.stats['unavailable']+=1
             except (ValueError,TypeError,KeyError,OSError):self.stats['rejected']+=1

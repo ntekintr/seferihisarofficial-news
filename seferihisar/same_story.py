@@ -41,3 +41,29 @@ def reports(item, items):
         if len(shared) >= MIN_SHARED and len(hits) >= MIN_TITLE:
             found.append((len(shared), other))
     return [other for _, other in sorted(found, key=lambda pair: (-pair[0], pair[1]['id']))]
+
+
+# 24 Dec 2026: an agency story reaches the factory more than once, under
+# different headlines (Haberler.com and Sondakika.com print the same DHA text;
+# a local site copies it). Holding a card is stricter than borrowing a photo:
+# besides the bar above, most of one report's words must recur in the other.
+# On 930 Isparta and 392 Seferihisar stories (24 Dec state) no pair at this
+# containment was two different events; pairs below it were (several people's
+# Regaip Kandili messages, two days of one fair). A local paper's own rewrite
+# of the agency story stays a separate story: no safe bar separates it.
+SAME_REPORT_CONTAINMENT = .75
+
+
+def same_report(item, other, items):
+    """Another source's copy of this very report (different item, same text)."""
+    # One source's own two articles are never merged here (a retitled article
+    # has its own rule); Haberler.com and Sondakika.com are separate sources.
+    if (item.get('kind') != 'news' or other.get('kind') != 'news' or other['id'] == item['id']
+            or other.get('source_id') == item.get('source_id')
+            or not item.get('published_at') or not other.get('published_at')
+            or abs(parse_date(other['published_at']) - parse_date(item['published_at'])) > WINDOW):
+        return False
+    own, theirs = stems(text_of(item)), stems(text_of(other))
+    if not own or not theirs or len(own & theirs) / min(len(own), len(theirs)) < SAME_REPORT_CONTAINMENT:
+        return False
+    return any(found['id'] == other['id'] for found in reports(item, items))
