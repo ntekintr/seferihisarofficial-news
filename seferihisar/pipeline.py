@@ -240,11 +240,13 @@ def _export(store: Store, public_dir: Path, sources: list[dict], at: datetime, d
                 # assets. Clean legacy caption notes only before a claim.
                 generated = bool(illustrations) if illustrator.enabled else bool(post.get("illustration_keys"))
                 post["caption"] = generated_image_caption(post["caption"], generated)
-                if photos.enabled:
+                # The credit comes from the stored photograph record alone, so a
+                # publisher without the photo runtime prints the same line.
+                if photos.enabled or post.get('source_photo_keys'):
                     post["caption"] = photo_credit_caption(post["caption"], photos.credit(post))
                     if missing_required_credit(post["caption"], photos.required_credit(post)):
                         # A permission granted on condition of a credit line
-                        # (24 Dec 2026: DHA, Sondakika.com, MHA Haber) never
+                        # (24 Dec 2026: every source's photograph) never
                         # yields a card without that line.
                         store.withhold(post['id'], 'photo_credit_missing', at.isoformat())
                         with store.db:

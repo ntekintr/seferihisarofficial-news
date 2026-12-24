@@ -40,6 +40,16 @@ IMAGE_ORIGINS.update({
     'sondakika': ('www.sondakika.com', 'foto.sondakika.com',
                   r'/(?:crop/\d{2,4}x\d{1,4}/(?:webp/)?)?haber/20\d{2}/\d{2}/\d{2}/[a-z0-9-]+-\d{7,}(?:(?:_\d+)?_sd|_o)\.jpg'),
 })
+# 24 Dec 2026, owner: "Tüm mevcut kaynaklar bugün ki ler dahil". These local
+# papers' article photographs live on their own tenant of one news platform's
+# image host (robots.txt allows every path); each source opens only its own.
+IMAGE_ORIGINS.update({
+    sid: (page, host, r'/(?:crop/\d{2,4}x\d{2,4}/)?' + tenant + r'/uploads/[A-Za-z0-9_./-]+\.(?:jpe?g|png|webp)')
+    for sid, page, host, tenant in (
+        ('ege-telgraf', 'www.egetelgraf.com', 'egetelgrafcom.teimg.com', 'egetelgraf-com'),
+        ('egede-son-soz', 'www.egedesonsoz.com', 'egedesonsozcom.teimg.com', 'egedesonsoz-com'),
+        ('iz-gazete', 'www.izgazete.net', 'izgazetenet.teimg.com', 'izgazete-net'))
+})
 # Their page hosts serve only interface files (Sondakika.com's video-play icons
 # sit inside the article); news photographs come from the image host.
 IMAGE_HOST_ONLY = frozenset(('dha', 'sondakika'))
