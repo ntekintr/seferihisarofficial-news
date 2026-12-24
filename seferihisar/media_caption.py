@@ -24,6 +24,11 @@ def photo_credit_caption(caption: str, publisher: str | None, limit: int = 2200)
     return caption[:footer[-1].end()] + line + caption[footer[-1].end():]
 
 
+def missing_required_credit(caption: str, required: str | None) -> bool:
+    """A permitted photograph's credit line ("Fotoğraf: DHA") is absent; the card waits."""
+    return bool(required) and "\nFotoğraf: " + required not in caption
+
+
 def generated_image_caption(caption: str, generated: bool) -> str:
     """Remove the legacy note; preserve news text, source links and hashtags.
 

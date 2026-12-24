@@ -272,6 +272,29 @@ def unchanged_update(store, post):
     return bool(latest) and latest['slides'][0]['body'] == post['slides'][0]['body']
 
 
+def same_report_claimed(store, post):
+    """Another source's copy of this report already went out as a news card
+    (24 Dec 2026: agency stories arrive from several reviewed sites)."""
+    from .same_story import WINDOW, same_report
+    claimed = {p['item_id'] for p in store.posts() if p['status'] in CLAIMED and p.get('kind') == 'news'
+               and p.get('item_id') and p['item_id'] != post['item_id'] and p.get('publish_format') != 'story'}
+    if not claimed:
+        return False
+    items = {i['id']: i for i in store.items('news')}
+    item = items.get(post['item_id'])
+    stamp = parse_date((item or {}).get('published_at'))
+    if not stamp:
+        return False
+    nearby = [i for i in items.values() if (when := parse_date(i.get('published_at'))) and abs(when - stamp) <= WINDOW]
+    told = [items[other] for other in claimed if other in items]
+    if any(same_report(item, old, nearby) for old in told):
+        return True
+    # One step further: DHA's own text and Haberler.com's edited copy may each
+    # match only Sondakika.com's copy (24 Dec 2026, the Yalvaç chameleon).
+    copies = [x for x in nearby if x['id'] != item['id'] and same_report(item, x, nearby)]
+    return any(same_report(x, old, nearby) for x in copies for old in told)
+
+
 def duplicate_reason(store, post):
     """Identical rendered facts stay one delivery across revisions and restarts."""
     if unchanged_update(store, post):
@@ -283,6 +306,8 @@ def duplicate_reason(store, post):
     # article has no "update" post, so once one revision is out it stays one
     # delivery. Power-cut stories keep their own real-change rule above.
     repeat_news = post.get('kind') == 'news' and post.get('item_id') and not story_only(post)
+    if repeat_news and same_report_claimed(store, post):
+        return 'duplicate_story'
     for old in store.posts():
         if (old['id'] == post['id'] or old['status'] not in CLAIMED
                 or (old.get('publish_format') == 'story') != story):

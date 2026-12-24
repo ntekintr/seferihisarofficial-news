@@ -428,6 +428,30 @@
     "note": "24 Aralık 2026'da Sahip onayıyla eklendi. Resmî profil hastanenin kendi sitesinden (seferihisardh.saglik.gov.tr) doğrulandı. Mevcut Meta izinleriyle açık hesap açıklamaları okunur; hesabın API ile okunabilirliği ilk turda kaynak sağlığında ölçülür."
   },
   {
+    "id": "dha",
+    "name": "DHA (Demirören Haber Ajansı)",
+    "url": "https://www.dha.com.tr/haberleri/seferihisar",
+    "group": "yerel_basın",
+    "status": "connected",
+    "note": "Sahip 24 Aralık 2026: \"İzin aldım dha dan sorun yok. Isparta ve Seferihisar için takip e al bunları\" ve \"Evet izin fotoğrafları da kullanmayı kapsıyor\". Okuma ve DHA'nın kendi haber fotoğrafları (image.dha.com.tr); kartta \"Fotoğraf: DHA\" satırı zorunlu."
+  },
+  {
+    "id": "sondakika",
+    "name": "Sondakika.com",
+    "url": "https://www.sondakika.com/seferihisar/",
+    "group": "yerel_basın",
+    "status": "connected",
+    "note": "Sahip 24 Aralık 2026 onayıyla eklendi: ajans (DHA, İHA, AA) haberlerini ajans adıyla yayımlar; robots.txt okumaya izin veriyor. Yalnız Seferihisar sayfası okunur. Fotoğraf izni (\"Tüm kaynaklardan fotoğraf iznimiz var\"): foto.sondakika.com, kartta \"Fotoğraf: Sondakika.com\" satırı zorunlu."
+  },
+  {
+    "id": "instagram-mhahaber",
+    "name": "MHA Haber Instagram",
+    "url": "https://www.instagram.com/mhahaber/",
+    "group": "yerel_basın",
+    "status": "connected",
+    "note": "Sahip 24 Aralık 2026 isteğiyle eklendi (Mahluklar Haber Ajansı). Ulusal hesap: yalnız Seferihisar yerellik kanıtı olan gönderiler alınır. Fotoğraf izni (\"Tüm kaynaklardan fotoğraf iznimiz var\"): yazılı/logolu tasarım kartları metin denetimiyle elenir; kartta \"Fotoğraf: MHA Haber\" satırı zorunlu. Business Discovery ile okunabilirlik ilk bulut turunda görülecek."
+  },
+  {
     "id": "gercek-izmir",
     "name": "Gerçek İzmir",
     "url": "https://www.gercekizmir.com/",

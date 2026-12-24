@@ -232,6 +232,30 @@
     "link_selector": "a[href*=\"-haberi/\"]"
   },
   {
+    "id": "sondakika",
+    "name": "Sondakika.com",
+    "url": "https://www.sondakika.com/seferihisar/",
+    "kind": "html",
+    "enabled": true,
+    "trusted": true,
+    "access": "robots",
+    "max_pages": 8,
+    "transient_retries": 1,
+    "listing_urls": [
+      "https://www.sondakika.com/seferihisar/"
+    ],
+    "link_selector": "a[href*=\"/haber-\"]",
+    "detail_url_pattern": "^/[a-z0-9-]+/haber-[a-z0-9-]+-\\d{7,}/$",
+    "photo_permission": {
+      "granted_by": "Sahip; izni kaynaktan aldığını sohbette beyan etti",
+      "recorded_on": "2026-12-24",
+      "scope": "Okuma ve fotoğraf: yalnız bu sitenin kendi haber sayfasındaki fotoğraflar (foto.sondakika.com/…/haber/…)",
+      "condition": "Kaynak belirtilerek kullanılır; kart açıklamasında kredi satırı zorunlu",
+      "credit": "Sondakika.com",
+      "owner_statement": "Diğerlerinden de izin aldım / Tüm kaynaklardan fotoğraf iznimiz var"
+    }
+  },
+  {
     "id": "haberturk",
     "name": "Habertürk",
     "url": "https://www.haberturk.com/haberleri/seferihisar",
@@ -263,7 +287,21 @@
     "link_selector": "a[href]",
     "detail_url_pattern": "-\\d+/?$",
     "local_links_only": true,
-    "transient_retries": 1
+    "transient_retries": 1,
+    "access_permission": {
+      "granted_by": "Sahip; DHA'dan izin aldığını sohbette beyan etti",
+      "recorded_on": "2026-12-24",
+      "scope": "Okuma ve fotoğraf: haber metni ve DHA'nın kendi haber fotoğrafları (image.dha.com.tr); kart açıklamasında \"Fotoğraf: DHA\" satırı zorunlu",
+      "owner_statement": "İzin aldım dha dan sorun yok. Isparta ve Seferihisar için takip e al bunları / Evet izin fotoğrafları da kullanmayı kapsıyor"
+    },
+    "photo_permission": {
+      "granted_by": "Sahip; DHA'dan izin aldığını sohbette beyan etti",
+      "recorded_on": "2026-12-24",
+      "scope": "Okuma ve fotoğraf: DHA'nın kendi haber fotoğrafları (image.dha.com.tr/i/dha/…)",
+      "condition": "Kaynak belirtilerek kullanılır; kart açıklamasında kredi satırı zorunlu",
+      "credit": "DHA",
+      "owner_statement": "İzin aldım dha dan sorun yok. Isparta ve Seferihisar için takip e al bunları / Evet izin fotoğrafları da kullanmayı kapsıyor"
+    }
   },
   {
     "id": "urla-belediye",
@@ -599,6 +637,27 @@
     "instagram_username": "seferihisarnhdh",
     "verified_profile_link": "https://seferihisardh.saglik.gov.tr/",
     "quiet_after_hours": 336
+  },
+  {
+    "id": "instagram-mhahaber",
+    "name": "MHA Haber Instagram",
+    "url": "https://www.instagram.com/mhahaber/",
+    "kind": "instagram_api",
+    "enabled": true,
+    "trusted": true,
+    "access": "api",
+    "instagram_username": "mhahaber",
+    "quiet_after_hours": 720,
+    "photo_check": "photograph_only",
+    "quiet_acknowledged": "24 Aralık 2026: ulusal ve küresel gündem paylaşan hesap (Mahluklar Haber Ajansı); Seferihisar haberi seyrek çıkar. Yalnız Seferihisar yerellik kanıtı olan gönderiler alınır.",
+    "photo_permission": {
+      "granted_by": "Sahip; izni kaynaktan aldığını sohbette beyan etti",
+      "recorded_on": "2026-12-24",
+      "scope": "Okuma ve fotoğraf: hesabın kendi gönderi görseli; yazılı tasarım kartları ve logolu görseller metin denetimiyle elenir",
+      "condition": "Kaynak belirtilerek kullanılır; kart açıklamasında kredi satırı zorunlu",
+      "credit": "MHA Haber",
+      "owner_statement": "Diğerlerinden de izin aldım / Tüm kaynaklardan fotoğraf iznimiz var"
+    }
   },
   {
     "id": "bubilet",
