@@ -33,6 +33,18 @@ def dormant_generated_scene_machinery(monkeypatch):
     monkeypatch.setattr('seferihisar.illustrations.GENERATED_SCENES_ENABLED', True)
 
 
+@pytest.fixture(autouse=True)
+def dormant_outage_story_machinery(monkeypatch):
+    """Production has publication_policy.OUTAGE_STORIES_ENABLED = False (24 Dec 2026).
+
+    The older power-cut, story-only and queue tests use cut notices as their
+    fixtures and still exercise that dormant code, so they opt it back in here.
+    tests/test_owner_rules_2026_12_24.py switches it off explicitly and checks
+    the production constant itself.
+    """
+    monkeypatch.setattr('seferihisar.publication_policy.OUTAGE_STORIES_ENABLED', True)
+
+
 @pytest.fixture
 def event():
     return json.loads(Path("tests/fixtures/items.json").read_text())[0]
