@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .domain import TZ, parse_date
 from .publication_policy import NEWS_DAILY_LIMIT, news_windows, evening_summary
+from . import publication_policy
 
 STATUSES = frozenset(('complete', 'published', 'already_published', 'outside_window',
     'daily_limit', 'empty', 'disabled', 'rate_limited', 'media_missing',
@@ -32,7 +33,9 @@ STATUSES = frozenset(('complete', 'published', 'already_published', 'outside_win
     'article_scene_retired',
     # 23 Dec 2026: no generated picture on any news/event card; a card or
     # story still bound to one is held, never a failure.
-    'generated_scene_retired'))
+    'generated_scene_retired',
+    # Sahip 24 Dec 2026: power/water cut stories are switched off; never a failure.
+    'outage_stories_disabled'))
 RESULT_FIELDS = frozenset(('status', 'feed', 'story', 'facebook', 'outage_story', 'outage_facebook', 'immediate'))
 FAILURES = frozenset(('media_missing', 'media_not_deployed', 'awaiting_resolution',
     'uncertain', 'account_mismatch', 'check_failed',
@@ -206,6 +209,7 @@ def summary(store, at):
         'delivery_errors': dict(Counter(p['delivery_error'] for p in claims if p.get('delivery_error'))),
         'daily_feed_limit': NEWS_DAILY_LIMIT,
         'daily_story_limit': NEWS_DAILY_LIMIT, 'service_stories_extra': True,
+        'outage_stories_enabled': publication_policy.OUTAGE_STORIES_ENABLED,
         'evening_news': evening_summary(at),
         'illustrations': {'utc_day': utc_day.isoformat(), 'attempts': attempts, 'limit': DAILY_ATTEMPTS,
             'remaining': max(0, DAILY_ATTEMPTS - attempts),
@@ -252,4 +256,4 @@ def write_job_summary(result):
         clean = safe_result(result)
         with Path(target).open('a', encoding='utf-8') as out:
             out.write('### Yayın kontrolü\n\n```json\n' + json.dumps(clean, ensure_ascii=False, indent=2) + '\n```\n\n')
-            out.write('İşin tamamlanması yeni paylaşım yapıldığı anlamına gelmez. `outside_window`: yayın saati bekleniyor; `daily_limit`: günlük sınır doldu; `empty`: şu an yayımlanabilir içerik yok.\n')
+            out.write('İşin tamamlanması yeni paylaşım yapıldığı anlamına gelmez. `outside_window`: yayın saati bekleniyor; `daily_limit`: günlük sınır doldu; `empty`: şu an yayımlanabilir içerik yok; `outage_stories_disabled`: kesinti story\'leri Sahip kararıyla (24 Aralık 2026) kapalı.\n')

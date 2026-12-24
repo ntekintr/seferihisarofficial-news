@@ -219,6 +219,15 @@ trafik, yol çalışması, hasat ve maç gibi olay konuları hâlâ kendi kanıt
 
 ### 31 Ekim: elektrik kesintisi yalnız story
 
+**Sahip kararı, 24 Aralık 2026: "kesinti story'leri paylaşılmasın".**
+`publication_policy.OUTAGE_STORIES_ENABLED = False`: planlı elektrik/su kesintisi
+etkinlikleri artık kuyruğa alınmaz; bekleyen kesinti kartı ve story'si
+`outage_stories_disabled` nedeniyle `superseded` olur; `publish_outage_story` ve
+Facebook aynası bu durumu yazar, panel `operations.outage_stories_enabled`
+değerini gösterir. Tiyatro ve değişen etkinlik story'leri (aynı yol), hava ve
+nöbetçi eczane story'leri etkilenmez. Aşağıdaki kesinti kuralları kapalı
+mekanizmayı anlatır.
+
 Kullanıcı kararı: elektrik kesintileri feed'e girmez, yalnız story olur. Bu karar
 gelmeden son 30 feed'in 11'i kesintiydi. Kural `publication_policy.story_only`
 içindedir; başlığında elektrik geçen `outage` kayıtlarını kapsar, su kesintisi

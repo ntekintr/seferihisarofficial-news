@@ -376,7 +376,11 @@ class SourcePhotos:
         if item.get('kind')!='news' or contains_secret(item) or not (expected:=photo_subject(item)):return None
         from .same_story import reports
         from .source_photo_retry import active
-        found=reports(item,self.items.values())
+        from .district import reason as district_reason
+        # 24 Dec 2026, "Sadece Seferihisar": a report the district rule holds
+        # (another district's story, a survey, an outside power cut) is stored
+        # but never published, so it never lends its photograph either.
+        found=[other for other in reports(item,self.items.values()) if district_reason(other) is None]
         for donor in found[:MAX_STORY_REPORTS]:
             source=self.sources.get(donor['source_id'])
             if (not source or source['kind'] not in ('html','rss') or contains_secret(donor)

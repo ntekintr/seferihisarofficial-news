@@ -116,7 +116,13 @@ def prepare(store: Store, at: datetime, *, refresh_digests: bool = True):
                 continue
             references = post_references(post, current)
             from .district import post_reason as district_reason
-            from .publication_policy import post_reason
+            from .publication_policy import post_reason, outage_disabled, OUTAGE_DISABLED
+            if outage_disabled(post):
+                # Sahip 24 Dec 2026: no cut stories. An unclaimed cut card and its
+                # story are retired with the reason, not left to pile up as drafts.
+                store.withhold(post["id"], OUTAGE_DISABLED, at.isoformat())
+                store.db.execute("UPDATE posts SET status='superseded' WHERE id=?", (post["id"],))
+                continue
             if outside := district_reason(post, current):
                 # Owner rules (22 Nov, 1 and 2 Dec 2026): queued cards of other
                 # districts' power cuts and theatre, and of surveys, stay
@@ -155,7 +161,9 @@ def prepare(store: Store, at: datetime, *, refresh_digests: bool = True):
             continue
         start = parse_date(item["start"])
         if item['category']=='outage':
-            if parse_date(item['end'])>at:
+            from .publication_policy import outage_disabled
+            # Sahip 24 Dec 2026: planned cuts are no longer announced at all.
+            if parse_date(item['end'])>at and not outage_disabled(item):
                 queue_item(store,item,'cancellation' if item['status']=='cancelled' else 'update' if item['revision']>1 else 'announcement',at,at)
             continue
         if item["status"] in ("cancelled", "postponed"):
