@@ -26,8 +26,8 @@ def _stamp(value):
     return stamp if stamp.tzinfo is not None else None
 
 
-def released_keys(db, at: datetime) -> set[str]:
-    """Scene keys whose every user is finished and last delivery is 24 h old.
+def released_keys(db, at: datetime, field: str = 'illustration_keys') -> set[str]:
+    """Keys bound in `field` (scenes, or source photographs) whose every user is finished and last delivery is 24 h old.
 
     Users are all posts binding the key (feed, stories, digests, reminders)
     and their Facebook mirror deliveries. An unfinished user, an unfinished
@@ -37,7 +37,7 @@ def released_keys(db, at: datetime) -> set[str]:
     for post_id, status, payload in db.execute('SELECT id,status,payload FROM posts'):
         try:
             post = json.loads(payload)
-            bindings = post.get('illustration_keys', {})
+            bindings = post.get(field, {})
         except (TypeError, ValueError, AttributeError):
             return set()
         if not isinstance(bindings, (dict, list)):

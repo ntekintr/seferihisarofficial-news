@@ -14,6 +14,8 @@ from PIL import Image
 from .collect import Fetcher,structured
 from .domain import canonical,normalized,parse_date
 from .illustrations import clean_image
+from .illustration_retention import released_keys
+from .image_safety import MAX_IMAGE_BYTES
 from .security import public_url,contains_secret
 from .source_photo_data import VERSION,EVENT_VERSION,key,validate_record,valid_bindings,MAX_CACHE_BYTES,MAX_CACHED_IMAGES,approved_image_url,IMAGE_ORIGINS,delivery_sources,reviewed_ticket_source,ticket_artwork_source,event_page_source,same_event_artwork,own_photo,ARTICLE_PHOTO,STORY_VERSION
 from .visual_gate import fingerprint
@@ -32,7 +34,11 @@ MAX_ARTICLE_IMAGES=2
 ARCHIVE=re.compile(r'\b(?:ar[şs]iv\w*|temsili\w*|illustration\w*|ill[uü]strasyon\w*|stok|stock|yapay zek[aâ]\w*|ai generated)\b')
 
 
-CHROME=re.compile(r'logo|avatar|banner|reklam|placeholder|no-image',re.I)
+# Image generators name their own files ('Gemini_Generated_Image_...', seen on
+# seferihisarlife.com, 25 Dec 2026). A generated picture is no photograph of the
+# story, whoever publishes it, so it is skipped like a logo.
+CHROME=re.compile(r'logo|avatar|banner|reklam|placeholder|no-image'
+                  r'|gemini[_-]generated[_-]image|chatgpt[_-]image|midjourney',re.I)
 RASTER=re.compile(r'\.(?:jpe?g|png|webp)$',re.I)
 
 
@@ -321,7 +327,7 @@ class SourcePhotos:
         self.instagram_photos=instagram_photos or {}
         self.fetcher=fetcher
         self.stats={'enabled':self.enabled,'downloaded':0,'reused':0,'rejected':0,'unavailable':0,'deferred':0,
-                    'rejection_stages':{},'source_checks':0,'cooldown':0}
+                    'rejection_stages':{},'source_checks':0,'cooldown':0,'cache_full':0,'released':0}
         if instagram_checks is not None:self.stats['instagram']=instagram_checks
         self.reads=0
         self.results={}
@@ -369,9 +375,46 @@ class SourcePhotos:
         return {key for p in self.store.posts() if p['status'] in ('publishing','published','uncertain')
                 for key in p.get('source_photo_keys',{}).values()}
 
+    def used(self):
+        # An expired or superseded card was never sent and never will be.
+        return {key for p in self.store.posts() if p['status'] not in ('expired','superseded')
+                for key in p.get('source_photo_keys',{}).values()}
+
+    def full(self):
+        """No room for one more photograph, so reading its page is pointless.
+
+        15-25 Dec 2026: 80 photographs of old cards filled the cache. Every run
+        read six articles' pictures and dropped them all as "deferred".
+        """
+        used=self.used()
+        held=[row['bytes'] for row in self.store.rows('SELECT id,length(image) AS bytes FROM source_photos') if row['id'] in used]
+        if len(held)<MAX_CACHED_IMAGES and sum(held)+MAX_IMAGE_BYTES<=MAX_CACHE_BYTES:return False
+        self.stats['cache_full']+=1
+        return True
+
+    def earlier(self,item):
+        """Every photograph bound to another item, also those whose bytes have left."""
+        return self.store.rows('SELECT id,item_id,payload FROM source_photos WHERE item_id!=? '
+                               'UNION SELECT id,item_id,payload FROM source_photo_uses WHERE item_id!=?',(item['id'],item['id']))
+
+    def release(self):
+        """A published photograph's bytes leave 24 h after its last delivery.
+
+        The same retention as a published scene (illustration_retention.py). The
+        evidence stays, so the picture still never appears on a second card.
+        """
+        released=released_keys(self.store.db,self.at,'source_photo_keys')
+        with self.store.db:
+            for row in self.store.rows('SELECT id,item_id,revision,payload FROM source_photos'):
+                if row['id'] in released:
+                    self.store.db.execute('INSERT OR IGNORE INTO source_photo_uses VALUES(?,?,?,?)',tuple(row.values()))
+                    self.store.db.execute('DELETE FROM source_photos WHERE id=?',(row['id'],))
+                    self.stats['released']+=1
+
     def prune(self,allowed_ids):
         from .source_photo_retry import prune
         prune(self.store,allowed_ids)
+        self.release()
         frozen=self.frozen()
         with self.store.db:
             for row in self.store.rows('SELECT id,item_id FROM source_photos'):
@@ -410,6 +453,7 @@ class SourcePhotos:
                 continue
             if self.reads>=MAX_READS or self.stats['source_checks']>=MAX_SOURCE_CHECKS:
                 self.stats['deferred']+=1;return None
+            if self.full():return None
             self.stats['source_checks']+=1
             try:
                 if self.fetcher is None:
@@ -479,6 +523,7 @@ class SourcePhotos:
             result=self.instagram_photos.get(item['url'])
             if not result:return None
             if self.reads>=MAX_READS:self.stats['deferred']+=1;return None
+            if self.full():return None
             self.reads+=1
             try:
                 evidence,image=result
@@ -524,6 +569,7 @@ class SourcePhotos:
             self.stats['cooldown']+=1;return None
         if not self.room(artwork) or (self.stats['source_checks']>=MAX_SOURCE_CHECKS and not artwork):
             self.stats['deferred']+=1;return None
+        if self.full():return None
         # Missing images consume bounded page checks, not binary-image slots.
         self.stats['source_checks']+=1
         if artwork:self.artwork_checks+=1
@@ -609,7 +655,7 @@ class SourcePhotos:
 
     def bind(self,item,url,image,expected):
         sha=fingerprint(image)
-        for previous in self.store.rows('SELECT item_id,payload FROM source_photos WHERE item_id!=?',(item['id'],)):
+        for previous in self.earlier(item):
             old=json.loads(previous['payload'])
             if ((old.get('image_url')==url or old['sha256']==sha) and not same_event_artwork(old,item)
                     and not own_photo(old,item)):
@@ -624,7 +670,7 @@ class SourcePhotos:
         payload=json.dumps(evidence,ensure_ascii=False)
         validate_record(photo,item['id'],item['revision'],payload,image)
         frozen=self.frozen()
-        for previous in self.store.rows('SELECT id,item_id,payload FROM source_photos WHERE item_id!=?',(item['id'],)):
+        for previous in self.earlier(item):
             old=json.loads(previous['payload'])
             if ((old['sha256']==evidence['sha256'] or (evidence.get('media_id') and old.get('media_id')==evidence['media_id']))
                     and not same_event_artwork(old,item) and not own_photo(old,item)
@@ -634,12 +680,12 @@ class SourcePhotos:
         with self.store.db:
             # Only unreferenced draft cache rows may be evicted. Frozen
             # pixels and evidence survive every later research/export.
-            used={key for p in self.store.posts() for key in p.get('source_photo_keys',{}).values()}
+            used=self.used()
             for row in self.store.rows('SELECT id FROM source_photos'):
                 if row['id'] not in used and row['id']!=photo:self.store.db.execute('DELETE FROM source_photos WHERE id=?',(row['id'],))
             size,count=self.store.db.execute('SELECT COALESCE(SUM(length(image)),0),COUNT(*) FROM source_photos WHERE id!=?',(photo,)).fetchone()
             if size+len(image)>MAX_CACHE_BYTES or count>=MAX_CACHED_IMAGES:
-                self.stats['deferred']+=1;return None
+                self.stats['cache_full']+=1;return None
             if photo not in frozen:
                 self.store.db.execute('INSERT OR REPLACE INTO source_photos VALUES(?,?,?,?,?)',
                                       (photo,item['id'],item['revision'],payload,image))

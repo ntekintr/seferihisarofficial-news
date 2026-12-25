@@ -118,14 +118,22 @@ def validate_evidence(value):
     return value
 
 
-def validate_record(photo_id,item_id,revision,payload,image):
+def validate_use(photo_id,item_id,revision,payload):
+    """The evidence alone: all that stays of a published photograph's record."""
     value=validate_evidence(json.loads(payload))
     if (type(revision) is not int or not 1<=revision<=1000000
             or any(not isinstance(v,str) or not re.fullmatch(r'[a-f0-9]{24}',v) for v in (photo_id,item_id))):
         raise ValueError('Invalid source photo record')
+    if key(item_id,revision,value)!=photo_id:
+        raise ValueError('Source photo fingerprint mismatch')
+    return value
+
+
+def validate_record(photo_id,item_id,revision,payload,image):
+    value=validate_use(photo_id,item_id,revision,payload)
     validate_jpeg(image)
     import hashlib
-    if hashlib.sha256(image).digest().hex(':')!=value['sha256'] or key(item_id,revision,value)!=photo_id:
+    if hashlib.sha256(image).digest().hex(':')!=value['sha256']:
         raise ValueError('Source photo fingerprint mismatch')
     return value
 

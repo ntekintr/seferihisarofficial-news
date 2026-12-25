@@ -24,6 +24,16 @@ def photo_credit_caption(caption: str, publisher: str | None, limit: int = 2200)
     return caption[:footer[-1].end()] + line + caption[footer[-1].end():]
 
 
+def kept_photo_credit(caption: str, previous: dict) -> str:
+    """Carry a card's credit line over to its rebuilt caption.
+
+    25 Dec 2026: the publisher's refresh dropped the line, the caption no longer
+    matched its visual review and no card with a photograph could be published.
+    """
+    line = PHOTO_CREDIT.search(previous.get("caption", "")) if previous.get("source_photo_keys") else None
+    return photo_credit_caption(caption, line.group().split(": ", 1)[1]) if line else caption
+
+
 def missing_required_credit(caption: str, required: str | None) -> bool:
     """A permitted photograph's credit line ("Fotoğraf: DHA") is absent; the card waits."""
     return bool(required) and "\nFotoğraf: " + required not in caption
