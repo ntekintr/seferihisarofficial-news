@@ -43,6 +43,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python -m seferihisar.ops_watch
+      - name: Alert the owner when the page itself has gone silent
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m seferihisar.feed_watch
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
