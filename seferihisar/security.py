@@ -75,7 +75,7 @@ def validate_state(path: Path):
     table = "schema"
     try:
         tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        if not tables <= {"items", "posts", "withheld", "runs", "candidates", "annotations", "illustrations", "illustration_days", "source_photos", "source_photo_retries", "source_health", "facebook_deliveries", "publication_checks", "weather_stories", "learning_profile", "source_checks", "delivery_audits", "learning_samples", "pharmacy_stories", "city_features"}:
+        if not tables <= {"items", "posts", "withheld", "runs", "candidates", "annotations", "illustrations", "illustration_days", "source_photos", "source_photo_uses", "source_photo_retries", "source_health", "facebook_deliveries", "publication_checks", "weather_stories", "learning_profile", "source_checks", "delivery_audits", "learning_samples", "pharmacy_stories", "city_features"}:
             raise ValueError("Unexpected state tables")
         for table in sorted(tables):
             if table == 'city_features':
@@ -146,6 +146,13 @@ def validate_state(path: Path):
                 for row in db.execute('SELECT * FROM source_photo_retries'):
                     assert_no_secrets(row)
                     validate_row(row)
+                continue
+            if table == 'source_photo_uses':
+                from .source_photo_data import validate_use
+                if [r[1] for r in db.execute('PRAGMA table_info(source_photo_uses)')] != ['id', 'item_id', 'revision', 'payload']:
+                    raise ValueError('Unexpected source photo use fields')
+                for row in db.execute('SELECT * FROM source_photo_uses'):
+                    validate_use(*row)
                 continue
             if table=='source_photos':
                 from .source_photo_data import validate_record,MAX_CACHE_BYTES,MAX_CACHED_IMAGES

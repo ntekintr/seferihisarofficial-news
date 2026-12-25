@@ -7,7 +7,7 @@ from datetime import datetime, time, timedelta
 
 from .domain import TZ, canonical, digest, normalized, parse_date
 from .editor import caption, caption_with_hashtags, digest_hashtags, event_date_label, event_title, excerpt, headline, news_body, plain_source_text
-from .media_caption import generated_image_caption
+from .media_caption import generated_image_caption, kept_photo_credit
 from .store import Store
 from .timeliness import publication_reason
 from . import event_metadata
@@ -295,6 +295,7 @@ def queue_item(store: Store, item: dict, kind: str, due: datetime, at: datetime)
     if "visual_review" in previous:
         post['visual_review'] = deepcopy(previous['visual_review'])
     post["caption"] = generated_image_caption(post["caption"], bool(post.get("illustration_keys")))
+    post["caption"] = kept_photo_credit(post["caption"], previous)
     with store.db:
         store.db.execute("UPDATE posts SET payload=? WHERE id=? AND revision=? AND status IN ('prepared','blocked_source')",
                          (json.dumps(post, ensure_ascii=False), key, item["revision"]))

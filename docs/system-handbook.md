@@ -4,6 +4,27 @@ Son gözden geçirme: **26 Ekim 2026**. Bu dosya kod haritası ve kalıcı çal�
 notudur. Anlık sağlık/teslim kanıtı zaman damgalı çıktılardan alınır; burada bir
 kez başarılı olması sonraki ay kesintisiz çalışacağı anlamına gelmez.
 
+### 25 Aralık: dolu fotoğraf önbelleği haberleri fotoğrafsız bırakıyordu
+
+`source_photos` tablosu 15 Aralık 09:23'te 80 fotoğraf sınırına dayandı: 72'si
+yayımlanmış, 7'si süresi geçmiş, 1'i sonucu belirsiz karta aitti ve hiçbiri
+silinmiyordu. Her tur altı makale fotoğrafı okundu, hiçbiri kaydedilemedi ve panelde
+yalnız `deferred` arttı. Üretilmiş görseller 23 Aralık'ta kapanınca akış durdu.
+
+- Yayımlanmış kartın fotoğraf baytları son tesliminden (story ve Facebook aynası
+  dahil) 24 saat sonra silinir; üretilmiş sahnelerle aynı kural
+  (`illustration_retention.py`). `uncertain` ve bitmemiş teslim korunur.
+- Fotoğrafın kanıtı (adres, parmak izi, kaynak) `source_photo_uses` tablosunda kalır;
+  aynı fotoğraf başka bir karta yine bağlanmaz. Panel önizlemesi eski yayımlanmış
+  kartı fotoğrafsız çizer; Instagram ve Facebook'taki gönderi değişmez.
+- Süresi geçmiş ya da yerini yenisi almış taslak yer tutmaz.
+- Önbellek gerçekten doluysa sayfa hiç okunmaz ve `source_photos.cache_full` artar.
+  80 fotoğraf / 12 MiB sınırı değişmedi.
+- Dosya adı görsel üreticisini söyleyen resim (`Gemini_Generated_Image`,
+  `ChatGPT-Image`, `midjourney`) makalenin fotoğrafı sayılmaz.
+- Geri alma: eski kod `source_photo_uses` tablosunu tanımaz ve durumu reddeder;
+  PR geri alınırsa tablo adı `security.validate_state` listesinde kalmalıdır.
+
 ### 23 Aralık: haber ve etkinliklerde yapay zekâ görseli tamamen kapalı
 
 Sahip kararı: "fotoğrafsız paylaşım olmasın alakasız ai görseli de olmasın istiyorum."

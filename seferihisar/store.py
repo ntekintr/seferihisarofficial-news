@@ -62,6 +62,9 @@ class Store:
             CREATE TABLE IF NOT EXISTS source_photos (
               id TEXT PRIMARY KEY, item_id TEXT NOT NULL, revision INTEGER NOT NULL,
               payload TEXT NOT NULL, image BLOB NOT NULL);
+            CREATE TABLE IF NOT EXISTS source_photo_uses (
+              id TEXT PRIMARY KEY, item_id TEXT NOT NULL, revision INTEGER NOT NULL,
+              payload TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS source_health (
               source_id TEXT PRIMARY KEY, checked_at TEXT NOT NULL,
               status TEXT NOT NULL, parsed INTEGER NOT NULL,
