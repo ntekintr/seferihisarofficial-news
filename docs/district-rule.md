@@ -55,6 +55,30 @@ Kural `seferihisar/district.py` içindedir ve yalnız standart kütüphaneyi kul
 - Akış gönderisine (kart veya seçki) giremeyen tiyatro `feed_reason` içinde
   `theatre_story_only` ile tutulur.
 
+## 25 Aralık 2026: firma tanıtımı haber kartı olmaz (`firm_promotion`)
+
+Sahip 7 Aralık'ta "Reklam içerikleri olmasın" dedi. Yerel siteler firma
+tanıtımını normal haber gibi verebiliyor. `seferihisar/promotion.py`
+bir haberi yalnız birkaç işaret bir araya gelince tutar:
+
+- **Satıcı:** haberin öznesi tek bir işletmedir (sahibi konuşur, "… alanında
+  faaliyet gösteren …" diye tanıtılır, başlık onun adıyladır, müşterilerinden söz edilir).
+- **Satış:** teklif (kampanya, indirim, özel fiyat, hediye, sipariş), satın alma yolu
+  (hesap, telefon, teslimat, rezervasyon, mağazaya davet) ve ürünü övme. Üçünden
+  ikisi; ya da adı belli satıcıda birinin üst üste tekrarı; ya da firmanın kendi
+  adıyla duyurduğu kampanya.
+- **Kamu konusu yok:** resmî kurum, polis, denetim, mahkeme, kaza, oda/dernek, esnaf
+  sorunu, piyasa fiyatı, talep, istihdam veya yardım geçen metin haber sayılır.
+
+Tek kelime ("kampanya", "müşteri", "faaliyet gösteren") hiçbir haberi tutmaz. Tutulan
+kart `blocked_source` olur, sebep `withheld` tablosuna yazılır, kayıt silinmez ve sıradaki
+haber yayınlanır. 25 Aralık durumundaki 405 Seferihisar haberinin
+hiçbiri bu kurala takılmaz; kural Isparta'daki 26 tanıtım üzerinde ölçüldü.
+
+**Bilinen sınırlar.** Metninde "esnaf" veya bir kurum adı geçen tanıtım tutulmaz. Yalnız
+şube açılışını duyuran, fiyat veya övgü içermeyen haber tutulmaz. "Turşu Suyuna Talep
+Arttı" haberi tek firmayı anlatsa da talep haberi olduğu için tutulmaz.
+
 ## Anket (`survey_excluded`)
 
 - Başlığında veya metninde anket/ankete katılım, kamuoyu araştırması ya da
