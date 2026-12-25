@@ -68,7 +68,7 @@ SURVEY_TEXT = re.compile(r'\banket\w*|\bkamuoyu ara[sş]tirma\w*|\bmemnuniyet ar
 REASONS = ('outage_outside_district', 'outage_mixed_districts',
            'theatre_outside_district', 'theatre_location_unconfirmed',
            'theatre_story_only', 'survey_excluded', 'news_outside_district',
-           'event_outside_district')
+           'event_outside_district', 'firm_promotion')
 # The `formats` of a card that goes out as a story and never as a feed post.
 STORY_ONLY = ('story',)
 
@@ -238,6 +238,10 @@ def reason(item: dict | None) -> str | None:
         return None
     if survey_like(item):
         return 'survey_excluded'
+    # Sahip 7 Dec 2026: "Reklam içerikleri olmasın"; one firm's own promotion.
+    from .promotion import reason as promotion_reason
+    if found := promotion_reason(item):
+        return found
     if outage_notice(item):
         return _outage_reason(item)
     if theatre_like(item):

@@ -4,9 +4,11 @@ Publishers title one story differently, so the comparison rests on words few
 current stories share. Calibrated 1 Nov on 213 stories from both cities: of
 about 30 pairs at this bar, one was loose. Never merges or changes a record.
 """
+import math
 import re
 from collections import Counter
 from datetime import timedelta
+from functools import lru_cache
 
 from .domain import normalized, parse_date
 
@@ -50,7 +52,7 @@ def reports(item, items):
 # On 930 Isparta and 392 Seferihisar stories (24 Dec state) no pair at this
 # containment was two different events; pairs below it were (several people's
 # Regaip Kandili messages, two days of one fair). A local paper's own rewrite
-# of the agency story stays a separate story: no safe bar separates it.
+# falls below it; `retold` below weighs the words to find that one.
 SAME_REPORT_CONTAINMENT = .75
 
 
@@ -67,3 +69,92 @@ def same_report(item, other, items):
     if not own or not theirs or len(own & theirs) / min(len(own), len(theirs)) < SAME_REPORT_CONTAINMENT:
         return False
     return any(found['id'] == other['id'] for found in reports(item, items))
+
+
+# 25 Dec 2026: one source's story was out while another source's own wording of
+# it was still ready to go out (Seferihisar: SeferihisarLife and İz Gazete on
+# one market inspection; Isparta: Demokrat32 and Bomba32 on one equipment
+# handover). Containment of every word cannot see a rewrite: most shared words
+# are everyday ones. Here each word counts by how rare it is in this factory's
+# whole news history, so names, figures and places decide.
+#
+# Two bars, both measured on every cross-source pair within 72 hours in the
+# 25 Dec state (964 Isparta, 405 Seferihisar stories; docs/source-coverage.md
+# in Isparta, docs/system-handbook.md in Seferihisar list the outcome):
+# - RETOLD: the two texts as a whole, up to two days apart;
+# - RETOLD_SHORT: a clipped lead or a social caption against a full text. The
+#   whole is then unlike, so both headlines must be covered by the other's
+#   text, and the two must be at most half a day apart.
+# A phase of an event (a fair "opens" / "opened") and several people's messages
+# for one holiday stay apart; so do two quakes, and two dated inspections.
+RETOLD_WINDOW, RETOLD_COSINE = timedelta(hours=48), .50
+SHORT_WINDOW = timedelta(hours=12)
+SHORT_COSINE, SHORT_CONTAINMENT, SHORT_TITLE, SHORT_TITLE_BEST = .15, .40, .45, .60
+MIN_WORDS = 8
+# Different people greet the same day in the same words. These patterns read
+# `normalized` text: "ı" is "i" there and punctuation is a space.
+# "Kutlandı" reports a finished event; it is not a greeting.
+GREETING = re.compile(r'\bmesaj|\bkutla(?!n)|\bkutlu\b|\btebrik')
+OCCASION = re.compile(r'\bkandil|\bbayram|\byeni yil|\byilbaşi|\bhaftasi\b|\bgünü\w*|\büç aylar|\bramazan|\bcumhuriyet')
+DATED = re.compile(r'\b(\d{1,2}) (ocak|şubat|mart|nisan|mayis|haziran|temmuz|ağustos|eylül|ekim|kasim|aralik)\b')
+MAGNITUDE = re.compile(r'\b(\d \d)(?= (?:mw |ml )?büyüklü)|\bbüyüklü\w* (\d \d)\b')
+
+
+@lru_cache(maxsize=4096)
+def rare_stems(text):
+    value = normalized(text).replace('çevre yolu', 'çevreyolu')
+    return frozenset(word[:6] for word in re.findall(r'[0-9a-zçğıöşü]{3,}|\d+', value))
+
+
+def retold_text(item):
+    return item['title'] + ' ' + (item.get('description') or '')[:700]
+
+
+def word_weights(items):
+    """How much each word says, from how few of the factory's stories use it."""
+    texts = [rare_stems(retold_text(i)) for i in items if i.get('kind') == 'news']
+    counts = Counter(stem for found in texts for stem in found)
+    return lambda stem: math.log((len(texts) + 1) / max(1, counts[stem]))
+
+
+def _apart(item, other):
+    """Facts that make two look-alike reports two events."""
+    texts = [normalized(retold_text(i)) for i in (item, other)]
+    if (all(GREETING.search(normalized(i['title'])) for i in (item, other))
+            and all(OCCASION.search(t) for t in texts)):
+        return True
+    for pattern in (DATED, MAGNITUDE):
+        own, theirs = ({tuple(filter(None, m)) for m in pattern.findall(t)} for t in texts)
+        if own and theirs and not own & theirs:
+            return True
+    return False
+
+
+def retold(item, other, weight):
+    """Another source's own wording of this story; `weight` is `word_weights`."""
+    if (item.get('kind') != 'news' or other.get('kind') != 'news' or other['id'] == item['id']
+            or other.get('source_id') == item.get('source_id')
+            or not item.get('published_at') or not other.get('published_at')):
+        return False
+    gap = abs(parse_date(other['published_at']) - parse_date(item['published_at']))
+    if gap > RETOLD_WINDOW:
+        return False
+    own, theirs = rare_stems(retold_text(item)), rare_stems(retold_text(other))
+    shared = own & theirs
+    if len(shared) < MIN_WORDS:
+        return False
+    total = lambda words, power=1: sum(weight(w) ** power for w in words)
+    norm = math.sqrt(total(own, 2) * total(theirs, 2))
+    cosine = total(shared, 2) / norm if norm else 0
+    if cosine >= RETOLD_COSINE:
+        return not _apart(item, other)
+    if gap > SHORT_WINDOW or cosine < SHORT_COSINE:
+        return False
+    least = min(total(own), total(theirs))
+    if not least or total(shared) / least < SHORT_CONTAINMENT:
+        return False
+    told = []
+    for title, text in ((rare_stems(item['title']), theirs), (rare_stems(other['title']), own)):
+        whole = total(title)
+        told.append(total(title & text) / whole if whole else 0)
+    return min(told) >= SHORT_TITLE and max(told) >= SHORT_TITLE_BEST and not _apart(item, other)

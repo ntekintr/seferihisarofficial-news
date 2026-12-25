@@ -275,7 +275,7 @@ def unchanged_update(store, post):
 def same_report_claimed(store, post):
     """Another source's copy of this report already went out as a news card
     (24 Dec 2026: agency stories arrive from several reviewed sites)."""
-    from .same_story import WINDOW, same_report
+    from .same_story import WINDOW, retold, same_report, word_weights
     claimed = {p['item_id'] for p in store.posts() if p['status'] in CLAIMED and p.get('kind') == 'news'
                and p.get('item_id') and p['item_id'] != post['item_id'] and p.get('publish_format') != 'story'}
     if not claimed:
@@ -292,7 +292,18 @@ def same_report_claimed(store, post):
     # One step further: DHA's own text and Haberler.com's edited copy may each
     # match only Sondakika.com's copy (24 Dec 2026, the Yalvaç chameleon).
     copies = [x for x in nearby if x['id'] != item['id'] and same_report(item, x, nearby)]
-    return any(same_report(x, old, nearby) for x in copies for old in told)
+    if any(same_report(x, old, nearby) for x in copies for old in told):
+        return True
+    # 25 Dec 2026: another paper's own wording of a story that is already out.
+    # The same single step, with one rewritten link at most, and never back to
+    # another article of this item's own source.
+    weight = word_weights(items.values())
+    if any(retold(item, old, weight) for old in told):
+        return True
+    told = [old for old in told if old['source_id'] != item['source_id']]
+    rewrites = [x for x in nearby if retold(item, x, weight)]
+    return (any(retold(x, old, weight) for x in copies for old in told)
+            or any(same_report(x, old, nearby) for x in rewrites for old in told))
 
 
 def duplicate_reason(store, post):
