@@ -22,7 +22,7 @@
     "url": "https://www.izmir.art/",
     "group": "etkinlik",
     "status": "connected",
-    "note": "Doğrulanmış adres; kaydın güncelliği ve kapsamı her turda ayrıca kontrol edilir."
+    "note": "26 Aralık 2026: site yenilendi, eski etkinlik verisi HTTP 410 verdi. Seferihisar ve Urla ilçe listeleri okunur (Urla yalnız Bademler Sanat Köyü istisnası için); her seansın tarihi ve mekân adresi kendi sayfasından doğrulanır."
   },
   {
     "id": "bademler",
@@ -45,16 +45,16 @@
     "name": "Urla Ot Bayramı",
     "url": "https://www.urlaotbayrami.com/",
     "group": "festival",
-    "status": "connected",
-    "note": "Programdaki açık tam yıl ve 26–29 Mart 2026 etkinlik günleri okunur. Program geçmiştir; yeni sezon tarihi tahmin edilmez."
+    "status": "retired",
+    "note": "26 Aralık 2026'da devre dışı bırakıldı: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor. Okuyucu ayarı silinmedi."
   },
   {
     "id": "barbaros-oyuk",
     "name": "Barbaros Oyuk Festivali",
     "url": "https://barbarosoyukfestivali.com.tr/program",
     "group": "festival",
-    "status": "connected",
-    "note": "Programdaki 21, 22 ve 23 Ağustos 2026 tarihleri okunur. Bu program geçmiştir; yeni sezon yayımlanana kadar güncel içerik sayılmaz."
+    "status": "retired",
+    "note": "26 Aralık 2026'da devre dışı bırakıldı: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor. Okuyucu ayarı silinmedi."
   },
   {
     "id": "seferihisar-life",
@@ -69,8 +69,8 @@
     "name": "Urla Ada Haber",
     "url": "https://www.urlaadahaber.com/",
     "group": "yerel_basın",
-    "status": "connected",
-    "note": "Doğrulanmış adres; kaydın güncelliği ve kapsamı her turda ayrıca kontrol edilir.",
+    "status": "retired",
+    "note": "26 Aralık 2026'da devre dışı bırakıldı: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor. Okuyucu ayarı silinmedi.",
     "reader_id": "urla-ada-haber"
   },
   {
@@ -127,8 +127,8 @@
     "name": "Urla Kaymakamlığı",
     "url": "https://www.urla.gov.tr/",
     "group": "kamu",
-    "status": "connected",
-    "note": "Doğrulanmış adres; kaydın güncelliği ve kapsamı her turda ayrıca kontrol edilir."
+    "status": "retired",
+    "note": "26 Aralık 2026'da devre dışı bırakıldı: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor. Okuyucu ayarı silinmedi."
   },
   {
     "id": "guzelbahce-kaymakamlik",
@@ -147,8 +147,8 @@
     "name": "Menderes Kaymakamlığı",
     "url": "https://www.menderes.gov.tr/",
     "group": "kamu",
-    "status": "connected",
-    "note": "Doğrulanmış adres; kaydın güncelliği ve kapsamı her turda ayrıca kontrol edilir."
+    "status": "retired",
+    "note": "26 Aralık 2026'da devre dışı bırakıldı: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor. Okuyucu ayarı silinmedi."
   },
   {
     "id": "seferihisar-hastane",
@@ -493,5 +493,29 @@
     "group": "hizmet",
     "status": "access_failed",
     "note": "21 Ekim 2026 doğrudan izinli HTTP kontrolü 403 verdi. Okuyucu etkinleştirilmedi. Gün, başlangıç/bitiş ve ilçe bilgileri doğrulanmadan nöbetçi eczane yayını yapılmaz; koruma aşılmaz."
+  },
+  {
+    "id": "olusum-haber",
+    "name": "Oluşum Haber",
+    "url": "https://www.olusumhaber.com/",
+    "group": "yerel_basın",
+    "status": "connected",
+    "note": "Seferihisar merkezli yerel gazete (adresi kendi sitesinde: Camikebir Mahallesi). Yalnız Seferihisar haberleri alınır; Menderes, Urla ve Güzelbahçe haberleri ilçe kuralıyla elenir. Kendi fotoğrafları Sahip izni bildirene kadar kullanılmaz."
+  },
+  {
+    "id": "gazete-yenigun",
+    "name": "Gazete Yenigün",
+    "url": "https://www.gazeteyenigun.com.tr/",
+    "group": "yerel_basın",
+    "status": "connected",
+    "note": "Yalnız Seferihisar ilçe sayfası okunur; ilçenin ayrı RSS akışı yok. Soruşturma ve dava haberleri insan incelemesine kalır. Kendi fotoğrafları Sahip izni bildirene kadar kullanılmaz."
+  },
+  {
+    "id": "instagram-olusum-haber",
+    "name": "Oluşum Haber Instagram",
+    "url": "https://www.instagram.com/olusumhaber/",
+    "group": "yerel_basın",
+    "status": "connected",
+    "note": "Profil gazetenin kendi sitesinden (olusumhaber.com) doğrulandı; 26 Aralık 2026'da eklendi. Business Discovery ile okunabilirliği ilk bulut turunda görülecek."
   }
 ]

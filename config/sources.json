@@ -10,7 +10,7 @@
     "max_pages": 12,
     "allow_missing_robots": true,
     "link_selector": ".news a[href]",
-    "article_selector": ".col-md-9 > .inner",
+    "article_selector": ".col-md-9 > .inner:not(.pd0):not(.single)",
     "repair_json_trailing_commas": true
   },
   {
@@ -308,7 +308,7 @@
     "name": "Urla Belediyesi",
     "url": "https://www.urla.bel.tr/Haberler.aspx",
     "kind": "html",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "allow_missing_robots": true,
@@ -323,25 +323,27 @@
     "published_date_selector": "#printableArea",
     "published_date_parent": true,
     "published_date_direct_text": true,
-    "body_text_fallback": true
+    "body_text_fallback": true,
+    "disabled_reason": "26 Aralık 2026: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor (14 Aralık 2026). Okuyucu ayarı silinmedi."
   },
   {
     "id": "guzelbahce-belediye",
     "name": "Güzelbahçe Belediyesi",
     "url": "https://www.guzelbahce.bel.tr/category/haberler/feed/",
     "kind": "rss",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "max_pages": 8,
-    "article_selector": ".blog-details-content .text, .entry-content"
+    "article_selector": ".blog-details-content .text, .entry-content",
+    "disabled_reason": "26 Aralık 2026: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor (14 Aralık 2026). Okuyucu ayarı silinmedi."
   },
   {
     "id": "menderes-belediye",
     "name": "Menderes Belediyesi",
     "url": "https://menderes.bel.tr/wp-json/wp/v2/haberler?per_page=12&_fields=id,date_gmt,link,title,content,status",
     "kind": "wp_rest",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "max_pages": 8,
@@ -351,7 +353,8 @@
       "https://menderes.bel.tr/wp-json/wp/v2/duyurular?per_page=12&_fields=id,date_gmt,link,title,content,status"
     ],
     "display_url": "https://menderes.bel.tr/",
-    "transient_retries": 1
+    "transient_retries": 1,
+    "disabled_reason": "26 Aralık 2026: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor (14 Aralık 2026). Okuyucu ayarı silinmedi."
   },
   {
     "id": "seferihisar-life",
@@ -370,13 +373,14 @@
     "name": "Urla Ada Haber",
     "url": "https://www.urlaadahaber.com/rss.xml",
     "kind": "rss",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "max_pages": 6,
     "follow_feed_details": false,
     "transient_retries": 1,
-    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir."
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir.",
+    "disabled_reason": "26 Aralık 2026: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor (14 Aralık 2026). Okuyucu ayarı silinmedi."
   },
   {
     "id": "seferihisar-esnaf",
@@ -398,7 +402,12 @@
     "trusted": true,
     "access": "robots",
     "max_pages": 6,
-    "follow_feed_details": false
+    "follow_feed_details": true,
+    "follow_unnamed_entries": true,
+    "article_selector": ".article-detay",
+    "title_selector": "h2.main-title",
+    "published_date_selector": ".article-detay .info-item:has(.bi-calendar2) > span",
+    "published_date_format": "labelled_publication"
   },
   {
     "id": "teosfest",
@@ -415,22 +424,26 @@
   {
     "id": "izmir-art",
     "name": "İzmir Art etkinlik takvimi",
-    "url": "https://www.izmir.art/eventsContent.json?eventLocation=602542e08db21f41d5e14200,602543358db21f41d5e14208,602543578db21f41d5e1420c,6025437a8db21f41d5e14210&eventDateRange=0&eventType=0&priceStatus=0",
+    "url": "https://www.izmir.art/etkinlikler?ilce=seferihisar",
     "kind": "izmir_art",
     "enabled": true,
     "trusted": true,
     "access": "robots",
-    "max_pages": 4,
+    "max_pages": 8,
     "follow_feed_details": false,
     "untyped_images": true,
-    "display_url": "https://www.izmir.art/tr/etkinlikler"
+    "display_url": "https://www.izmir.art/etkinlikler",
+    "listing_urls": [
+      "https://www.izmir.art/etkinlikler?ilce=seferihisar",
+      "https://www.izmir.art/etkinlikler?ilce=urla"
+    ]
   },
   {
     "id": "urla-kaymakamlik",
     "name": "Urla Kaymakamlığı",
     "url": "https://www.urla.gov.tr/haberler",
     "kind": "html",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "max_pages": 6,
@@ -438,14 +451,15 @@
     "article_selector": ".icerik",
     "title_selector": "h2.page-title",
     "published_date_selector": ".dateandtag .card-date",
-    "transient_retries": 1
+    "transient_retries": 1,
+    "disabled_reason": "26 Aralık 2026: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor (14 Aralık 2026). Okuyucu ayarı silinmedi."
   },
   {
     "id": "menderes-kaymakamlik",
     "name": "Menderes Kaymakamlığı",
     "url": "https://www.menderes.gov.tr/haberler",
     "kind": "html",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "max_pages": 6,
@@ -453,7 +467,8 @@
     "article_selector": ".icerik",
     "title_selector": "h2.page-title",
     "published_date_selector": ".dateandtag .card-date",
-    "transient_retries": 1
+    "transient_retries": 1,
+    "disabled_reason": "26 Aralık 2026: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor (14 Aralık 2026). Okuyucu ayarı silinmedi."
   },
   {
     "id": "seferihisar-duyurular",
@@ -466,7 +481,7 @@
     "max_pages": 6,
     "allow_missing_robots": true,
     "link_selector": ".news a[href]",
-    "article_selector": ".col-md-9 > .inner",
+    "article_selector": ".col-md-9 > .inner:not(.pd0):not(.single)",
     "repair_json_trailing_commas": true
   },
   {
@@ -740,23 +755,25 @@
     "name": "Urla Ot Bayramı — festival programı",
     "url": "https://www.urlaotbayrami.com/",
     "kind": "dated_program",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "program_title": "Urla Ot Bayramı",
-    "program_location": "Urla"
+    "program_location": "Urla",
+    "disabled_reason": "26 Aralık 2026: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor (14 Aralık 2026). Okuyucu ayarı silinmedi."
   },
   {
     "id": "barbaros-oyuk",
     "name": "Barbaros Oyuk Festivali — festival programı",
     "url": "https://barbarosoyukfestivali.com.tr/program",
     "kind": "dated_program",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "program_title": "Barbaros Oyuk Festivali",
     "program_location": "Barbaros, Urla",
-    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir."
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir.",
+    "disabled_reason": "26 Aralık 2026: ilçe dışı kaynak; Sahip yalnız Seferihisar içeriği istiyor (14 Aralık 2026). Okuyucu ayarı silinmedi."
   },
   {
     "id": "izmir-valilik",
@@ -972,5 +989,56 @@
     "max_pages": 1,
     "article_selector": "#content",
     "requested_until": "2026-10-24T10:14:00+03:00"
+  },
+  {
+    "id": "olusum-haber",
+    "name": "Oluşum Haber",
+    "url": "https://www.olusumhaber.com/yerel",
+    "display_url": "https://www.olusumhaber.com/",
+    "kind": "html",
+    "enabled": true,
+    "trusted": true,
+    "access": "robots",
+    "max_pages": 8,
+    "transient_retries": 1,
+    "listing_urls": [
+      "https://www.olusumhaber.com/yerel",
+      "https://www.olusumhaber.com/genel",
+      "https://www.olusumhaber.com/kultur-sanat",
+      "https://www.olusumhaber.com/egitim",
+      "https://www.olusumhaber.com/spor",
+      "https://www.olusumhaber.com/saglik"
+    ],
+    "link_selector": "a[href]",
+    "detail_url_pattern": "^/[a-z0-9-]+/\\d+/?$",
+    "local_links_only": true,
+    "photos_pending_permission": "26 Aralık 2026: Sahip'in kayıtlı fotoğraf izni (24 Aralık 2026) o günkü mevcut kaynakları kapsar. Bu kaynağın kendi fotoğrafları, Sahip izni ayrıca bildirene kadar kullanılmaz."
+  },
+  {
+    "id": "gazete-yenigun",
+    "name": "Gazete Yenigün",
+    "url": "https://www.gazeteyenigun.com.tr/yerel-haberler/bolge/izmir/seferihisar",
+    "kind": "html",
+    "enabled": true,
+    "trusted": true,
+    "access": "robots",
+    "max_pages": 6,
+    "transient_retries": 1,
+    "link_selector": "a[href*=\"/haber/\"]",
+    "detail_url_pattern": "^/haber/\\d+/",
+    "local_links_only": true,
+    "photos_pending_permission": "26 Aralık 2026: Sahip'in kayıtlı fotoğraf izni (24 Aralık 2026) o günkü mevcut kaynakları kapsar. Bu kaynağın kendi fotoğrafları, Sahip izni ayrıca bildirene kadar kullanılmaz."
+  },
+  {
+    "id": "instagram-olusum-haber",
+    "name": "Oluşum Haber Instagram",
+    "url": "https://www.instagram.com/olusumhaber/",
+    "kind": "instagram_api",
+    "enabled": true,
+    "trusted": true,
+    "access": "api",
+    "instagram_username": "olusumhaber",
+    "verified_profile_link": "https://www.olusumhaber.com/",
+    "photos_pending_permission": "26 Aralık 2026: Sahip'in kayıtlı fotoğraf izni (24 Aralık 2026) o günkü mevcut kaynakları kapsar. Bu kaynağın kendi fotoğrafları, Sahip izni ayrıca bildirene kadar kullanılmaz."
   }
 ]
