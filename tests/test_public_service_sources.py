@@ -10,6 +10,8 @@ from seferihisar.domain import local, parse_date
 from seferihisar.editor import verify
 
 SOURCES = {s['id']: s for s in json.loads(Path('config/sources.json').read_text(encoding='utf-8'))}
+# robots.txt denies this reader (26 Dec 2026); its template rules are still tested.
+SOURCES['izmir-tarim'] = {**SOURCES['izmir-tarim'], 'enabled': True}
 CATALOG = {s['id']: s for s in json.loads(Path('config/source_catalog.json').read_text(encoding='utf-8'))}
 BODY = 'Seferihisar ilçesinde kurumun yeni hizmetleri ve çalışmalarına ilişkin açıklama yapıldı.'
 

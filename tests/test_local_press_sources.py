@@ -173,10 +173,11 @@ def test_shisarbel_is_read_like_the_other_instagram_sources():
     source, peer = SOURCES['instagram-seferihisar-belediye'], SOURCES['instagram-life']
     # Panel notes (13 Dec 2026) describe a reader; they do not change how it reads.
     # quiet_after_hours (24 Dec 2026) only sets when the panel calls it quiet.
-    notes = {'alternative_sources', 'quiet_acknowledged', 'quiet_after_hours'}
+    notes = {'alternative_sources', 'quiet_acknowledged', 'quiet_after_hours', 'disabled_reason'}
     assert {k for k in source} - notes == {k for k in peer} - notes
     assert username(source) == 'shisarbel' and source['verified_profile_link'] == 'https://seferihisar.bel.tr/'
-    assert source in instagram_sources(SOURCES.values())
+    # 26 Dec 2026: the API never read this account, so its reader is off.
+    assert not source['enabled'] and source not in instagram_sources(SOURCES.values())
     # The web crawler never gains Instagram as a host.
     assert 'www.instagram.com' not in Fetcher(list(SOURCES.values())).hosts
 
@@ -187,7 +188,7 @@ def test_district_education_instagram_is_read_like_the_other_instagram_sources()
     source, peer = SOURCES['instagram-seferihisar-mem'], SOURCES['instagram-seferihisar-belediye']
     # Panel notes (13 Dec 2026) describe a reader; they do not change how it reads.
     # quiet_after_hours (24 Dec 2026) only sets when the panel calls it quiet.
-    notes = {'alternative_sources', 'quiet_acknowledged', 'quiet_after_hours'}
+    notes = {'alternative_sources', 'quiet_acknowledged', 'quiet_after_hours', 'disabled_reason'}
     assert {k for k in source} - notes == {k for k in peer} - notes
     assert username(source) == 'seferihisarilcemilliegitim'
     assert source['verified_profile_link'] == 'https://seferihisar.meb.gov.tr/'

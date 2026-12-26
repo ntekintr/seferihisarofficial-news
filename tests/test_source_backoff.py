@@ -137,10 +137,11 @@ def test_reviewed_source_decisions():
     sources = {s['id']: s for s in json.loads(Path('config/sources.json').read_text(encoding='utf-8'))}
     # The festival domain now only serves a parking page: no feed to read.
     assert sources['teosfest']['enabled'] is False and '/lander' in sources['teosfest']['disabled_reason']
-    for sid in ('eshot', 'izmir-tarim', 'seferihisar-life', 'teos-kultur-sanat', 'sehayder'):
+    for sid in ('seferihisar-life', 'teos-kultur-sanat', 'sehayder'):
         assert sources[sid]['enabled'] and 'engel aşılmaz' in sources[sid]['cloud_blocked']
     belediye = sources['instagram-seferihisar-belediye']
-    assert belediye['enabled'] and belediye['alternative_sources'] == ['seferihisar-belediye', 'seferihisar-duyurular']
+    assert not belediye['enabled']  # 26 Dec 2026: its website readers carry the news.
+    assert belediye['alternative_sources'] == ['seferihisar-belediye', 'seferihisar-duyurular', 'seferihisar-calendar']
     assert all(sources[a]['enabled'] for a in belediye['alternative_sources'])
     catalog = {e['id']: e for e in json.loads(Path('config/source_catalog.json').read_text(encoding='utf-8'))}
     assert catalog['teosfest']['status'] == 'retired'

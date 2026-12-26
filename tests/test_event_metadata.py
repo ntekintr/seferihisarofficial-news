@@ -163,6 +163,7 @@ def test_export_holds_old_bad_event_metadata_instead_of_rendering_a_ready_card(s
     at = parse_date('2026-10-18T08:30:00+03:00')
     source = next(s for s in json.loads(Path('config/sources.json').read_text(encoding='utf-8'))
                   if s['id'] == yoga['source_id'])
+    source = {**source, 'enabled': True}  # Bubilet's reader is off since 26 Dec 2026.
     # A Seferihisar venue, so the 14 Dec 2026 place rule is not the subject here.
     yoga = {**yoga, 'location': 'Sığacık Kültür Evi Sığacık Mahallesi Seferihisar İzmir'}
     store.upsert(yoga, at.isoformat()); item = store.items()[0]
