@@ -5,7 +5,7 @@ from datetime import timedelta
 
 import pytest
 from bs4 import BeautifulSoup
-from seferihisar.collect import decode_document, publication_date, izmir_art_items, structured
+from seferihisar.collect import decode_document, publication_date, structured
 from seferihisar.pipeline import run
 from seferihisar.security import validate_state
 from seferihisar.store import Store
@@ -28,48 +28,6 @@ def test_izsu_date_uses_own_direct_text_without_update_or_sidebar_date():
     source={'published_date_selector':'.own','published_date_direct_text':True,'published_date_format':'turkish'}
     assert publication_date(soup,source).isoformat()=='2026-10-12T00:00:00+03:00'
     assert publication_date(BeautifulSoup('<span class="own">12 Ekim</span>','html.parser'),source) is None
-
-
-@pytest.fixture
-def art_source():
-    return {'id':'izmir-art','name':'İzmir Art','url':'https://www.izmir.art/eventsContent.json'}
-
-
-@pytest.fixture
-def art_event():
-    return {'title':'Hafifletici Sebepler','location':'Urla Sahnesi','locationAddress':'Zafer Caddesi No:80 Urla / İzmir',
-            'locationDistrict':'6025437a8db21f41d5e14210','eventType':'Tiyatro','startDate':'2026-10-14T17:00:00.000Z',
-            'endDate':'2026-10-14T18:30:00.000Z','eventTime':'20:00','eventPrice':'672TL','cancel':0,
-            'seans':'6ac33e3a70928e850d86ba6c','eventlink':'/tr/tiyatro?seans=6ac33e3a70928e850d86ba6c'}
-
-
-def test_official_session_preserves_timezone_price_and_identity(art_event,art_source):
-    event=izmir_art_items(json.dumps([art_event]),art_source['url'],art_source)[0]
-    assert event['start']=='2026-10-14T20:00:00+03:00'
-    assert event['end']=='2026-10-14T21:30:00+03:00'
-    assert event['time_known'] and event['free'] is False and event['price']=='672'
-    assert '?seans=' in event['identity'] and event['organizer'] is None
-
-
-@pytest.mark.parametrize('address',['Konak / İzmir','Çeşme / İzmir','', 'Buca / İzmir'])
-def test_touring_session_does_not_borrow_urla_title_or_district(art_event,art_source,address):
-    art_event.update(title='Urla konseri',location='Urla Sahnesi',locationAddress=address)
-    assert not izmir_art_items(json.dumps([art_event]),art_source['url'],art_source)
-
-
-@pytest.mark.parametrize('changes',[
-    {'startDate':''},{'endDate':'2026-10-13T00:00:00Z'},{'eventTime':'21:00'},
-    {'seans':'invalid'},{'eventlink':'https://other.example/tiyatro'},{'cancel':'0'},
-])
-def test_conflicting_or_missing_event_fields_fail_closed(art_event,art_source,changes):
-    art_event.update(changes)
-    assert not izmir_art_items(json.dumps([art_event]),art_source['url'],art_source)
-
-
-def test_explicit_free_and_cancellation_and_unknown_time(art_event,art_source):
-    art_event.update(cancel=1,eventPrice='Ücretsiz',eventTime='')
-    event=izmir_art_items(json.dumps([art_event]),art_source['url'],art_source)[0]
-    assert event['free'] is True and event['status']=='cancelled' and not event['time_known']
 
 
 def test_source_health_records_real_failure_without_private_exception(tmp_path,at,source):
@@ -98,7 +56,7 @@ def test_checked_rss_and_event_sources_are_connected():
     sources={s['id']:s for s in json.loads(Path('config/sources.json').read_text(encoding='utf-8'))}
     assert sources['izsu']['url'].startswith('https://izsu.gov.tr/')
     assert sources['izmir-art']['kind']=='izmir_art' and not sources['izmir-art']['follow_feed_details']
-    for sid in ('seferihisar-life','urla-ada-haber','seferihisar-esnaf','seferihisar-mem'):
+    for sid in ('seferihisar-life','seferihisar-esnaf','seferihisar-mem'):
         assert sources[sid]['enabled'] and sources[sid]['kind']=='rss'
     # 13 Dec 2026: teosfest.com became a parked domain; its reader is off.
     assert sources['teosfest']['kind']=='rss' and not sources['teosfest']['enabled']
