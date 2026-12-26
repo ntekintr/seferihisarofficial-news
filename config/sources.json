@@ -1034,7 +1034,13 @@
     "link_selector": "a[href]",
     "detail_url_pattern": "^/[a-z0-9-]+/\\d+/?$",
     "local_links_only": true,
-    "photos_pending_permission": "26 Aralık 2026: Sahip'in kayıtlı fotoğraf izni (24 Aralık 2026) o günkü mevcut kaynakları kapsar. Bu kaynağın kendi fotoğrafları, Sahip izni ayrıca bildirene kadar kullanılmaz."
+    "photo_permission": {
+      "granted_by": "Sahip; sohbette beyan etti",
+      "recorded_on": "2026-12-26",
+      "owner_statement": "Soru: \"Oluşum Haber, Gazete Yenigün ve ESHOT'un fotoğraflarını kullanma iznin var mı?\" Sahip: \"Evet var\"",
+      "credit": "Oluşum Haber"
+    },
+    "photo_check": "photograph_only"
   },
   {
     "id": "gazete-yenigun",
@@ -1049,7 +1055,14 @@
     "link_selector": "a[href*=\"/haber/\"]",
     "detail_url_pattern": "^/haber/\\d+/",
     "local_links_only": true,
-    "photos_pending_permission": "26 Aralık 2026: Sahip'in kayıtlı fotoğraf izni (24 Aralık 2026) o günkü mevcut kaynakları kapsar. Bu kaynağın kendi fotoğrafları, Sahip izni ayrıca bildirene kadar kullanılmaz."
+    "photo_permission": {
+      "granted_by": "Sahip; sohbette beyan etti",
+      "recorded_on": "2026-12-26",
+      "owner_statement": "Soru: \"Oluşum Haber, Gazete Yenigün ve ESHOT'un fotoğraflarını kullanma iznin var mı?\" Sahip: \"Evet var\"",
+      "credit": "Gazete Yenigün"
+    },
+    "photo_from_opengraph": true,
+    "photo_check": "photograph_only"
   },
   {
     "id": "instagram-olusum-haber",
@@ -1061,7 +1074,13 @@
     "access": "api",
     "instagram_username": "olusumhaber",
     "verified_profile_link": "https://www.olusumhaber.com/",
-    "photos_pending_permission": "26 Aralık 2026: Sahip'in kayıtlı fotoğraf izni (24 Aralık 2026) o günkü mevcut kaynakları kapsar. Bu kaynağın kendi fotoğrafları, Sahip izni ayrıca bildirene kadar kullanılmaz."
+    "photo_permission": {
+      "granted_by": "Sahip; sohbette beyan etti",
+      "recorded_on": "2026-12-26",
+      "owner_statement": "Soru: \"Oluşum Haber, Gazete Yenigün ve ESHOT'un fotoğraflarını kullanma iznin var mı?\" Sahip: \"Evet var\"",
+      "credit": "Oluşum Haber"
+    },
+    "photo_check": "photograph_only"
   },
   {
     "id": "instagram-eshot",
@@ -1074,7 +1093,13 @@
     "instagram_username": "eshotgm",
     "verified_profile_link": "https://www.eshot.gov.tr/",
     "quiet_after_hours": 720,
-    "photos_pending_permission": "26 Aralık 2026: Sahip'in kayıtlı fotoğraf izni (24 Aralık 2026) o günkü mevcut kaynakları kapsar. Bu kaynağın kendi fotoğrafları, Sahip izni ayrıca bildirene kadar kullanılmaz."
+    "photo_permission": {
+      "granted_by": "Sahip; sohbette beyan etti",
+      "recorded_on": "2026-12-26",
+      "owner_statement": "Soru: \"Oluşum Haber, Gazete Yenigün ve ESHOT'un fotoğraflarını kullanma iznin var mı?\" Sahip: \"Evet var\"",
+      "credit": "ESHOT"
+    },
+    "photo_check": "photograph_only"
   },
   {
     "id": "instagram-gazete-yenigun",
@@ -1087,6 +1112,12 @@
     "instagram_username": "gazeteyenigun.com.tr",
     "verified_profile_link": "https://www.gazeteyenigun.com.tr/",
     "quiet_after_hours": 720,
-    "photos_pending_permission": "26 Aralık 2026: Sahip'in kayıtlı fotoğraf izni (24 Aralık 2026) o günkü mevcut kaynakları kapsar. Bu kaynağın kendi fotoğrafları, Sahip izni ayrıca bildirene kadar kullanılmaz."
+    "photo_permission": {
+      "granted_by": "Sahip; sohbette beyan etti",
+      "recorded_on": "2026-12-26",
+      "owner_statement": "Soru: \"Oluşum Haber, Gazete Yenigün ve ESHOT'un fotoğraflarını kullanma iznin var mı?\" Sahip: \"Evet var\"",
+      "credit": "Gazete Yenigün"
+    },
+    "photo_check": "photograph_only"
   }
 ]

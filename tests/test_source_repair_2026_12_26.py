@@ -285,10 +285,12 @@ def test_a_new_papers_columns_videos_and_other_districts_are_not_followed():
 
 
 def test_no_own_photograph_of_a_source_without_a_recorded_permission(tmp_path, monkeypatch):
-    assert not set(NEW) & set(photo_credits())
+    # The rule for the next new source; these three were permitted the same day.
+    waiting = [{**s, 'photos_pending_permission': 'x'} if s['id'] in NEW else s for s in SOURCES.values()]
     store = Store(tmp_path / 'state.sqlite')
     try:
-        assert not set(NEW) & set(SourcePhotos(store, AT, tmp_path / 'p', list(SOURCES.values())).sources)
+        assert not set(NEW) & set(SourcePhotos(store, AT, tmp_path / 'p', waiting).sources)
+        assert set(NEW) <= set(SourcePhotos(store, AT, tmp_path / 'p', list(SOURCES.values())).sources)
     finally:
         store.close()
     url = 'https://www.instagram.com/p/ABCDE12345/'
@@ -297,8 +299,96 @@ def test_no_own_photograph_of_a_source_without_a_recorded_permission(tmp_path, m
     monkeypatch.setattr('seferihisar.instagram_source_photos.publication_reason', lambda *args: None)
     path = tmp_path / 'public.json'
     path.write_text(json.dumps({'generated_at': AT.isoformat()}), encoding='utf-8')
-    data, blobs = build(path, list(SOURCES.values()), AT, graph=object(), images=object())
+    data, blobs = build(path, waiting, AT, graph=object(), images=object())
     assert data['photos'] == data['checks'] == [] and blobs == {}
+
+
+PERMITTED = {'olusum-haber': 'Oluşum Haber', 'instagram-olusum-haber': 'Oluşum Haber', 'gazete-yenigun': 'Gazete Yenigün',
+             'instagram-gazete-yenigun': 'Gazete Yenigün', 'instagram-eshot': 'ESHOT'}
+
+
+@pytest.mark.parametrize('sid,credit', PERMITTED.items())
+def test_the_permission_of_26_december_is_recorded_in_the_owners_words(sid, credit):
+    record = SOURCES[sid]['photo_permission']
+    assert record['recorded_on'] == '2026-12-26' and record['owner_statement'].endswith('Sahip: "Evet var"')
+    assert record['credit'] == photo_credits()[sid] == credit
+    assert SOURCES[sid]['photo_check'] == 'photograph_only'  # no lettered design cards
+
+
+@pytest.mark.parametrize('lettered', [True, False])
+def test_a_paper_picture_with_a_printed_headline_never_reaches_a_card(tmp_path, monkeypatch, lettered):
+    import io
+    from unittest.mock import Mock
+    from PIL import Image
+    from seferihisar.visual_match import MatchRejected
+    checks = []
+
+    def check(image, subject):
+        checks.append(subject)
+        if lettered:
+            raise MatchRejected('Printed text')
+    monkeypatch.setenv('SOURCE_PHOTOS_ENABLED', 'true')
+    monkeypatch.setattr('seferihisar.source_photos.validate_news_photo', check)
+    raw = io.BytesIO()
+    Image.new('RGB', (1280, 720), '#556677').save(raw, 'JPEG')
+    own = 'https://static.daktilo.com/sites/1475/uploads/2026/12/26/alan-2.webp'
+    fetcher = Mock()
+    fetcher.get.return_value = (yenigun_page(own), YENIGUN)
+    fetcher.image.return_value = (raw.getvalue(), own)
+    item, = structured(yenigun_page(own), YENIGUN, SOURCES['gazete-yenigun'])
+    at = parse_date('2026-12-26T12:00:00+03:00')
+    store = Store(tmp_path / 'state.sqlite')
+    try:
+        store.upsert(item, at.isoformat())
+        row, = store.items()
+        photos = SourcePhotos(store, at, tmp_path / 'p', list(SOURCES.values()), fetcher=fetcher)
+        photos.items = {row['id']: row}
+        assert bool(photos.article_image(row)) is not lettered
+        assert checks == ['article_photo']
+    finally:
+        store.close()
+
+
+OLUSUM = 'https://www.olusumhaber.com/seferihisarda-yeni-yil/39738'
+YENIGUN = 'https://www.gazeteyenigun.com.tr/haber/29359341/seferihisarda-yeni-yasam-alani'
+
+
+def yenigun_page(og):
+    title = 'Seferihisar’da yeni yaşam alanı açıldı'
+    ld = json.dumps({'@type': 'NewsArticle', 'headline': title, 'datePublished': '2026-12-26T09:00:00+03:00',
+                     'description': 'Seferihisar’da yeni yaşam alanı hizmete girdi.'}, ensure_ascii=False)
+    return f'''<html><head><meta property="og:image" content="{og}"><script type="application/ld+json">{ld}</script></head>
+<body><article class="c"><a href="/galeri/1"><img src="https://static.daktilo.com/sites/1475/uploads/2026/12/26/large/alan-2.webp"></a>
+<img src="https://static.daktilo.com/sites/1475/uploads/2026/12/26/small/alan-1.webp"><p>Seferihisar’da yeni yaşam alanı hizmete girdi.</p></article></body></html>'''
+
+
+def test_yenigun_uses_only_the_picture_its_page_declares():
+    source = SOURCES['gazete-yenigun']
+    own = 'https://static.daktilo.com/sites/1475/uploads/2026/12/26/alan-2.webp'
+    item, = structured(yenigun_page(own), YENIGUN, source)
+    assert candidate_urls(yenigun_page(own), YENIGUN, item, source) == [own]
+    for bad in ('https://static.daktilo.com/sites/1475/uploads/2026/03/09/yenigun-logo.jpeg', 'https://example.org/x.jpg'):
+        with pytest.raises(ValueError):
+            candidate_urls(yenigun_page(bad), YENIGUN, item, source)
+    assert [s['id'] for s in SOURCES.values() if s.get('photo_from_opengraph')] == ['gazete-yenigun']
+
+
+def test_a_missing_robots_file_is_accepted_only_for_the_two_reviewed_image_hosts():
+    rows = delivery_sources({sid: SOURCES[sid] for sid in ('olusum-haber', 'gazete-yenigun', 'egede-son-soz')})
+    assert {row['url']: row['allow_missing_robots'] for row in rows} == {
+        'https://images.olusumhaber.com/': True, 'https://static.daktilo.com/': True, 'https://egedesonsozcom.teimg.com/': False}
+
+
+@pytest.mark.parametrize('sid,page,image,allowed', [
+    ('olusum-haber', OLUSUM, 'https://images.olusumhaber.com/media/2026/12/seferihisarda-yeni-yil_6b2d27016c6bb.jpg', True),
+    ('olusum-haber', OLUSUM, 'https://images.olusumhaber.com/media/2026/12/baska-haber_6b2d370d84807_t.jpg', False),
+    ('olusum-haber', OLUSUM, 'https://www.olusumhaber.com/images/generals/default.jpg', False),
+    ('gazete-yenigun', YENIGUN, 'https://static.daktilo.com/sites/1475/uploads/2026/12/24/large/seferihisarda-1797938910.webp', True),
+    ('gazete-yenigun', YENIGUN, 'https://static.daktilo.com/sites/1475/uploads/2026/12/24/small/baska-haber-1.webp', False),
+    ('gazete-yenigun', YENIGUN, 'https://static.daktilo.com/sites/999/uploads/2026/12/24/large/baska-gazete.webp', False),
+    ('haberturk', 'https://www.haberturk.com/x', 'https://static.daktilo.com/sites/1475/uploads/2026/12/24/large/x.webp', False)])
+def test_each_paper_opens_only_its_own_article_photographs(sid, page, image, allowed):
+    assert approved_image_url(sid, page, image) is allowed
 
 
 @pytest.mark.parametrize('sid', RETIRED)

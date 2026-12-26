@@ -36,8 +36,8 @@ def test_a_blocked_site_is_followed_on_its_own_verified_profile(sid, name, site)
     assert username(source) == name and source['verified_profile_link'] == site
     assert source in instagram_sources(SOURCES.values()) and CATALOG[sid]['status'] == 'connected'
     assert len(instagram_sources(SOURCES.values())) <= 20
-    # Added after the owner's 24 Dec photo statement: captions only.
-    assert source['photos_pending_permission'] and sid not in photo_credits()
+    # The owner permitted its photographs on 26 Dec 2026, always with a credit.
+    assert photo_credits()[sid] == source['photo_permission']['credit']
 
 
 def test_a_sometimes_failing_paper_waits_one_run_at_most():
