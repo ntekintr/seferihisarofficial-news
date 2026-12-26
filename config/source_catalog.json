@@ -172,9 +172,12 @@
     "name": "ESHOT duyuru ve haberler",
     "url": "https://www.eshot.gov.tr/tr/HaberArsivi/92/2",
     "group": "hizmet",
-    "status": "connected",
-    "note": "Tarihi açıklanan haber/duyurular için okuyucu bağlı. Tarihsiz güzergâh değişiklikleri yayıma alınmaz.",
-    "reader_id": "eshot"
+    "status": "retired",
+    "note": "26 Aralık 2026: sunucu 1 Kasım 2026'dan beri bulut okumalarının hepsinde zaman aşımına uğruyor; engel aşılmaz. Yerine ESHOT'un kendi sitesinde doğrulanan resmî Instagram hesabı (instagram-eshot) bağlandı. Okuyucu ayarı silinmedi.",
+    "reader_id": "eshot",
+    "fallback_reader_ids": [
+      "instagram-eshot"
+    ]
   },
   {
     "id": "gdz-kesinti",
@@ -198,8 +201,14 @@
     "name": "Bubilet",
     "url": "https://www.bubilet.com.tr/sehir-sec",
     "group": "bilet",
-    "status": "connected",
-    "note": "İzmir listesi ve yerel etkinliğin ayrı seansları okunur. UrlaDAM adresi resmî seans kaydıyla doğrulandı; aynı festivalin günleri ayrı kimlikte tutulur."
+    "status": "retired",
+    "note": "26 Aralık 2026: 27 Ekim 2026'dan beri bütün bulut okumalarında HTTP 403; engel aşılmaz. Etkinlikler Biletinial, Biletino, İzmir Art ve belediye takviminden okunur. Okuyucu ayarı silinmedi.",
+    "fallback_reader_ids": [
+      "biletinial",
+      "biletino",
+      "izmir-art",
+      "seferihisar-calendar"
+    ]
   },
   {
     "id": "rotary2440",
@@ -313,11 +322,12 @@
     "name": "Seferihisar Belediyesi Instagram",
     "url": "https://www.instagram.com/shisarbel/",
     "group": "kamu",
-    "status": "connected",
-    "note": "Resmî profil belediyenin kendi sitesinden (seferihisar.bel.tr) doğrulandı. Mevcut Meta izinleriyle açık hesap açıklamaları okunur; hesabın erişimi ve son paylaşım tarihi ilk API turunda ölçülür.",
+    "status": "retired",
+    "note": "26 Aralık 2026: resmî API bu hesabı hiçbir turda okuyamadı (instagram_source_unavailable). Belediyenin haberleri, duyuruları ve takvimi kendi sitesinden okunur (haber metni 26 Aralık'ta onarıldı). Okuyucu ayarı silinmedi.",
     "fallback_reader_ids": [
       "seferihisar-belediye",
-      "seferihisar-duyurular"
+      "seferihisar-duyurular",
+      "seferihisar-calendar"
     ]
   },
   {
@@ -389,10 +399,11 @@
     "name": "Bademler Sanat Köyü — tarihli etkinlikler",
     "url": "https://www.bubilet.com.tr/mekan/bademler-sanat-koyu",
     "group": "etkinlik",
-    "status": "connected",
-    "note": "Mekânın bilet sağlayıcısındaki açık seans verileri okunur. Yalnız kendi kaydında Bademler Sanat Köyü ve Urla adresi bulunan, tam başlangıç/bitişi açıklanan etkinlikler alınır. Liste tarihinden veya biyografiden tarih/mekân çıkarılmaz.",
+    "status": "retired",
+    "note": "26 Aralık 2026: 27 Ekim 2026'dan beri bütün bulut okumalarında HTTP 403; engel aşılmaz. Aynı mekân biletinial-bademler ve izmir-art ile okunur. Okuyucu ayarı silinmedi.",
     "fallback_reader_ids": [
-      "biletinial-bademler"
+      "biletinial-bademler",
+      "izmir-art"
     ]
   },
   {
@@ -465,8 +476,8 @@
     "name": "İzmir İl Tarım ve Orman Müdürlüğü",
     "url": "https://izmir.tarimorman.gov.tr/",
     "group": "kamu",
-    "status": "connected",
-    "note": "İncelenmiş kurum şablonu; görünür kaynak tarihi ve asıl içerik alanı ayrı okunur. Yerellik ve yayın geçerliliği ayrıca denetlenir; bütün kurum haberlerinin kapsandığı iddia edilmez."
+    "status": "retired",
+    "note": "26 Aralık 2026: robots.txt adı sayılan arama motorları dışındaki bütün okuyucuları yasaklıyor (User-agent: * / Disallow: /). Yasağa uyulur; okuyucu ayarı silinmedi."
   },
   {
     "id": "izmir-orman",
@@ -517,5 +528,21 @@
     "group": "yerel_basın",
     "status": "connected",
     "note": "Profil gazetenin kendi sitesinden (olusumhaber.com) doğrulandı; 26 Aralık 2026'da eklendi. Business Discovery ile okunabilirliği ilk bulut turunda görülecek."
+  },
+  {
+    "id": "instagram-eshot",
+    "name": "ESHOT Instagram",
+    "url": "https://www.instagram.com/eshotgm/",
+    "group": "kamu",
+    "status": "connected",
+    "note": "Profil ESHOT'un kendi sitesinden (eshot.gov.tr) doğrulandı; 26 Aralık 2026'da eklendi. Yalnız Seferihisar'ı ilgilendiren gönderiler alınır. Business Discovery ile okunabilirliği ilk bulut turunda görülecek."
+  },
+  {
+    "id": "instagram-gazete-yenigun",
+    "name": "Gazete Yenigün Instagram",
+    "url": "https://www.instagram.com/gazeteyenigun.com.tr/",
+    "group": "yerel_basın",
+    "status": "connected",
+    "note": "Profil gazetenin kendi sitesinden (gazeteyenigun.com.tr) doğrulandı; 26 Aralık 2026'da eklendi. İzmir geneli hesap: yalnız Seferihisar yerellik kanıtı olan gönderiler alınır. Kendi fotoğrafları Sahip izni bildirene kadar kullanılmaz."
   }
 ]

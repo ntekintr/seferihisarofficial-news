@@ -236,7 +236,7 @@ def test_reviewed_local_source_links_are_checked_before_unrelated_card_budget():
 
 
 def test_new_sources_are_connected_and_unreadable_catalogue_entries_are_explicit():
-    for sid in ('afad','mgm','biletix','biletinial','bubilet','biletino','seferihisar-hastane','izmir-kultur'):
+    for sid in ('afad','mgm','biletix','biletinial','biletino','seferihisar-hastane','izmir-kultur'):
         assert SOURCES[sid]['enabled'] and SOURCES[sid]['trusted']
     # 24 Nov 2026: owner's Seferihisar-only rule; the reviewed reader is kept, switched off.
     assert not SOURCES['rotary2440']['enabled'] and SOURCES['rotary2440']['trusted']

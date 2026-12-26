@@ -37,12 +37,13 @@ COLLECT_BUDGET_SECONDS = 9 * 60
 class Backoff:
     failures: int = 0
     waited: int = 0
+    max_wait: int = MAX_WAIT_RUNS
 
     @property
     def wait_runs(self) -> int:
         if self.failures < BACKOFF_AFTER:
             return 0
-        return min(MAX_WAIT_RUNS, 2 ** (self.failures - BACKOFF_AFTER + 1))
+        return min(self.max_wait, 2 ** (self.failures - BACKOFF_AFTER + 1))
 
     @property
     def defer(self) -> bool:
@@ -66,7 +67,7 @@ def history(store, limit: int = 100) -> list[dict[str, str]]:
     return result
 
 
-def state(runs: list[dict[str, str]], source_id: str) -> Backoff:
+def state(runs: list[dict[str, str]], source_id: str, max_wait: int = MAX_WAIT_RUNS) -> Backoff:
     failures = waited = 0
     for codes in runs:
         code = codes.get(source_id)
@@ -78,12 +79,24 @@ def state(runs: list[dict[str, str]], source_id: str) -> Backoff:
         else:
             # A success, or a different kind of answer, ends the streak.
             break
-    return Backoff(failures, waited)
+    return Backoff(failures, waited, max_wait)
 
 
 def plan(store, sources) -> dict[str, Backoff]:
     runs = history(store)
-    return {source['id']: state(runs, source['id']) for source in sources}
+    return {source['id']: state(runs, source['id'], wait_limit(source)) for source in sources}
+
+
+def wait_limit(source) -> int:
+    """A reviewed reader that only fails on some runs is not left waiting for hours.
+
+    26 Dec 2026: SeferihisarLife, the most productive local paper, failed in 41
+    of 100 runs, 14 of them only because it was still waiting. Its host answers
+    some cloud runs and not others, so the next ordinary run is a fair read.
+    It is still asked once per run at most; nothing is retried or disguised.
+    """
+    value = source.get('max_wait_runs')
+    return value if type(value) is int and 0 <= value <= MAX_WAIT_RUNS else MAX_WAIT_RUNS
 
 
 def skip(backoff: Backoff | None, elapsed_seconds: float) -> bool:
