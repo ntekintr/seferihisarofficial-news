@@ -230,7 +230,7 @@ def candidate_urls(html,final_url,item,source,*,feed_html=None):
 # The reviewed templates' own upload folders (checked 14 Nov 2026).
 EVENT_PAGE_IMAGES={
     'municipal_calendar':r'/assets/img/sayfalar/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?\.(?:jpe?g|png|webp)',
-    'izmir_art':r'/\d{2,4}/\d{2,4}/img/uploads/image-[0-9a-f]{40}\.(?:jpe?g|png|webp)',
+    'izmir_art':r'(?:(?:/imgServ|/\d{2,4}/\d{2,4})/img/uploads/image-[0-9a-f]{40}|/uploads/[0-9a-f-]{36})\.(?:jpe?g|png|webp)',
 }
 
 
@@ -255,11 +255,16 @@ def event_page_urls(html,final_url,item,source):
     urls=[]
     for value in raw:
         if not isinstance(value,str) or not value.strip():continue
-        parts=urlsplit(urljoin(final_url,value.strip()))
+        value=value.strip()
+        if source['kind']=='izmir_art':
+            # The share picture wraps the poster's own address (26 Dec 2026):
+            # izmir.art/paylasim-gorseli/<host>/<path>. Read the poster itself.
+            value=re.sub(r'^https://izmir\.art/paylasim-gorseli/(?=(?:www\.)?izmir\.art/)','https://',value)
+        parts=urlsplit(urljoin(final_url,value))
         # The municipality's OpenGraph copy writes "//assets"; same file.
         url=parts._replace(path=re.sub(r'/{2,}','/',parts.path)).geturl()
         parts=urlsplit(url)
-        if (parts.scheme=='https' and parts.hostname==urlsplit(item['url']).hostname
+        if (parts.scheme=='https' and (parts.hostname==urlsplit(item['url']).hostname or source['kind']=='izmir_art')
                 and not parts.query and not parts.fragment
                 and re.fullmatch(EVENT_PAGE_IMAGES[source['kind']],parts.path)
                 and approved_image_url(item['source_id'],item['url'],url) and url not in urls):
@@ -320,7 +325,7 @@ class SourcePhotos:
         # Source-owned photos don't require a generation service credential.
         # An explicit false also keeps this path closed if generation is enabled.
         self.enabled=not demo and os.getenv('SOURCE_PHOTOS_ENABLED', os.getenv('ILLUSTRATIONS_ENABLED', 'false'))=='true'
-        self.sources={s['id']:s for s in sources if s.get('enabled') and s.get('trusted')
+        self.sources={s['id']:s for s in sources if s.get('enabled') and s.get('trusted') and not s.get('photos_pending_permission')
                       and (((s.get('kind') in ('html','rss') or ticket_artwork_source(s) or event_page_source(s))
                             and s.get('access')=='robots')
                            or (s.get('kind')=='instagram_api' and s.get('access')=='api'))}

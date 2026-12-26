@@ -30,7 +30,10 @@ TERMS = {
     "tourism": ("turizm", "gezi"), "municipality": ("belediye",),
     "public": ("kaymakam", "afad"), "event": ("etkinlik", "şenlik"),
 }
-SENSITIVE = re.compile(r"cinayet|ölüm|öldü|vefat|intihar|yaral[ıa]|suç|tutuk|gözaltı|tecavüz|istismar|yolsuz|rüşvet|dolandır|iddia|siyasi|seçim|partisi|mahkeme|şüpheli|itham|skandal|istifa|kaçak|hırsız|ifşa|saldırı|göçmen|yakalan|uyuşturucu"
+# 26 Dec 2026: "ölüm" also matched inside "bölümü" (a stream section, 24 shelter
+# sections), so ordinary municipal news waited for a human. Only "bölüm" and
+# "ölümsüz" (immortal) are left out; every word about a death still matches.
+SENSITIVE = re.compile(r"cinayet|(?<!b)ölüm(?!süz)|öldü|vefat|intihar|yaral[ıa]|suç|tutuk|gözaltı|tecavüz|istismar|yolsuz|rüşvet|dolandır|iddia|siyasi|seçim|partisi|mahkeme|şüpheli|itham|skandal|istifa|kaçak|hırsız|ifşa|saldırı|göçmen|yakalan|uyuşturucu"
                        # 24 Nov 2026, local press feeds: alliance tours, audit
                        # findings, threats, lawsuits and objections are political
                        # or legal stories for a human, not automatic local news.

@@ -284,6 +284,14 @@ def publication_date(soup, source: dict):
                 return None
             d, m, y = match.groups()
             h, minute, second = None, None, None
+        elif source.get('published_date_format') == 'labelled_publication':
+            # MEB template: "Yayın : 15.12.2026 17:11" beside "Güncelleme : ...".
+            # Only the labelled publication time counts, never the update time.
+            match = re.fullmatch(r'\s*Yayın\s*:\s*(\d{1,2})\.(\d{1,2})\.(20\d{2})\s+(\d{1,2}):(\d{2})\s*', value)
+            if not match:
+                return None
+            d, m, y, h, minute = match.groups()
+            second = None
         elif source.get('published_date_format') == 'turkish':
             match = re.fullmatch(r'\s*(\d{1,2})\s+(' + '|'.join(MONTHS) + r')\s+(20\d{2})\s*', value, re.I)
             if not match:
@@ -477,45 +485,85 @@ def wordpress_items(body: str, base: str, source: dict) -> list[dict]:
     return results
 
 
-def izmir_art_items(body: str, base: str, source: dict) -> list[dict]:
-    """Public event-list JSON, with actual venue addresses and per-session dates."""
-    data = json.loads(body)
-    if not isinstance(data, list):
-        raise ValueError('Expected public event collection')
-    results = []
-    for row in data[:80]:
-        if not isinstance(row, dict):
+def izmir_art_links(html: str, base: str) -> list[str]:
+    """Event pages named by a reviewed district list of the renewed site."""
+    links = []
+    for anchor in BeautifulSoup(html, 'html.parser').select('a[href^="/etkinlikler/"]'):
+        link = page_url(urljoin(base, anchor['href']))
+        if re.fullmatch(r'/etkinlikler/[A-Za-z0-9_-]+', urlsplit(link).path) and link not in links:
+            links.append(link)
+    return links
+
+
+def izmir_art_records(html: str) -> list[dict]:
+    """JSON objects the event page itself was rendered from.
+
+    The site was rebuilt in December 2026 (the old eventsContent.json answers
+    410). Its pages carry their data as JSON string literals; they are decoded
+    as JSON only, never executed, and no private API is called.
+    """
+    stream = ''
+    for chunk in re.findall(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', html):
+        try:
+            stream += json.loads(chunk)
+        except ValueError:
             continue
-        address = text(row.get('locationAddress'))
-        event_type = text(row.get('eventType'))
-        title = text(row.get('title'))
-        # District IDs on the site can be stale after a touring show's venue changes.
-        # Do not use them, the event title or another session to geolocate this one.
+    decoder, records = json.JSONDecoder(), []
+    for mark in re.finditer(r'\{"(?:content|seanslar)":', stream):
+        try:
+            value, _ = decoder.raw_decode(stream, mark.start())
+        except ValueError:
+            continue
+        records.append(value)
+    return records
+
+
+def izmir_art_items(html: str, url: str, source: dict) -> list[dict]:
+    """One event page: its own sessions, each with a date and a venue address."""
+    records = izmir_art_records(html)
+    details = [r for r in records if 'categoryName' in r and 'venue' in r]
+    sessions = [r['seanslar'] for r in records if isinstance(r.get('seanslar'), list)]
+    heading = BeautifulSoup(html, 'html.parser').find('h1')
+    title = text(heading)
+    if len(details) != 1 or len(sessions) != 1 or not title:
+        # A changed template is a reader fault, not an event without sessions.
+        raise ValueError('Reviewed event fields missing')
+    detail, results = details[0], []
+    event_type = text(detail.get('categoryName'))
+    page = page_url(url)
+    prose = text(detail.get('description')) or text(detail.get('content'))
+    if prose.startswith('$'):
+        prose = ''  # A reference to another chunk, not the text itself.
+    cancelled = re.search(r'(?:etkinlik|konser|gösteri|oyun|atölye)\w*\s+iptal\s+edil(?:di|miştir)', title + ' ' + prose, re.I)
+    fees = detail.get('biletler') if isinstance(detail.get('biletler'), list) else []
+    prices = {(str(f['price']), f.get('currency')) for f in fees if isinstance(f, dict) and type(f.get('price')) in (int, float)}
+    price, currency = next(iter(prices)) if len(prices) == 1 else (None, None)
+    today = now().date()
+    for row in sessions[0][:80]:
+        if not isinstance(row, dict) or not re.fullmatch(r'\d{1,12}', str(row.get('id', ''))):
+            continue
+        # A touring show's session names its own venue; the page's address then
+        # belongs to another place and is not borrowed for it.
+        venue, address = text(row.get('venue')), text(row.get('address'))
+        if not venue or venue == text(detail.get('venue')):
+            venue, address = text(detail.get('venue')), address or text(detail.get('address'))
         if not address or not local(address + ' ' + event_type):
             continue
         start, end = parse_date(row.get('startDate')), parse_date(row.get('endDate'))
-        session, href = row.get('seans'), row.get('eventlink')
-        if not title or not start or not end or end < start or not isinstance(session, str) or not re.fullmatch(r'[a-f0-9]{24}', session) or not isinstance(href, str):
+        if not start or not end or end < start or end.date() < today:
             continue
-        url = page_url(urljoin(base, href))
-        if urlsplit(url).hostname != urlsplit(base).hostname:
-            continue
-        known_time = bool(re.fullmatch(r'\d{2}:\d{2}', str(row.get('eventTime', ''))))
-        if known_time and start.strftime('%H:%M') != row['eventTime']:
-            continue  # Conflicting timestamps are not silently reconciled.
-        price = text(row.get('eventPrice'))
-        fee = re.fullmatch(r'(\d+(?:[.,]\d+)?)\s*(?:TL|₺)', price, re.I)
-        if type(row.get('cancel')) is not int or row['cancel'] not in (0, 1):
-            continue
-        location = (text(row.get('location')) + ' · ' + address).strip(' ·')
-        description = event_type + ' · ' + location
-        results.append({'kind':'event', 'title':title[:240], 'description':description[:3000],
-                        'url':url, 'identity':canonical(url), 'source_id':source['id'], 'source_name':source['name'],
-                        'sources':[url], 'category':category(title+' '+event_type),
+        location = (venue + ' · ' + address).strip(' ·')
+        link = page + '?seans=' + str(row['id'])
+        known_time = (start.hour, start.minute) != (0, 0)
+        results.append({'kind':'event', 'title':title[:240], 'description':(event_type + ' · ' + location)[:3000],
+                        'url':link, 'identity':canonical(link), 'source_id':source['id'], 'source_name':source['name'],
+                        'sources':[link], 'category':category(title+' '+event_type),
                         'start':start.isoformat(), 'end':end.isoformat(), 'time_known':known_time,
-                        'location':location, 'organizer':None, 'free':True if price.casefold()=='ücretsiz' else (False if fee else None),
-                        'price':fee[1] if fee else None, 'currency':'TRY' if fee else None, 'ticket_url':None,
-                        'status':'cancelled' if row['cancel'] else 'scheduled', 'previous_start':None})
+                        'location':location, 'organizer':text(detail.get('organizasyon')) or None,
+                        'free':True if detail.get('isFree') is True and detail.get('isPaid') is not True else
+                               False if detail.get('isPaid') is True and detail.get('isFree') is not True else None,
+                        'price':price, 'currency':currency, 'ticket_url':None,
+                        'status':'cancelled' if cancelled else 'scheduled', 'previous_start':None})
     return results
 
 
@@ -732,6 +780,21 @@ def feed_items(xml: str, base: str, source: dict) -> list[dict]:
     return results
 
 
+def feed_links(xml: str, base: str) -> list[str]:
+    """Article addresses of a feed whose titles do not name the district.
+
+    A district institution writes "Müdürümüzü ziyaret" without "Seferihisar" and
+    its feed carries no text at all (İlçe MEM, 26 Dec 2026). Only the address is
+    taken; the article page still has to prove its place, date and text.
+    """
+    host, links = urlsplit(base).hostname, []
+    for entry in ET.fromstring(xml).iter('item'):
+        link = page_url(urljoin(base, (entry.findtext('link') or '').strip()))
+        if urlsplit(link).hostname == host and link not in links:
+            links.append(link)
+    return links[:8]
+
+
 def discover(html: str, base: str) -> list[dict]:
     soup = BeautifulSoup(html, "html.parser")
     found = []
@@ -756,15 +819,19 @@ def source_listing(source: dict, fetcher: Fetcher, listing: str):
     """Read one reviewed list atomically; another list can survive its failure."""
     items, candidates, links, seen = [], [], [], set()
     body, base = fetcher.get(listing)
-    if source["kind"] in ("rss", "wp_rest", "izmir_art"):
-        reader = {'rss':feed_items, 'wp_rest':wordpress_items, 'izmir_art':izmir_art_items}[source['kind']]
+    if source["kind"] in ("rss", "wp_rest"):
+        reader = {'rss':feed_items, 'wp_rest':wordpress_items}[source['kind']]
         found = reader(body, base, source)
         # A feed entry cannot show a bulletin byline; such a source's stories
         # come only from detail pages whose byline was actually read.
         if not source.get('republished_bulletin_author'):
             items.extend(found)
         if source.get("follow_feed_details", True):
-            links.extend(item["url"] for item in found[:8])
+            # Newest first: old stories naming the district must not use up the pages.
+            links.extend(feed_links(body, base) if source.get('follow_unnamed_entries')
+                         else [item["url"] for item in found[:8]])
+    elif source['kind'] == 'izmir_art':
+        links.extend(izmir_art_links(body, base))
     else:
         if source['kind'] not in ('hospital', 'rotary', 'official_notice'):
             items.extend(structured(body, base, source))
@@ -823,6 +890,7 @@ def collect_source(source: dict, fetcher: Fetcher, known_events: list[dict]) -> 
         return reader(body,base,source),[],[]
     detail_reader = {'rotary':source_readers.rotary_items,
                      'hospital':source_readers.hospital_items,
+                     'izmir_art':izmir_art_items,
                      'official_notice':source_readers.official_notice_items}.get(source['kind'],structured)
     if source['kind'] == 'municipal_calendar':
         return collect_municipal_calendar(source, fetcher)

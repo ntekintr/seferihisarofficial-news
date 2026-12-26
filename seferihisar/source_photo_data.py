@@ -53,6 +53,8 @@ IMAGE_ORIGINS.update({
 # Their page hosts serve only interface files (Sondakika.com's video-play icons
 # sit inside the article); news photographs come from the image host.
 IMAGE_HOST_ONLY = frozenset(('dha', 'sondakika'))
+# 26 Dec 2026: İzmir Art's renewed site keeps uploads on its bare domain.
+IMAGE_ORIGINS['izmir-art'] = ('www.izmir.art', 'izmir.art', r'/uploads/[0-9a-f-]{36}\.(?:jpe?g|png|webp)')
 PHOTO_CREDITS = {'dha': 'DHA', 'sondakika': 'Sondakika.com', 'instagram-mhahaber': 'MHA Haber'}
 # Biletinial names each session's poster on its own image host (13 Nov 2026 check).
 BILETINIAL = ('biletinial', 'biletinial-bademler', 'biletinial-sahne', 'biletinial-cagan-irmak')
@@ -200,7 +202,7 @@ def same_event_artwork(evidence,item):
     a,b=urlsplit(evidence.get('source_url','')),urlsplit(item.get('url',''))
     if item['source_id']=='izmir-art':
         # Every session is the show's one page with its own ?seans= id.
-        session=lambda query:re.fullmatch(r'seans=[a-f0-9]{24}',query)
+        session=lambda query:re.fullmatch(r'seans=(?:[a-f0-9]{24}|\d{1,12})',query)
         return (a.hostname==b.hostname=='www.izmir.art' and a.path==b.path
                 and bool(session(a.query)) and bool(session(b.query)))
     if item['source_id'] in BILETINIAL:
