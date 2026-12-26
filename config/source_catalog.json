@@ -511,7 +511,7 @@
     "url": "https://www.olusumhaber.com/",
     "group": "yerel_basın",
     "status": "connected",
-    "note": "Seferihisar merkezli yerel gazete (adresi kendi sitesinde: Camikebir Mahallesi). Yalnız Seferihisar haberleri alınır; Menderes, Urla ve Güzelbahçe haberleri ilçe kuralıyla elenir. Kendi fotoğrafları Sahip izni bildirene kadar kullanılmaz."
+    "note": "Seferihisar merkezli yerel gazete (adresi kendi sitesinde: Camikebir Mahallesi). Yalnız Seferihisar haberleri alınır; Menderes, Urla ve Güzelbahçe haberleri ilçe kuralıyla elenir. Fotoğraf izni 26 Aralık 2026'da kaydedildi; kartta \"Fotoğraf: Oluşum Haber\" satırı zorunlu."
   },
   {
     "id": "gazete-yenigun",
@@ -519,7 +519,7 @@
     "url": "https://www.gazeteyenigun.com.tr/",
     "group": "yerel_basın",
     "status": "connected",
-    "note": "Yalnız Seferihisar ilçe sayfası okunur; ilçenin ayrı RSS akışı yok. Soruşturma ve dava haberleri insan incelemesine kalır. Kendi fotoğrafları Sahip izni bildirene kadar kullanılmaz."
+    "note": "Yalnız Seferihisar ilçe sayfası okunur; ilçenin ayrı RSS akışı yok. Soruşturma ve dava haberleri insan incelemesine kalır. Fotoğraf izni 26 Aralık 2026'da kaydedildi; kartta \"Fotoğraf: Gazete Yenigün\" satırı zorunlu."
   },
   {
     "id": "instagram-olusum-haber",
@@ -527,7 +527,7 @@
     "url": "https://www.instagram.com/olusumhaber/",
     "group": "yerel_basın",
     "status": "connected",
-    "note": "Profil gazetenin kendi sitesinden (olusumhaber.com) doğrulandı; 26 Aralık 2026'da eklendi. Business Discovery ile okunabilirliği ilk bulut turunda görülecek."
+    "note": "Profil gazetenin kendi sitesinden (olusumhaber.com) doğrulandı; 26 Aralık 2026'da eklendi. Business Discovery ile okunabilirliği ilk bulut turunda görülecek. Fotoğraf izni 26 Aralık 2026'da kaydedildi; kartta \"Fotoğraf: Oluşum Haber\" satırı zorunlu."
   },
   {
     "id": "instagram-eshot",
@@ -535,7 +535,7 @@
     "url": "https://www.instagram.com/eshotgm/",
     "group": "kamu",
     "status": "connected",
-    "note": "Profil ESHOT'un kendi sitesinden (eshot.gov.tr) doğrulandı; 26 Aralık 2026'da eklendi. Yalnız Seferihisar'ı ilgilendiren gönderiler alınır. Business Discovery ile okunabilirliği ilk bulut turunda görülecek."
+    "note": "Profil ESHOT'un kendi sitesinden (eshot.gov.tr) doğrulandı; 26 Aralık 2026'da eklendi. Yalnız Seferihisar'ı ilgilendiren gönderiler alınır. Business Discovery ile okunabilirliği ilk bulut turunda görülecek. Fotoğraf izni 26 Aralık 2026'da kaydedildi; kartta \"Fotoğraf: ESHOT\" satırı zorunlu."
   },
   {
     "id": "instagram-gazete-yenigun",
@@ -543,6 +543,6 @@
     "url": "https://www.instagram.com/gazeteyenigun.com.tr/",
     "group": "yerel_basın",
     "status": "connected",
-    "note": "Profil gazetenin kendi sitesinden (gazeteyenigun.com.tr) doğrulandı; 26 Aralık 2026'da eklendi. İzmir geneli hesap: yalnız Seferihisar yerellik kanıtı olan gönderiler alınır. Kendi fotoğrafları Sahip izni bildirene kadar kullanılmaz."
+    "note": "Profil gazetenin kendi sitesinden (gazeteyenigun.com.tr) doğrulandı; 26 Aralık 2026'da eklendi. İzmir geneli hesap: yalnız Seferihisar yerellik kanıtı olan gönderiler alınır. Fotoğraf izni 26 Aralık 2026'da kaydedildi; kartta \"Fotoğraf: Gazete Yenigün\" satırı zorunlu."
   }
 ]

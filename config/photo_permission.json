@@ -3,7 +3,7 @@
   "recorded_on": "2026-12-24",
   "scope": "Fotoğraf: her kaynağın yalnız kendi haber/etkinlik sayfasındaki ya da kendi Instagram gönderisindeki fotoğrafları, kendi görsel sunucusundan; robots.txt kurallarına uyarak",
   "condition": "Kaynak belirtilerek kullanılır; kart açıklamasında \"Fotoğraf: <kaynak>\" satırı zorunlu, eksikse kart bekler",
-  "owner_statement": "Diğerlerinden de izin aldım / Tüm kaynaklardan fotoğraf iznimiz var / Tüm mevcut kaynaklar bugün ki ler dahil",
+  "owner_statement": "Diğerlerinden de izin aldım / Tüm kaynaklardan fotoğraf iznimiz var / Tüm mevcut kaynaklar bugün ki ler dahil / 26 Aralık 2026: Soru: \"Oluşum Haber, Gazete Yenigün ve ESHOT'un fotoğraflarını kullanma iznin var mı?\" Sahip: \"Evet var\"",
   "credits": {
     "seferihisar-belediye": "Seferihisar Belediyesi",
     "seferihisar-kaymakamlik": "Seferihisar Kaymakamlığı",
@@ -71,6 +71,11 @@
     "izmir-tarim": "İzmir İl Tarım ve Orman Müdürlüğü",
     "izmir-orman": "İzmir Orman Bölge Müdürlüğü",
     "izmir-saglik": "İzmir İl Sağlık Müdürlüğü",
-    "toplumsal-mandalina-review": "Toplumsal Haber"
+    "toplumsal-mandalina-review": "Toplumsal Haber",
+    "olusum-haber": "Oluşum Haber",
+    "instagram-olusum-haber": "Oluşum Haber",
+    "gazete-yenigun": "Gazete Yenigün",
+    "instagram-gazete-yenigun": "Gazete Yenigün",
+    "instagram-eshot": "ESHOT"
   }
 }
