@@ -59,10 +59,11 @@ def download(value,client):
 
 def build(path,sources,at,*,graph=None,images=None):
     items,_=consume(path,sources,at)
-    selected={s['id']:s for s in sources}
+    # Captions of a source without a recorded photo permission stay readable.
+    selected={s['id']:s for s in sources if not s.get('photos_pending_permission')}
     # No second call to accounts whose caption read failed. No attempt to
     # download reel thumbnails, video frames or an arbitrary carousel slide.
-    candidates=[i for i in items if news_subject(i) and i.get('kind')=='news' and publication_reason(i,at) is None
+    candidates=[i for i in items if i['source_id'] in selected and news_subject(i) and i.get('kind')=='news' and publication_reason(i,at) is None
                 and '/p/' in i['url'] and not ARCHIVE.search(normalized(i['description']))]
     candidates.sort(key=lambda i:(i['published_at'],i['url']),reverse=True)
     checks=[];photos=[];accounts={};blobs={}

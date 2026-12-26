@@ -16,6 +16,8 @@ from seferihisar.source_catalog import public_catalog
 from seferihisar.store import Store
 
 SOURCES = {s['id']: s for s in json.loads(Path('config/sources.json').read_text(encoding='utf-8'))}
+# The reader is retired (26 Dec 2026, another district); its recovery rules are still tested.
+SOURCES['menderes-belediye'] = {**SOURCES['menderes-belediye'], 'enabled': True}
 CATALOG = {s['id']: s for s in json.loads(Path('config/source_catalog.json').read_text(encoding='utf-8'))}
 PRIVATE = 'access_token=PRIVATE_VALUE'
 

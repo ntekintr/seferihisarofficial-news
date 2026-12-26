@@ -37,7 +37,8 @@ def test_one_record_in_the_owners_words_names_every_sources_credit():
     for words in ('Diğerlerinden de izin aldım', 'Tüm kaynaklardan fotoğraf iznimiz var',
                   'Tüm mevcut kaynaklar bugün ki ler dahil'):
         assert words in RECORD['owner_statement']
-    assert set(photo_credits()) == set(SOURCES)
+    # 26 Dec 2026: sources added after the statement wait for their own permission.
+    assert set(photo_credits()) == {sid for sid, s in SOURCES.items() if not s.get('photos_pending_permission')}
     assert photo_credits()['haberler'] == 'Haberler.com' and photo_credits()['egede-son-soz'] == "Ege'de Son Söz"
     assert photo_credits()['instagram-mhahaber'] == 'MHA Haber' and photo_credits()['biletinial-sahne'] == 'Biletinial'
 
