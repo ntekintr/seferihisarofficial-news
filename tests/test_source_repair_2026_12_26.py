@@ -198,6 +198,11 @@ def test_a_changed_template_is_a_failure_not_an_empty_calendar(html):
         izmir_art_items(html, EVENT, ART)
 
 
+@pytest.mark.parametrize('title,kept', [('Çocuk Çini Atölyesi', 0), ('ÇİNİ ATÖLYESİ', 0), ('Çinili Köşk Gezisi', 1)])
+def test_the_tile_workshops_the_owner_declined_do_not_come_back(title, kept):
+    assert len(art_items(title=title)) == kept
+
+
 def test_both_district_lists_are_read_and_links_stay_on_the_event_pages():
     seferihisar, urla = ART['listing_urls']
     anchors = ('<a href="/etkinlikler/kukla-bulusmasi"></a><a href="/etkinlikler?page=2"></a>'
