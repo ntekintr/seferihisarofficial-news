@@ -63,6 +63,37 @@ akıştır; yerel haberler arasında 290 saat geçti, bu yüzden 720 saat alır.
 Eğitim okuyucusu çalışıyor; sitede 18 Ekim'den sonra haber yok. Yeni kuralla 30
 Ekim verisinde listede yalnız onaylı iki Bubilet kaynağı kalır.
 
+### Sayfa sessizliği alarmı (26 Aralık 2026)
+
+Sahip, 25 Aralık 2026: gün içinde birkaç saat paylaşım yoksa neden Sahip söylemeden
+araştırılsın. İşler yeşil biterken sayfa 21–25
+Aralık arasında dört gün sessiz kaldı.
+`feed_watch.py` bu yüzden biten işe değil, `automation-state` dalındaki gerçek teslim
+kaydına bakar. `operations-watch.yml` içinde ayrı adımdır; her tamamlanan araştırma
+turundan sonra ve saatlik zamanlamada GitHub'da çalışır, ofis bilgisayarına bağlı değildir.
+Kaydı yalnız okur; paylaşım yapmaz, araştırma başlatmaz.
+
+| Kod | Ne zaman |
+|---|---|
+| `feed_stuck` | 4 gündüz saatidir akış gönderisi yok ve (vadesi en az 2 gündüz saati önce gelmiş fotoğraflı kart bekliyor veya son 2 saatte en az iki yayın denemesi `operations.FAILURES` koduyla döndü). |
+| `feed_quiet_day` | 13 gündüz saatidir (bir tam gün) akış gönderisi yok, kanıtlı neden yok. |
+
+Gündüz saati 09.00–22.00 arasıdır; gece sessizliği sayılmaz. Story sessizliği bitirmez,
+sonucu belirsiz teslim gönderi sayılmaz. Tutulan kart (`awaiting_content_visual`,
+`duplicate_story` gibi) arıza değildir.
+
+Uyarı, genel işletim issue'sundan ayrı, işaretli tek bir issue'dur ve `ntekintr`
+hesabına atanır; genel issue'nun kaynak notları arasında kaybolmasın. Sessizlik sürerse
+günde en çok bir kez, 09.00'dan sonra yinelenir. Yalnız yeni bir akış gönderisi kapatır.
+Durum kaydı okunamazsa issue değişmez, iş kırmızı biter. İçerik başlığı veya sağlayıcı
+metni yazılmaz; yalnız sayı, saat ve sabit kodlar vardır.
+
+Gerçek geçmiş kayıtlarla deneme: 22 Aralık 17.56'dan 25 Aralık 12.25'e kadar dört
+kayıtta `feed_quiet_day`; 20 Aralık akşamı ve 25 Aralık 21.44 kayıtlarında uyarı yok.
+Uyarının telefona veya e-postaya ulaşması GitHub hesabının bildirim ayarına bağlıdır.
+
+Testler: `tests/test_feed_watch.py`.
+
 ### Kilit iş seviyesinde (31 Ekim 2026)
 
 31 Ekim sabahı hava story'si gönderilmedi ve işletim uyarısı yeniden açıldı. Her
