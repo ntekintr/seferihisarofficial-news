@@ -52,9 +52,16 @@ IMAGE_ORIGINS.update({
 })
 # Their page hosts serve only interface files (Sondakika.com's video-play icons
 # sit inside the article); news photographs come from the image host.
-IMAGE_HOST_ONLY = frozenset(('dha', 'sondakika'))
+IMAGE_HOST_ONLY = frozenset(('dha', 'sondakika', 'olusum-haber'))
 # 26 Dec 2026: İzmir Art's renewed site keeps uploads on its bare domain.
 IMAGE_ORIGINS['izmir-art'] = ('www.izmir.art', 'izmir.art', r'/uploads/[0-9a-f-]{36}\.(?:jpe?g|png|webp)')
+# 26 Dec 2026, owner: "Evet var" (permission for these papers' photographs). Only
+# each paper's own article photograph: not the "_t" thumbnails of other stories,
+# nor Oluşum Haber's placeholder on its page host.
+IMAGE_ORIGINS['olusum-haber'] = ('www.olusumhaber.com', 'images.olusumhaber.com',
+                                 r'/(?:media/20\d{2}/\d{2}/[a-z0-9-]+_[0-9a-f]{13}|haberler/20\d{2}/\d{2}/[a-z0-9-]+-\d+)\.(?:jpe?g|png|webp)')
+IMAGE_ORIGINS['gazete-yenigun'] = ('www.gazeteyenigun.com.tr', 'static.daktilo.com',
+                                   r'/sites/1475/uploads/20\d{2}/\d{2}/\d{2}/(?:large/)?[a-z0-9-]+\.(?:jpe?g|png|webp)')
 PHOTO_CREDITS = {'dha': 'DHA', 'sondakika': 'Sondakika.com', 'instagram-mhahaber': 'MHA Haber'}
 # Biletinial names each session's poster on its own image host (13 Nov 2026 check).
 BILETINIAL = ('biletinial', 'biletinial-bademler', 'biletinial-sahne', 'biletinial-cagan-irmak')
@@ -183,7 +190,10 @@ def delivery_sources(sources):
     # (24 Dec 2026): it publishes no rules, as DHA's own site does not.
     return [{'enabled':True,'url':'https://'+origin[1]+'/',
              'allow_missing_robots': (origin[1]=='cdn.bubilet.com.tr' and reviewed_ticket_source(sources[sid]))
-                                     or (origin[1]=='image.dha.com.tr' and sid=='dha'),
+                                     or (origin[1]=='image.dha.com.tr' and sid=='dha')
+                                     # 26 Dec 2026: both answer 404 for robots.txt.
+                                     or (origin[1]=='images.olusumhaber.com' and sid=='olusum-haber')
+                                     or (origin[1]=='static.daktilo.com' and sid=='gazete-yenigun'),
              'robots_absent_as_403': origin[1]=='b6s54eznn8xq.merlincdn.net' and sid in BILETINIAL}
             for sid,origin in IMAGE_ORIGINS.items() if sid in sources
             and urlsplit(sources[sid]['url']).hostname==origin[0]]

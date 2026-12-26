@@ -147,7 +147,10 @@ def candidate_urls(html,final_url,item,source,*,feed_html=None):
         if not named:raise NoArticleImage('No session artwork')
         if len(set(candidates))!=1:raise ValueError('No exact session artwork')
         return [candidates[0]]
-    article=soup.select_one(source.get('photo_article_selector') or source.get('article_selector','article .entry-content, article .article-content, article, .news-detail, .haber-detay'))
+    # 26 Dec 2026, Gazete Yenigün: the article's picture sits in a link to its own
+    # gallery, which reads like a link to another story. The page declares the
+    # same file as its OpenGraph picture, so only that declaration is used.
+    article=None if source.get('photo_from_opengraph') is True else soup.select_one(source.get('photo_article_selector') or source.get('article_selector','article .entry-content, article .article-content, article, .news-detail, .haber-detay'))
     if not article:
         # A video or gallery layout has no reviewed body. The identity above is
         # already exact, so the page's own OpenGraph picture is this article's.
@@ -630,6 +633,14 @@ class SourcePhotos:
                     # away; the picture itself is never redrawn.
                     from .headline_band import without_band
                     image=without_band(image)
+                    if source.get('photo_check')=='photograph_only':
+                        # 26 Dec 2026, Oluşum Haber prints its own headline across
+                        # some pictures. Such a banner is not held back as "the
+                        # article's own picture": the card waits for a clean one.
+                        stage='visual_subject'
+                        validate_news_photo(image,ARTICLE_PHOTO)
+                        stage='cache_binding'
+                        return self.bind(item,url,image,expected)
                     try:
                         try:
                             validate_news_photo(image,expected)
