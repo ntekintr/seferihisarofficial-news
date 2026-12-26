@@ -51,7 +51,7 @@
     "name": "ESHOT",
     "url": "https://www.eshot.gov.tr/tr/TumDuyurular/93",
     "kind": "html",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "allow_missing_robots": true,
@@ -66,7 +66,11 @@
     "published_date_selector": ".panel-heading > span",
     "body_text_fallback": true,
     "quiet_acknowledged": "1 Kasım 2026'dan beri bulut sunucularından her turda zaman aşımı; yerel okuma 200 ve okuyucu çalışıyor. Engel aşılmaz.",
-    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun 100'ünde zaman aşımı; aynı sayfa Türkiye bağlantısından 0,2 sn'de 200 döndü. Sunucu GitHub bulut adreslerini yanıtlamıyor; engel aşılmaz, okuyucu artan beklemeyle denenir."
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun 100'ünde zaman aşımı; aynı sayfa Türkiye bağlantısından 0,2 sn'de 200 döndü. Sunucu GitHub bulut adreslerini yanıtlamıyor; engel aşılmaz, okuyucu artan beklemeyle denenir.",
+    "disabled_reason": "26 Aralık 2026: sunucu 1 Kasım 2026'dan beri bulut okumalarının hepsinde zaman aşımına uğruyor; engel aşılmaz. Yerine ESHOT'un kendi sitesinde doğrulanan resmî Instagram hesabı (instagram-eshot) bağlandı. Okuyucu ayarı silinmedi.",
+    "alternative_sources": [
+      "instagram-eshot"
+    ]
   },
   {
     "id": "izsu",
@@ -366,7 +370,8 @@
     "access": "robots",
     "max_pages": 6,
     "follow_feed_details": false,
-    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir."
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir.",
+    "max_wait_runs": 1
   },
   {
     "id": "urla-ada-haber",
@@ -551,16 +556,18 @@
     "name": "Seferihisar Belediyesi Instagram",
     "url": "https://www.instagram.com/shisarbel/",
     "kind": "instagram_api",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "api",
     "instagram_username": "shisarbel",
     "verified_profile_link": "https://seferihisar.bel.tr/",
     "alternative_sources": [
       "seferihisar-belediye",
-      "seferihisar-duyurular"
+      "seferihisar-duyurular",
+      "seferihisar-calendar"
     ],
-    "quiet_acknowledged": "13 Aralık 2026: son 100 turun 99'unda Business Discovery bu hesabı okuyamadı (instagram_source_unavailable). Belediyenin sitesi hâlâ @shisarbel adresini gösteriyor; hesap türü veya erişimi API ile okunamıyor. Yeni izin/anahtar istenmez. Belediyenin web haberleri (seferihisar-belediye) ve duyuruları (seferihisar-duyurular) ayrı okuyucularla her turda okunuyor."
+    "quiet_acknowledged": "13 Aralık 2026: son 100 turun 99'unda Business Discovery bu hesabı okuyamadı (instagram_source_unavailable). Belediyenin sitesi hâlâ @shisarbel adresini gösteriyor; hesap türü veya erişimi API ile okunamıyor. Yeni izin/anahtar istenmez. Belediyenin web haberleri (seferihisar-belediye) ve duyuruları (seferihisar-duyurular) ayrı okuyucularla her turda okunuyor.",
+    "disabled_reason": "26 Aralık 2026: resmî API bu hesabı hiçbir turda okuyamadı (instagram_source_unavailable). Belediyenin haberleri, duyuruları ve takvimi kendi sitesinden okunur (haber metni 26 Aralık'ta onarıldı). Okuyucu ayarı silinmedi."
   },
   {
     "id": "instagram-urla",
@@ -679,7 +686,7 @@
     "name": "Bubilet — İzmir etkinlikleri",
     "url": "https://www.bubilet.com.tr/izmir",
     "kind": "ticketing",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "max_pages": 4,
@@ -688,7 +695,14 @@
     "reviewed_local_prefixes": [
       "https://www.bubilet.com.tr/izmir/etkinlik/urladam-"
     ],
-    "quiet_acknowledged": "27 Ekim 2026'dan beri bulut sunucularına HTTP 403; engel aşılmaz."
+    "quiet_acknowledged": "27 Ekim 2026'dan beri bulut sunucularına HTTP 403; engel aşılmaz.",
+    "disabled_reason": "26 Aralık 2026: 27 Ekim 2026'dan beri bütün bulut okumalarında HTTP 403; engel aşılmaz. Etkinlikler Biletinial, Biletino, İzmir Art ve belediye takviminden okunur. Okuyucu ayarı silinmedi.",
+    "alternative_sources": [
+      "biletinial",
+      "biletino",
+      "izmir-art",
+      "seferihisar-calendar"
+    ]
   },
   {
     "id": "biletino",
@@ -800,7 +814,8 @@
     "trusted": true,
     "access": "robots",
     "max_pages": 4,
-    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir."
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir.",
+    "max_wait_runs": 1
   },
   {
     "id": "instagram-teos",
@@ -832,14 +847,15 @@
     "enabled": true,
     "trusted": true,
     "access": "robots",
-    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir."
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir.",
+    "max_wait_runs": 1
   },
   {
     "id": "bubilet-bademler",
     "name": "Bademler Sanat Köyü — Bubilet etkinlikleri",
     "url": "https://www.bubilet.com.tr/mekan/bademler-sanat-koyu",
     "kind": "ticketing",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "max_pages": 8,
@@ -847,7 +863,12 @@
     "local_links_only": false,
     "expected_venue": "Bademler Sanat Köyü",
     "recheck_parent_sessions": true,
-    "quiet_acknowledged": "27 Ekim 2026'dan beri bulut sunucularına HTTP 403; biletinial-bademler aynı mekânı okur."
+    "quiet_acknowledged": "27 Ekim 2026'dan beri bulut sunucularına HTTP 403; biletinial-bademler aynı mekânı okur.",
+    "disabled_reason": "26 Aralık 2026: 27 Ekim 2026'dan beri bütün bulut okumalarında HTTP 403; engel aşılmaz. Aynı mekân biletinial-bademler ve izmir-art ile okunur. Okuyucu ayarı silinmedi.",
+    "alternative_sources": [
+      "biletinial-bademler",
+      "izmir-art"
+    ]
   },
   {
     "id": "biletinial-bademler",
@@ -923,7 +944,7 @@
       "https://izmir.tarimorman.gov.tr/"
     ],
     "kind": "html",
-    "enabled": true,
+    "enabled": false,
     "trusted": true,
     "access": "robots",
     "max_pages": 4,
@@ -937,7 +958,8 @@
     "body_text_fallback": true,
     "strict_article_fields": true,
     "prefer_headline_category": true,
-    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun 100'ünde zaman aşımı; aynı sayfa Türkiye bağlantısından 1 sn'de 200 döndü. Sunucu GitHub bulut adreslerini yanıtlamıyor; engel aşılmaz, okuyucu artan beklemeyle denenir."
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun 100'ünde zaman aşımı; aynı sayfa Türkiye bağlantısından 1 sn'de 200 döndü. Sunucu GitHub bulut adreslerini yanıtlamıyor; engel aşılmaz, okuyucu artan beklemeyle denenir.",
+    "disabled_reason": "26 Aralık 2026: robots.txt adı sayılan arama motorları dışındaki bütün okuyucuları yasaklıyor (User-agent: * / Disallow: /). Yasağa uyulur; okuyucu ayarı silinmedi."
   },
   {
     "id": "izmir-orman",
@@ -1039,6 +1061,32 @@
     "access": "api",
     "instagram_username": "olusumhaber",
     "verified_profile_link": "https://www.olusumhaber.com/",
+    "photos_pending_permission": "26 Aralık 2026: Sahip'in kayıtlı fotoğraf izni (24 Aralık 2026) o günkü mevcut kaynakları kapsar. Bu kaynağın kendi fotoğrafları, Sahip izni ayrıca bildirene kadar kullanılmaz."
+  },
+  {
+    "id": "instagram-eshot",
+    "name": "ESHOT Instagram",
+    "url": "https://www.instagram.com/eshotgm/",
+    "kind": "instagram_api",
+    "enabled": true,
+    "trusted": true,
+    "access": "api",
+    "instagram_username": "eshotgm",
+    "verified_profile_link": "https://www.eshot.gov.tr/",
+    "quiet_after_hours": 720,
+    "photos_pending_permission": "26 Aralık 2026: Sahip'in kayıtlı fotoğraf izni (24 Aralık 2026) o günkü mevcut kaynakları kapsar. Bu kaynağın kendi fotoğrafları, Sahip izni ayrıca bildirene kadar kullanılmaz."
+  },
+  {
+    "id": "instagram-gazete-yenigun",
+    "name": "Gazete Yenigün Instagram",
+    "url": "https://www.instagram.com/gazeteyenigun.com.tr/",
+    "kind": "instagram_api",
+    "enabled": true,
+    "trusted": true,
+    "access": "api",
+    "instagram_username": "gazeteyenigun.com.tr",
+    "verified_profile_link": "https://www.gazeteyenigun.com.tr/",
+    "quiet_after_hours": 720,
     "photos_pending_permission": "26 Aralık 2026: Sahip'in kayıtlı fotoğraf izni (24 Aralık 2026) o günkü mevcut kaynakları kapsar. Bu kaynağın kendi fotoğrafları, Sahip izni ayrıca bildirene kadar kullanılmaz."
   }
 ]
