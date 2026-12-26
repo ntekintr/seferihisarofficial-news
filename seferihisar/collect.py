@@ -528,6 +528,10 @@ def izmir_art_items(html: str, url: str, source: dict) -> list[dict]:
     if len(details) != 1 or len(sessions) != 1 or not title:
         # A changed template is a reader fault, not an event without sessions.
         raise ValueError('Reviewed event fields missing')
+    if re.search(r'\b[çc]ini\b', normalized(title)):
+        # Owner, 17 Nov 2026: "Seferihisar çini etkinliği paylaşımlarını durdur".
+        # The repaired reader must not bring the declined workshops back.
+        return []
     detail, results = details[0], []
     event_type = text(detail.get('categoryName'))
     page = page_url(url)
