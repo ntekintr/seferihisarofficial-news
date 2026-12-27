@@ -6,7 +6,11 @@ MAX_ROWS = 400
 STAGES = frozenset(('source_read', 'source_binding', 'image_read', 'poster_delivery_v2', 'image_format',
                     'event_text', 'visual_subject', 'cache_binding', 'checker_unavailable',
                     # The article was read and shows no picture: a scene may be generated.
-                    'no_image'))
+                    'no_image',
+                    # 27 Dec 2026: the same answer from the Biletinial reader that knows
+                    # numbered session addresses; the earlier reader's 'no_image' was wrong.
+                    'no_session_poster'))
+NO_PICTURE = frozenset(('no_image', 'no_session_poster'))
 COLUMNS = ['item_id', 'revision', 'checked_at', 'retry_at', 'stage']
 
 

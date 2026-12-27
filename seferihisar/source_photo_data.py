@@ -166,6 +166,22 @@ def ticket_artwork_source(source):
         and urlsplit(source.get('url','')).hostname == 'biletinial.com')
 
 
+def biletinial_session_offer(source_id,item_url,offer_url):
+    """A session's ticket address: the show's own page plus only a session number.
+
+    27 Dec 2026: Biletinial's Event records name `<show page>/19066343`, no
+    longer the show page itself. A query, fragment, other host, other show or
+    deeper path still names something else.
+    """
+    if (source_id not in BILETINIAL or not isinstance(item_url,str) or not isinstance(offer_url,str)
+            or any(mark in url for url in (item_url,offer_url) for mark in '?#')):
+        return False
+    page,offer=urlsplit(item_url),urlsplit(offer_url)
+    return (page.scheme==offer.scheme=='https' and page.netloc==offer.netloc=='biletinial.com'
+            and bool(page.path.strip('/'))
+            and re.fullmatch(re.escape(page.path.rstrip('/'))+r'/[0-9]{1,12}',offer.path) is not None)
+
+
 def event_page_source(source):
     """An event source whose exact event page shows that event's own poster.
 

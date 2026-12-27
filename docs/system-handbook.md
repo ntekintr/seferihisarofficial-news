@@ -741,3 +741,12 @@ Sahip'in isteği: "Evet kesin kalıcı kaynak hazırla Seferihisar için mutlaka
 - **Siyasi içerik:** Cumhurbaşkanı, bakan, milletvekili, genel başkan veya parti geçen haber kendiliğinden yayımlanmaz (`political.py`, `political_review_required`). Kayıt silinmez, panelde `operations.political_review` listesinde başlığıyla görünür ve ofis Sahip'e sorar. Onay `config/political-approvals.json` dosyasına haber adresi, Sahip'in sözü ve tarihle yazılır. Haber 48 saatte eskir. Belediye başkanının hizmet haberleri bu kurala girmez.
 - **Etiket:** "Eğitim" etiketi için başlıkta eğitim konusu ya da metinde en az iki geçiş gerekir; kurum veya tören adındaki tek kelime yetmez. Kayıtlı kategori değişmez.
 - **Geri gelen yoga dersi (27 Aralık):** Sahip'in istemediği haftalık Hatha Yoga dersi Biletinial'da "Canan Altan" adıyla 17 tarihle geri geldi ve kuyruğa 13 duyuru kartı düştü. Aynı mekân, günler ve ücret olduğu için aynı karara bağlandı; başka eğitmenlerin yoga dersleri kapatılmadı.
+
+## Biletinial seans adresi (27 Aralık 2026)
+
+27 Aralık'ta sırası gelen etkinlik kartı fotoğrafsız bekledi. Biletinial'ın `Event` kaydındaki `offers.url` artık `<etkinlik sayfası>/19066343` biçiminde; afiş okuyucusu bunu etkinlik sayfasıyla birebir karşılaştırdığı için afişi görmüyordu.
+
+- **Eşleşme:** Yalnız Biletinial kaynaklarında, etkinliğin birebir sayfası + `/` + yalnız rakam aynı etkinliğin seansı sayılır (`source_photo_data.biletinial_session_offer`). Sorgu, parça, başka sunucu ve başka etkinlik yolu reddedilir. Ad, onaylı görsel sunucusu ve tek afiş şartı değişmedi.
+- **Bekleme kaydı:** Eski okuyucunun Biletinial için yazdığı `no_image` beklemesi (6 saat) afişi düzeltmeden sonra da tutuyordu; bir kez yeniden okunur. Afişi gerçekten olmayan etkinlik `no_session_poster` ile yine 6 saat bekler.
+- **Fotoğraf künyesi:** Afiş bağlanınca açıklamaya eklenen `Fotoğraf: Biletinial` satırı, biletli etkinlik kartını yayın anında `event_metadata_stale` ile durduruyordu. `quality.publication_copy_reason` artık haberlerdeki gibi yalnız bu satırı ayırıp karşılaştırır; başka her fark kartı yine durdurur, künye zorunluluğu sürer.
+- **Açık kalan:** Biletinial seans satırının görünümü de değişti (`OCA 9 İzmir Cumartesi 2027 · 19:30 …`). `source_readers.shown_clock` eski satırı aradığı için şemadaki +3 saat kaymasını artık denetleyemiyor. 27 Aralık'ta BaşBaşa Band'in şema saati görünen saatle aynıydı (19:30).

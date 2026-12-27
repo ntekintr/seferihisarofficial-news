@@ -17,7 +17,7 @@ from .illustrations import clean_image
 from .illustration_retention import released_keys
 from .image_safety import MAX_IMAGE_BYTES
 from .security import public_url,contains_secret
-from .source_photo_data import VERSION,EVENT_VERSION,key,validate_record,valid_bindings,MAX_CACHE_BYTES,MAX_CACHED_IMAGES,approved_image_url,IMAGE_ORIGINS,delivery_sources,reviewed_ticket_source,ticket_artwork_source,event_page_source,same_event_artwork,own_photo,ARTICLE_PHOTO,STORY_VERSION
+from .source_photo_data import VERSION,EVENT_VERSION,key,validate_record,valid_bindings,MAX_CACHE_BYTES,MAX_CACHED_IMAGES,approved_image_url,IMAGE_ORIGINS,delivery_sources,reviewed_ticket_source,ticket_artwork_source,biletinial_session_offer,BILETINIAL,event_page_source,same_event_artwork,own_photo,ARTICLE_PHOTO,STORY_VERSION
 from .visual_gate import fingerprint
 from .visual_match import validate_news_photo,MatchRejected,MatchUnavailable
 from .image_safety import IllustrationCheckUnavailable
@@ -131,7 +131,9 @@ def candidate_urls(html,final_url,item,source,*,feed_html=None):
                 for obj in objects(json.loads(script.get_text())):
                     offers=obj.get('offers')
                     if (not isinstance(obj.get('@type'),str) or not obj['@type'].endswith('Event')
-                            or not isinstance(offers,dict) or canonical(offers.get('url',''))!=canonical(item['url'])
+                            or not isinstance(offers,dict)
+                            or (canonical(offers.get('url',''))!=canonical(item['url'])
+                                and not biletinial_session_offer(item['source_id'],item['url'],offers.get('url')))
                             or normalized(str(obj.get('name','')))!=normalized(item['title'])):
                         continue
                     image=obj.get('image')
@@ -564,16 +566,20 @@ class SourcePhotos:
                 self.stats['reused']+=1
                 self.results[item['id']]=(row['id'],self.materialize(row))
                 return self.results[item['id']]
-        from .source_photo_retry import active,remember,stage as waiting_stage
+        from .source_photo_retry import active,remember,stage as waiting_stage,NO_PICTURE
         # A news article's own picture and a ticket session's own poster are the
         # original image: the checks below rank them and no longer refuse one.
         # An event page's own poster counts the same (14 Nov: Mandalina Şenliği).
         artwork=item.get('kind')=='event' and (ticket_artwork_source(source) or event_page_source(source))
         own=item.get('kind')=='news' or artwork
         obsolete = (('image_read',) if reviewed_ticket_source(source) else ()) + (('visual_subject','event_text') if own else ())
+        # A Biletinial 'no_image' was written by the reader that missed numbered
+        # session addresses: read once more, then the normal wait applies again.
+        biletinial=artwork and source['id'] in BILETINIAL
+        if biletinial:obsolete+=('no_image',)
         if own:self.unsettled.add(item['id'])
         if active(self.store,item,self.at,obsolete=obsolete):
-            if waiting_stage(self.store,item)=='no_image':self.unsettled.discard(item['id'])
+            if waiting_stage(self.store,item) in NO_PICTURE:self.unsettled.discard(item['id'])
             self.stats['cooldown']+=1;return None
         if not self.room(artwork) or (self.stats['source_checks']>=MAX_SOURCE_CHECKS and not artwork):
             self.stats['deferred']+=1;return None
@@ -598,7 +604,7 @@ class SourcePhotos:
         except NoArticleImage:
             # Only now may a scene be generated for this story.
             self.unsettled.discard(item['id'])
-            self.failure(stage);remember(self.store,item,self.at,'no_image');return None
+            self.failure(stage);remember(self.store,item,self.at,'no_session_poster' if biletinial else 'no_image');return None
         except (requests.RequestException,ValueError,TypeError,KeyError,OSError):
             self.failure(stage);remember(self.store,item,self.at,stage);return None
         last_failure=None
