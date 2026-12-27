@@ -750,3 +750,10 @@ Sahip'in isteği: "Evet kesin kalıcı kaynak hazırla Seferihisar için mutlaka
 - **Bekleme kaydı:** Eski okuyucunun Biletinial için yazdığı `no_image` beklemesi (6 saat) afişi düzeltmeden sonra da tutuyordu; bir kez yeniden okunur. Afişi gerçekten olmayan etkinlik `no_session_poster` ile yine 6 saat bekler.
 - **Fotoğraf künyesi:** Afiş bağlanınca açıklamaya eklenen `Fotoğraf: Biletinial` satırı, biletli etkinlik kartını yayın anında `event_metadata_stale` ile durduruyordu. `quality.publication_copy_reason` artık haberlerdeki gibi yalnız bu satırı ayırıp karşılaştırır; başka her fark kartı yine durdurur, künye zorunluluğu sürer.
 - **Açık kalan:** Biletinial seans satırının görünümü de değişti (`OCA 9 İzmir Cumartesi 2027 · 19:30 …`). `source_readers.shown_clock` eski satırı aradığı için şemadaki +3 saat kaymasını artık denetleyemiyor. 27 Aralık'ta BaşBaşa Band'in şema saati görünen saatle aynıydı (19:30).
+
+## Dosya özeti şifre sayılmaz (28 Aralık 2026)
+
+27 Aralık'ta 16:02-17:32 arasındaki dört araştırma "credential-like content" hatasıyla durdu; panel yenilenmedi, eczane hikâyesi hazırlanamadı. Paneldeki eczane görselinin SHA-256 özeti, içinde `eaa` geçtiğinde Meta anahtarı kalıbına uyuyordu. Görsel gün boyunca aynı kaldığı için o gün her çalışma düşer; oran görsel başına yaklaşık binde 3.
+
+- `security.contains_secret` yalnız tek başına duran, küçük harfli, tam 64 karakterlik özeti kalıp aramasının dışında tutar. Daha kısa, daha uzun, büyük harfli veya başka harfe bitişik diziler eskisi gibi reddedilir.
+- `token=`, `password:` gibi bir adla verilen değer ve ortamdaki gerçek anahtarla aynı olan değer, özet gibi görünse de reddedilir.
