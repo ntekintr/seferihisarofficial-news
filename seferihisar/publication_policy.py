@@ -204,7 +204,9 @@ def owner_exclusion(value):
     that still lists a declined event is stopped at publication time too.
     """
     title = normalized(value.get('title') or '')
-    if 'canan tutal' in title and 'hatha yoga' in title:
+    # 27 Dec 2026: the declined weekly class came back as "Canan Altan ile Hatha
+    # Yoga" (same venue, days and fee), 17 dates with a card for each.
+    if re.search(r'\bcanan (?:tutal|altan)\b', title) and 'hatha yoga' in title:
         return 'owner_excluded'
     if value.get('kind') != 'news':
         slides = value.get('slides') if isinstance(value.get('slides'), list) else []
@@ -324,6 +326,29 @@ def same_report_claimed(store, post):
             or any(same_report(x, old, nearby) for x in rewrites for old in told))
 
 
+def same_photograph_claimed(store, post):
+    """The very picture on this news card is already on another story's card.
+
+    26 Dec 2026: two texts of one story borrowed one photograph. Drafts may
+    share it, because only one of them is meant to go out; nothing checked that
+    when the second one was sent 2.5 minutes after the first.
+    """
+    keys = set(post.get('source_photo_keys', {}).values())
+    if not keys:
+        return False
+    used = {}
+    for table in ('source_photos', 'source_photo_uses'):
+        for row in store.rows('SELECT id,payload FROM ' + table):
+            evidence = json.loads(row['payload'])
+            used[row['id']] = {evidence.get('sha256'), evidence.get('image_url')} - {None}
+    own = set().union(*(used.get(key, set()) for key in keys))
+    return bool(own) and any(
+        own & used.get(key, set()) for old in store.posts()
+        if old['status'] in CLAIMED and old.get('kind') == 'news' and old.get('publish_format') != 'story'
+        and old.get('item_id') and old['item_id'] != post['item_id']
+        for key in old.get('source_photo_keys', {}).values())
+
+
 def duplicate_reason(store, post):
     """Identical rendered facts stay one delivery across revisions and restarts."""
     if unchanged_update(store, post):
@@ -335,7 +360,7 @@ def duplicate_reason(store, post):
     # article has no "update" post, so once one revision is out it stays one
     # delivery. Power-cut stories keep their own real-change rule above.
     repeat_news = post.get('kind') == 'news' and post.get('item_id') and not story_only(post)
-    if repeat_news and same_report_claimed(store, post):
+    if repeat_news and ((not story and same_photograph_claimed(store, post)) or same_report_claimed(store, post)):
         return 'duplicate_story'
     for old in store.posts():
         if (old['id'] == post['id'] or old['status'] not in CLAIMED

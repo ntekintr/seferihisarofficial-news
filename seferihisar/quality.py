@@ -85,6 +85,9 @@ def news_editorial_reason(item: dict) -> str | None:
     if mobile_number(item['title'] + '\n' + item['description']):
         # A private contact number marks an adoption/help appeal, not news.
         return 'personal_mobile_number'
+    from .political import reason as political_reason
+    if reason := political_reason(item):
+        return reason
     title = plain_display(item.get('title',''))
     value = normalized(title)
     vague = re.search(r'\bböyle\b.*\bhep olsun$|\biyi ki varsiniz\b|^(?:'

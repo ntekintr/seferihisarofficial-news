@@ -181,14 +181,19 @@ def summary(store, at):
     from .quality import news_editorial_reason
     from .domain import digest
     reasons = ('editorial_headline_required','editorial_context_required','editorial_copy_required',
-               'personal_mobile_number','headline_caption_fragment','headline_too_short')
+               'personal_mobile_number','headline_caption_fragment','headline_too_short','political_review_required')
     editorial = dict.fromkeys(reasons,0)
+    political = []
     for item in store.items():
         stamp = parse_date(item.get('published_at'))
         if stamp and at-timedelta(hours=48) <= stamp <= at+timedelta(minutes=5):
             reason = news_editorial_reason(item)
             if reason in editorial:
                 editorial[reason] += 1
+            if reason == 'political_review_required':
+                # Already public on the news list; named here so the owner can be asked.
+                political.append({'title': item['title'], 'url': item['url'], 'source_name': item['source_name'],
+                                  'published_at': item['published_at']})
     blocked = {digest(p['id']) for p in parents if p['status']=='blocked_source'}
     # Same 48-hour window as the editorial reasons: a draft from weeks ago is
     # past its slot and no longer a hold anyone can act on.
@@ -197,6 +202,7 @@ def summary(store, at):
         for r in store.rows("SELECT id,seen_at FROM withheld WHERE reason='unrenderable_card_text'"))
     return {'as_of': at.isoformat(), 'checks': checks,
         'editorial_holds': editorial,
+        'political_review': sorted(political, key=lambda row: row['published_at'], reverse=True)[:20],
         'window_start': window.isoformat(), 'window_end': window_end.isoformat(),
         'window_open': window <= at < window_end,
         'queue': {status: sum(p['status'] == status for p in parents) for status in ('prepared', 'blocked_source')}

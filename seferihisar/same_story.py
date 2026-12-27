@@ -130,6 +130,27 @@ def _apart(item, other):
     return False
 
 
+# One newsroom's website and its own Instagram account are two sources here but
+# one voice telling one story twice. 26 Dec 2026: SeferihisarLife's 517-homes
+# story went out from both within three minutes (cosine .49, one headline
+# sharing nothing with the other text). For such a pair one well-covered
+# headline and a covered text are enough. Measured on all 41 pairs within 12
+# hours in the 26 Dec state: five new pairs, four of them one story (another
+# had also gone out twice, 18 Dec); the fifth is a party's holiday message and
+# the holiday itself, which the political rule holds anyway.
+SISTERS = {'instagram-life': 'seferihisar-life', 'instagram-gundem': 'seferihisar-gundem',
+           'instagram-olusum-haber': 'olusum-haber', 'instagram-gazete-yenigun': 'gazete-yenigun',
+           'instagram-sehayder': 'sehayder', 'instagram-kulturekoloji': 'kulturekoloji',
+           'instagram-seferihisar-mem': 'seferihisar-mem', 'instagram-seferihisar-hastane': 'seferihisar-hastane',
+           'instagram-teos': 'teos-kultur-sanat'}
+SISTER_CONTAINMENT, SISTER_TITLE = .55, .60
+
+
+def sisters(item, other):
+    own, theirs = item.get('source_id'), other.get('source_id')
+    return own != theirs and SISTERS.get(own, own) == SISTERS.get(theirs, theirs)
+
+
 def retold(item, other, weight):
     """Another source's own wording of this story; `weight` is `word_weights`."""
     if (item.get('kind') != 'news' or other.get('kind') != 'news' or other['id'] == item['id']
@@ -151,10 +172,13 @@ def retold(item, other, weight):
     if gap > SHORT_WINDOW or cosine < SHORT_COSINE:
         return False
     least = min(total(own), total(theirs))
-    if not least or total(shared) / least < SHORT_CONTAINMENT:
+    contained = total(shared) / least if least else 0
+    if contained < SHORT_CONTAINMENT:
         return False
     told = []
     for title, text in ((rare_stems(item['title']), theirs), (rare_stems(other['title']), own)):
         whole = total(title)
         told.append(total(title & text) / whole if whole else 0)
+    if sisters(item, other) and contained >= SISTER_CONTAINMENT and max(told) >= SISTER_TITLE:
+        return not _apart(item, other)
     return min(told) >= SHORT_TITLE and max(told) >= SHORT_TITLE_BEST and not _apart(item, other)
