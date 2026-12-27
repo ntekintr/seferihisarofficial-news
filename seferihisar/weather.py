@@ -70,11 +70,32 @@ def parse_forecast(html, at):
     return result
 
 
+# The source did not answer; it said nothing about the forecast already read.
+# TLS, robots and unreadable/changed bulletins are not in this set: they block.
+UNANSWERED = frozenset(('source_timeout','source_connection_failed','source_http_error','source_unavailable'))
+MORNING_HOUR = 6
+
+
+def still_valid(payload, at):
+    """Today's reviewed forecast, read today, inside MGM's own validity period."""
+    try:
+        forecast = json.loads(payload)
+        return reviewed(forecast) and fresh(forecast,at)
+    except (ValueError,TypeError,KeyError):
+        return False
+
+
 def refresh_weather(store, at, fetcher=None):
+    """Read today's forecast from midnight until the late window closes.
+
+    27 Dec 2026: a forecast read at 06:29 and valid until 18:00 was thrown away
+    because later checks timed out, and no story went out. A check without an
+    answer now keeps a still-valid card; the night runs give MGM's short
+    outages several more chances before 08:00.
+    """
     at = at.astimezone(TZ)
-    # Research keeps the card current through the late window; a recorded
-    # claim below still stops every further source request for the day.
-    if not 6 <= at.hour < PUBLISH_END_HOUR:
+    # A recorded claim below still stops every further source request for the day.
+    if at.hour >= PUBLISH_END_HOUR:
         return
     day = at.date().isoformat()
     old = store.rows('SELECT * FROM weather_stories WHERE day=?',(day,))
@@ -84,6 +105,9 @@ def refresh_weather(store, at, fetcher=None):
             and reviewed(json.loads(old[0]['forecast']))
             and datetime.fromisoformat(old[0]['checked_at']) > at-timedelta(minutes=15)):
         return
+    valid = bool(old and old[0]['status'] == 'prepared' and old[0]['forecast'] and still_valid(old[0]['forecast'],at))
+    if valid and at.hour < MORNING_HOUR:
+        return  # One good night read is enough; morning runs look for a newer bulletin.
     try:
         if fetcher is None:
             from .collect import Fetcher
@@ -98,6 +122,13 @@ def refresh_weather(store, at, fetcher=None):
     except (requests.RequestException,ValueError,TypeError,KeyError) as exc:
         payload = old[0]['forecast'] if old else None
         status, result = 'blocked', weather_error_code(exc)
+        if at.hour < MORNING_HOUR:
+            return  # A night miss is not the morning's result; the next run asks again.
+        if valid and result in UNANSWERED:
+            # Keep the card and its last successful check time; show only the reason.
+            with store.db:
+                store.db.execute("UPDATE weather_stories SET last_result=? WHERE day=? AND status='prepared'",(result,day))
+            return
     with store.db:
         store.db.execute('INSERT INTO weather_stories(day,forecast,status,checked_at,last_result) VALUES(?,?,?,?,?) '
                          'ON CONFLICT(day) DO UPDATE SET forecast=excluded.forecast,status=excluded.status,checked_at=excluded.checked_at,last_result=excluded.last_result '

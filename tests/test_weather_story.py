@@ -50,7 +50,11 @@ def test_real_district_row_explicit_period_and_turkish_day():
     assert value['date'] == '2026-10-16' and value['source_url'] == SOURCE
     assert fresh(value,MORNING) and fresh(value,parse_date('2026-10-16T05:10:00Z'))
     assert not fresh(value,MORNING+timedelta(days=1))
-    assert not fresh(value,MORNING+timedelta(minutes=91))
+    # MGM's own end time decides, not the age of our last read (27 Dec 2026).
+    assert fresh(value,MORNING+timedelta(minutes=91)) and fresh(value,parse_date('2026-10-16T17:59:00+03:00'))
+    assert not fresh(value,parse_date('2026-10-16T18:00:00+03:00'))
+    # Read yesterday evening from the same bulletin: never today's card.
+    assert not fresh({**value,'fetched_at':'2026-10-15T23:50:00+03:00'},MORNING)
 
 
 @pytest.mark.parametrize('html',[
@@ -76,7 +80,7 @@ def test_refresh_recovery_and_frozen_claims(store,monkeypatch):
     fetcher.get.side_effect = requests.Timeout('api_key=PRIVATE_EXCEPTION_VALUE')
     monkeypatch.setattr('seferihisar.weather.now',lambda:MORNING)
     refresh_weather(store,MORNING,fetcher)
-    assert store.rows('SELECT status,last_result FROM weather_stories') == [{'status':'blocked','last_result':'source_timeout'}]
+    assert store.rows('SELECT status,last_result FROM weather_stories') == [{'status':'prepared','last_result':'source_timeout'}]
     assert b'PRIVATE_EXCEPTION_VALUE' not in store.path.read_bytes()
     fetcher.get.side_effect = None
     refresh_weather(store,MORNING,fetcher)
@@ -90,7 +94,7 @@ def test_refresh_recovery_and_frozen_claims(store,monkeypatch):
     assert before == store.rows('SELECT * FROM weather_stories')
 
 
-@pytest.mark.parametrize('hour',[0,5,12,13,23])
+@pytest.mark.parametrize('hour',[12,13,23])
 def test_only_morning_refreshes_and_only_the_same_day_window_publishes(store,hour):
     forecast = seed(store)
     api = adapter(forecast);fetcher=Mock()
@@ -137,8 +141,9 @@ def test_dropped_morning_runs_recover_once_the_same_day_until_noon(store,monkeyp
 
 def test_late_window_keeps_every_publication_gate(store):
     late=MORNING.replace(hour=10,minute=30)
-    # A card prepared at 07:40 is too old by 10:30; it is never claimed.
-    forecast=seed(store);api=adapter(forecast)
+    # A bulletin whose own period ended is never claimed.
+    ended=HTML.replace('15.10.2026-18:00','15.10.2026-20:00').replace('16.10.2026-18:00','16.10.2026-10:00')
+    forecast=seed(store,parse_forecast(ended,MORNING-timedelta(minutes=20)));api=adapter(forecast)
     assert publish_weather(store,late,SITE,api)=={'status':'forecast_stale'}
     # A fresh card that Pages does not serve yet is not claimed either.
     with store.db:store.db.execute('DELETE FROM weather_stories')
@@ -211,7 +216,9 @@ def test_deployed_manifest_is_required_before_claim(store,change):
 
 
 def test_stale_or_disabled_forecast_cannot_publish(store):
-    forecast=seed(store,parse_forecast(HTML,MORNING-timedelta(hours=2)))
+    # Yesterday evening's read of the bulletin that also covers this morning.
+    forecast={**parse_forecast(HTML,MORNING),'fetched_at':(MORNING-timedelta(hours=9)).isoformat()}
+    seed(store,forecast)
     api=adapter(forecast)
     assert publish_weather(store,MORNING,SITE,api)=={'status':'forecast_stale'}
     api.enabled.return_value=False
@@ -359,7 +366,8 @@ def test_two_missing_temperatures_and_ambiguous_invalid_values_still_block():
     (ValueError('PRIVATE_REQUEST'),'forecast_invalid'),
 ])
 def test_failure_reason_survives_late_runs_without_saving_provider_text(store,monkeypatch,error,code):
-    seed(store)
+    # No valid card to keep: the last read belongs to yesterday evening.
+    seed(store,{**parse_forecast(HTML,MORNING),'fetched_at':(MORNING-timedelta(hours=9)).isoformat()})
     monkeypatch.setattr('seferihisar.weather.now',lambda:MORNING)
     fetcher=Mock();fetcher.get.side_effect=error
     refresh_weather(store,MORNING,fetcher)
@@ -441,8 +449,9 @@ def test_wait_is_opt_in_bounded_and_preserves_the_existing_publication_window(st
 def test_unready_or_claimed_early_job_releases_the_production_lock_without_waiting(store,failure,status):
     forecast=parse_forecast(HTML,MORNING-timedelta(minutes=20))
     if failure=='old_at_eight':
-        forecast['fetched_at']=(MORNING-timedelta(minutes=91)).isoformat()
-        assert fresh(forecast,MORNING-timedelta(minutes=19))
+        forecast['period_start']=(MORNING-timedelta(hours=12)).isoformat()
+        forecast['period_end']=(MORNING+timedelta(seconds=1)).isoformat()
+        forecast['fetched_at']=(MORNING-timedelta(hours=9)).isoformat()
     if failure=='legacy':forecast.pop('display_version')
     if failure!='missing':
         seed(store,forecast,status=failure if failure in ('blocked','published','publishing','uncertain') else 'prepared')

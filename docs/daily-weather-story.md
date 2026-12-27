@@ -15,12 +15,24 @@ rüzgâr veya anlık sıcaklık bu tablodan tahmin edilmez. Görseldeki değerle
 günlük tahminin en düşük/en yüksek değerleridir. Kaynak adı/adresi panelde
 saklanır; kullanıcının mevcut tercihiyle story görselinde kaynak yazısı yoktur.
 
-Normal bulut araştırması 06:00–11:59 arasında tahmini hazırlayıp story kartını
+Normal bulut araştırması 00:00–11:59 arasında tahmini hazırlayıp story kartını
 Pages'e dağıtır (o günün story'si için yayın iddiası kaydedildikten sonra MGM'ye
-yeni istek yapılmaz). Robots ve TLS denetimleri korunur. Yayın anında aynı gün,
-08:00'ı kapsayan açık kaynak geçerliliği, 90 dakikalık son başarılı kontrol,
-son kontrolün başarısı ve canlı Pages manifesti/görsel eşleşmesi zorunludur.
+yeni istek yapılmaz). Robots ve TLS denetimleri korunur. Yayın anında aynı gün
+okunmuş, 08:00'ı kapsayan ve MGM'nin yazdığı bitiş saati geçmemiş tahmin ile canlı
+Pages manifesti/görsel eşleşmesi zorunludur.
 Kaynak bulunamaz veya tarihler doğrulanamazsa hava durumu uydurulmaz.
+
+Geçerli tahmin korunur (27 Aralık 2026): 06:29'da okunan ve 18:00'e kadar geçerli
+tahmin, sonraki kontroller MGM'den yanıt alamadığı için engellendi ve o sabah story
+çıkmadı. Artık yanıtsız kontrol (`source_timeout`, `source_connection_failed`,
+`source_http_error`, `source_unavailable`) aynı gün okunmuş ve süresi dolmamış kartı
+engellemez; kart `prepared` kalır, son kontrolün nedeni `last_result` alanında
+görünür. MGM yanıt verip tahmini değiştirirse, satırı kaldırırsa veya bülten 08:00'ı
+kapsamazsa eskisi gibi engellenir; TLS ve robots hataları da engeller. Önceki 90
+dakikalık okuma yaşı sınırı kalktı: ölçü artık aynı gün okuma ve MGM'nin kendi
+geçerlilik aralığıdır. 00:00–05:59 arasında geçerli tahmin bulunana kadar her
+araştırma bir kez dener, bulununca 06:00'ya kadar yeniden sormaz; gece başarısızlığı
+kayda geçmez. 06:00'dan sonra yeni bülten aranmaya devam eder.
 
 Ayrı günlük zamanlama 07:35'te yayın işini erken başlatmayı, 08:00'da paylaşmayı
 hedefler; 08:00, 08:17, 08:32 ve 08:47'de sınırlı yedek tetiklemeler vardır.
@@ -40,8 +52,8 @@ arasında hiç araştırma çalıştırmadı, hava zamanlamaları da hiç ateşl
 aynı günün story'si **11:59'a kadar** bir kez yayımlanabilir. Geç yedeği,
 oluşturulma zamanı 06:00–08:59 UTC (09:00–11:59 TR) olan başarılı ana dal
 araştırmaları tetikler; yeni cron veya elle tetikleme eklenmez. Geç yayında da
-aynı kapılar geçerlidir: tahmin aynı güne ait ve 08:00'ı kapsamalı, son başarılı
-MGM kontrolü yayın anından en fazla 90 dakika eski olmalı, kart Pages'te
+aynı kapılar geçerlidir: tahmin aynı güne ait ve 08:00'ı kapsamalı, aynı gün
+okunmuş ve geçerlilik süresi dolmamış olmalı, kart Pages'te
 sunuluyor olmalı, gün için `publishing`/`published`/`uncertain` kaydı olmamalı.
 Gün içinde yeni MGM bülteni 08:00'ı kapsamıyorsa kayıt engellenir, tahmin
 uydurulmaz. 07:35–07:59 bekleyen iş yalnız 08:00 saatini tamamlar; uyanışı

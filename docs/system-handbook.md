@@ -426,8 +426,9 @@ o yanıt penceresinde uygun kayıt yok; `partial`: bazı ayrıntılar okunamadı
   kartla en fazla 25 dakika bekleyip 08:00'da yeniden kontrol eder. Hedef
   08:00; sabah tetikleri düşerse (8 Aralık 2026) aynı gün 11:59'a kadar
   09:00–11:59 TR araştırmalarından tetiklenen tek geç yayın; 12:00 sonrası
-  telafi yok, önceki günün kartı hiç gönderilmez. MGM kontrolü en fazla
-  90 dakika eski olabilir. Boş sıcaklık başka değerle doldurulmaz.
+  telafi yok, önceki günün kartı hiç gönderilmez. Tahmin aynı gün
+  okunmuş ve MGM'nin bitiş saati geçmemiş olmalı; yanıtsız kalan sonraki kontrol
+  geçerli kartı düşürmez (27 Aralık 2026). Boş sıcaklık başka değerle doldurulmaz.
 - Araştırma, yayın ve hava işleri aynı üretim eşzamanlılık grubunu kullanır.
   Bütün SQLite'ı kalıcılaştıran kilidi tablo bazlı birleştirme tasarlamadan
   ayırmak güncellemelerin kaybolmasına yol açabilir. Aynı grupta bekleyen işin
