@@ -139,11 +139,21 @@ def editorial_category(item: dict) -> str:
     if item.get('kind') == 'news' and item.get('category') == 'sport' and not _SPORT_CUE.search(
             normalized(" ".join(item.get(field) or "" for field in ("title", "description")))):
         return 'news'
+    # 26 Dec 2026: "517 konut" went out as EĞİTİM because the speech was given at
+    # an "Eğitim Yatırımları" ceremony. One passing word in the text is a venue
+    # or an institution's name; the headline or a second mention makes a topic.
+    if (item.get('kind') == 'news' and item.get('category') == 'education'
+            and not _EDUCATION_HEADLINE.search(normalized(item.get('title') or ''))
+            and len(_EDUCATION_CUE.findall(normalized(item.get('description') or ''))) < 2):
+        return 'news'
     return item['category']
 
 
 # The sport terms of domain.TERMS minus "koşul" (team names: "Seferihisarspor").
 _SPORT_CUE = re.compile(r"spor|turnuva|koşu(?!l)")
+# Matched on `normalized` text ("ı" is "i").
+_EDUCATION_CUE = re.compile(r"eğitim|kurs|seminer")
+_EDUCATION_HEADLINE = re.compile(r"eğitim|okul|öğrenci|öğretmen|kurs|seminer|\blise|üniversite|sinif|akademi|\bburs|\bders")
 
 
 def news_type_label(category: str, title: str = '') -> str:
