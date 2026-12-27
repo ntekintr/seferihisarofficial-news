@@ -17,6 +17,11 @@ SECRET_PATTERN = re.compile(
     r"AIza[\w-]{35}|(?:gh[pousr]_[A-Za-z0-9]{20,})|github_pat_[A-Za-z0-9_]{20,}|EAA[A-Za-z0-9]{50,}|"
     r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"
     r"(?:access[_-]?token|api[_-]?key|password|secret|authorization)\s*[=:]\s*[\"']?[^\s\"'&,;<>]{8,}", re.I)
+# A lower-case SHA-256 standing alone: the panel publishes one per picture. On
+# 27 Dec 2026 one containing `eaa` matched the token shape above and stopped
+# four research runs. A named value (`token=...`) is still judged by its name.
+FILE_DIGEST = re.compile(r"(?<![A-Za-z0-9])[a-f0-9]{64}(?![A-Za-z0-9])")
+SECRET_NAME = re.compile(r"(?:access[_-]?token|api[_-]?key|password|secret|authorization)\s*[=:]\s*\\?[\"']?$", re.I)
 SECRET_VARIABLES = ("GEMINI_API_KEY", "CLOUDFLARE_API_TOKEN", "INSTAGRAM_ACCESS_TOKEN", "FACEBOOK_PAGE_ACCESS_TOKEN", "INSTAGRAM_USER_ID", "IG_SOURCE_ACCESS_TOKEN", "IG_SOURCE_USER_ID", "GITHUB_TOKEN", "GH_TOKEN", "STATE_WRITE_TOKEN")
 
 
@@ -24,7 +29,8 @@ def contains_secret(value) -> bool:
     serialized = json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value
     # Source URLs and text can percent-encode credential names or values.
     decoded = unquote(unquote(serialized))
-    if SECRET_PATTERN.search(decoded):
+    unnamed = FILE_DIGEST.sub(lambda m: m[0] if SECRET_NAME.search(decoded[max(0, m.start() - 40):m.start()]) else '#', decoded)
+    if SECRET_PATTERN.search(unnamed):
         return True
     return any(len(secret := os.getenv(name, "")) >= 8 and secret in decoded for name in SECRET_VARIABLES)
 
