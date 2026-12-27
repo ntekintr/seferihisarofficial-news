@@ -112,11 +112,12 @@ def test_unsent_container_and_no_unrecorded_story_retries_once_and_publishes(sto
     assert api.container.call_count == 2
 
 
-def test_stale_card_waits_for_research_then_uses_the_single_retry(store, monkeypatch):
+def test_undeployed_card_waits_for_research_then_uses_the_single_retry(store, monkeypatch):
     _, api, _ = failed_morning(store)
     later = MORNING + timedelta(minutes=95)
     graph = Graph(api)
-    assert publish_weather(store, later, SITE, api) == {'status': 'forecast_stale'}
+    api.session.head.return_value.status_code = 404
+    assert publish_weather(store, later, SITE, api) == {'status': 'media_not_deployed'}
     assert row(store)['status'] == 'prepared' and row(store)['published_at'] == MORNING.isoformat()
     assert api.container.call_count == 1 and graph.publishes == []
     validate_state(store.path)
