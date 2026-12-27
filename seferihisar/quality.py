@@ -121,6 +121,7 @@ def publication_copy_reason(post: dict, items: dict) -> str | None:
     """Recheck the frozen draft at the actual destination, before any claim."""
     from . import event_metadata
     from .editor import caption
+    from .media_caption import without_photo_credit
     from .schedule import slide_body
     if post.get('kind') in ('weekend', 'free_week'):
         from .local_series import current_copy
@@ -133,7 +134,8 @@ def publication_copy_reason(post: dict, items: dict) -> str | None:
         if item is None:
             return 'event_metadata_stale'
     if item.get('kind') == 'event' and item.get('category') != 'outage' and event_metadata.needs_review(item):
-        if (post.get('caption') != caption(item, post.get('title', ''))
+        # The credit line belongs to the bound poster, not to the event's facts.
+        if (without_photo_credit(post.get('caption', '')) != caption(item, post.get('title', ''))
                 or post.get('slides') != [{'title': post.get('title'), 'body': slide_body(item)}]):
             return 'event_metadata_stale'
     if post.get('kind') in ('weekly', 'monthly', 'weekend', 'free_week'):
@@ -152,7 +154,6 @@ def publication_copy_reason(post: dict, items: dict) -> str | None:
     if item.get('kind') != 'news' or news_editorial_reason(item):
         return 'editorial_review_required'
     from .editor import headline, caption
-    from .media_caption import without_photo_credit
     from .schedule import slide_body
     title = headline(item,'news')
     if (post.get('title') != title
