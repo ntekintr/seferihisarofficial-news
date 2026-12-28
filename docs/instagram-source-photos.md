@@ -6,12 +6,13 @@ endpoint, adding `media_type` and `media_url`. It does not request new permissio
 generate a token, scrape login pages, read pagination, or publish anything. If
 those fields are unavailable, caption research continues with information cards.
 
-At most four recent, verified, publication-eligible caption items per run are selected (including the existing 48-hour news-age limit), using the same
+At most six recent, verified, unheld, publication-eligible caption items per run are selected (including the existing 48-hour news-age limit), using the same
 photo subject as web articles (a story outside the reviewed topics still has its own photo). Accounts whose caption
 read failed receive no extra query. Each selected account is read at most once
 in this optional step. The returned caption, permalink and timestamp must still
-produce the exact item from the caption manifest. A single `IMAGE` is eligible;
-albums are described below; reels, videos, archival/illustrative labels and warnings stay cards.
+produce the exact item from the caption manifest. A single `IMAGE`, an album's
+photographs and a video's own cover are eligible (see below); archival or
+illustrative labels and warnings stay cards. A video itself is never downloaded.
 
 The API-returned CDN address is used once in memory, never persisted or logged.
 Only approved Instagram/Facebook CDN host patterns over public HTTPS/DNS are
@@ -49,8 +50,8 @@ the separate weather story remain unchanged.
 ## Albums (28 December 2026)
 
 Oluşum Haber's anchovy festival story was an album of clean photographs, yet its
-card waited all day without one. An album is now read for sources marked
-`photo_check: photograph_only` with the documented `children` field: at most its
+card waited all day without one. Every permitted account's album is read
+with the documented `children` field: at most its
 first four `IMAGE` slides, in the published order. The cover is usually the
 paper's own lettered design (logo, headline band); the photograph check refuses
 it and the next slide is tried. The first clean slide is used and credited.
@@ -74,6 +75,25 @@ keeps only the full-width rows between them (about 58% of the height, 1.3:1).
 - The cropped photograph passes the same text and photograph check as any other.
 - Heads near the top edge can be cut. An album's untouched slides are therefore
   tried before its cropped cover.
+
+## Every story's own picture (28 December 2026)
+
+Owner: "Biz o içeriğe ait görselleri mutlaka almalıyız". Of 75 items found in one
+week 7 were published; most cleared cards waited for a picture their source had.
+
+- **Videos.** A reel or video post is read through its public `thumbnail_url`
+  cover. Covers and album slides must pass the photograph check, which reads them
+  for printed text, whatever the account.
+- **Feeds.** When an article page cannot be read or bound, `feed_pictures` takes
+  the picture the paper's own RSS entry declares for that exact address, only from
+  the source's reviewed photo host (`IMAGE_ORIGINS`). A removed page (404/410), an
+  archival label or a lettered picture still gives none. No refusal is bypassed:
+  the feed and the photo host are open to the reader under their robots rules.
+- **One unreadable page.** A `detail_*` error no longer blocks the source's other
+  news. Its events still wait, because their page is where a cancellation appears.
+- **Size.** The longest side must be 600 pixels (640 before): Seferihisar Gündem
+  publishes 607x360 photographs.
+- **Held stories** (an editorial or district hold) use none of the photo reads.
 
 Primary API field reference: Meta's official generated
 [IGMedia SDK](https://github.com/facebook/facebook-python-business-sdk/blob/main/facebook_business/adobjects/igmedia.py).
