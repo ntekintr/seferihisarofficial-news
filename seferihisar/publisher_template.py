@@ -6,8 +6,10 @@ edge, a red section label stands on a black headline band at the bottom, and the
 photograph fills the frame between them.
 
 Only the rows between the tag and the label are kept, at full width. Nothing is
-erased, covered or redrawn, and a picture without this exact template is returned
-unchanged. The photograph check still decides about whatever is left.
+erased, covered or redrawn. A picture without the logo tag is returned unchanged;
+one that carries the tag but cannot be cropped cleanly is refused, because the
+photograph check alone let a real template through (28 Dec 2026, CI). That check
+still decides about whatever is left.
 """
 import io
 
@@ -34,15 +36,21 @@ def _share(pixels, row, columns, test):
     return sum(test(pixels[x, row]) for x in range(first, last)) / (last - first)
 
 
+def scan(image):
+    return image.convert('RGB').resize(SCAN, Image.Resampling.BOX).load()
+
+
+def tagged(pixels):
+    """The logo tag's plain red margin opens the frame."""
+    return all(_share(pixels, row, TAG, _red) >= .9 for row in range(2, 6))
+
+
 def photograph_rows(image):
     """(first, last) row of the photograph as shares of the height, or None."""
-    if not .7 <= image.width / image.height <= .82:
+    pixels, height = scan(image), SCAN[1]
+    if not .7 <= image.width / image.height <= .82 or not tagged(pixels):
         return None
-    height = SCAN[1]
-    pixels = image.convert('RGB').resize(SCAN, Image.Resampling.BOX).load()
-    # The tag's plain red margin opens the frame; its last plain row ends it.
-    if not all(_share(pixels, row, TAG, _red) >= .9 for row in range(2, 6)):
-        return None
+    # The tag's last plain row ends it.
     tag = [row for row in range(round(height * .05), round(height * .18)) if _share(pixels, row, TAG, _red) >= .9]
     label = [row for row in range(round(height * .6), round(height * .82))
              if all(_share(pixels, row + n, LABEL, _red) >= .9 for n in range(3))]
@@ -65,6 +73,8 @@ def without_template(raw):
             return raw, False
         rows = photograph_rows(image)
         if rows is None:
+            if tagged(scan(image)):
+                raise ValueError('Lettered template cannot be cropped')
             return raw, False
         target = io.BytesIO()
         image.convert('RGB').crop((0, round(rows[0] * image.height), image.width, round(rows[1] * image.height))).save(
