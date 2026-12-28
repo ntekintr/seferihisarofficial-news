@@ -132,10 +132,19 @@ def test_video_slides_are_skipped_and_one_broken_slide_does_not_lose_the_album(a
     assert images.get.call_count == 2
 
 
-def test_albums_stay_closed_for_sources_without_the_photograph_check(at, build):
+def test_every_permitted_accounts_album_is_read_with_the_strict_check(store, tmp_path, at, monkeypatch, build):
+    # 28 Dec 2026, owner: "Biz o içeriğe ait görselleri mutlaka almalıyız".
     source = {k: v for k, v in PAPER.items() if k != 'photo_check'}
-    _, index, _, _, images = build(album(at, slide(1), slide(2)), source=source)
-    assert index['checks'][0]['status'] == 'no_single_photo' and not index['photos']
+    items, index, found, _, _ = build(album(at, slide(1), slide(2)), source=source)
+    assert index['checks'][0]['status'] == 'available' and len(index['photos']) == 2
+    monkeypatch.setitem(globals(), 'PAPER', source)
+    _, _, assigned, check = bound(store, tmp_path, at, monkeypatch, found, items, [MatchRejected(), None])
+    assert list(assigned) == [0] and {c.args[1] for c in check.call_args_list} == {'article_photo'}
+
+
+def test_an_account_without_photo_permission_is_not_read(at, build):
+    _, index, _, _, images = build(album(at, slide(1)), source={**PAPER, 'photos_pending_permission': True})
+    assert not index['checks'] and not index['photos']
     images.get.assert_not_called()
 
 

@@ -62,6 +62,39 @@ class NoArticleImage(ValueError):
     """The exact article was read and shows no picture of its own."""
 
 
+class ArchivalImage(ValueError):
+    """The publisher itself labels the article's picture as an archive one."""
+
+
+def feed_pictures(xml,item,source):
+    """The picture a feed entry declares for this exact article address.
+
+    28 Dec 2026: Ege Telgraf (30 stories in 30 days) and Ege'de Son Söz (12)
+    published nothing: their pages refused the cloud reader or did not bind, and
+    nobody read the picture both feeds attach to every entry. Only the entry
+    with the item's own address counts, and only on the reviewed photo host.
+    """
+    from xml.etree import ElementTree as ET
+    from .collect import page_url
+    if ARCHIVE.search(normalized(item['title']+' '+(item.get('description') or ''))):return []
+    try:root=ET.fromstring(xml)
+    except (ET.ParseError,ValueError,TypeError):return []
+    entries=[]
+    for entry in root.iter('item'):
+        link=(entry.findtext('link') or '').strip()
+        if link and canonical(page_url(urljoin(source['url'],link)))==canonical(item['url']):entries.append(entry)
+    if len(entries)!=1:return []
+    urls=[]
+    for node in entries[0]:
+        tag=node.tag.split('}')[-1]
+        if tag=='enclosure' and not (node.get('type') or '').startswith('image/'):continue
+        value=node.get('url') if tag in ('enclosure','content') else node.text if tag=='image' else None
+        if (isinstance(value,str) and (value:=value.strip()) and value not in urls and not CHROME.search(urlsplit(value).path)
+                and RASTER.search(urlsplit(value).path) and approved_image_url(item['source_id'],item['url'],value)):
+            urls.append(value)
+    return urls[:1]
+
+
 def news_subject(item):
     if item.get('kind') != 'news':
         return None
@@ -169,7 +202,7 @@ def candidate_urls(html,final_url,item,source,*,feed_html=None):
         raise ValueError('Visible article headline mismatch')
     image_alt=soup.select_one('meta[property="og:image:alt"][content]')
     if image_alt and ARCHIVE.search(normalized(image_alt['content'])):
-        raise ValueError('Archival article photograph')
+        raise ArchivalImage('Archival article photograph')
     images={};foreign=False
     # The reviewed body can be a sibling of the hero wrapper. Bind its direct
     # paragraphs to the exact body already parsed for this article; do not
@@ -287,8 +320,10 @@ def cleaned_photo(raw, *, poster=False):
     if len(raw)>2_000_000:raise ValueError('Oversized source photo')
     try:
         with Image.open(io.BytesIO(raw)) as image:
+            # 28 Dec 2026: Seferihisar Gündem's own photographs are 607x360; the
+            # former 640 floor refused every one of them.
             if (image.format not in ('JPEG','PNG','WEBP') or image.width*image.height>4_000_000
-                    or not ((image.width>=480 and image.height>=300 and max(image.size)>=640 and 0.5<=image.width/image.height<=2.6)
+                    or not ((image.width>=480 and image.height>=300 and max(image.size)>=600 and 0.5<=image.width/image.height<=2.6)
                             or (poster and image.width>=480 and image.height>=640 and .5<=image.width/image.height<1.4))
                     or getattr(image,'n_frames',1)!=1 or image.getexif().get(274,1) not in (0,1)):
                 # EXIF 0 is undefined/no transform; decoded pixels stay upright.
@@ -337,10 +372,11 @@ class SourcePhotos:
         self.instagram_photos=instagram_photos or {}
         self.fetcher=fetcher
         self.stats={'enabled':self.enabled,'downloaded':0,'reused':0,'rejected':0,'unavailable':0,'deferred':0,
-                    'rejection_stages':{},'source_checks':0,'cooldown':0,'cache_full':0,'released':0}
+                    'rejection_stages':{},'source_checks':0,'cooldown':0,'cache_full':0,'released':0,'from_feed':0}
         if instagram_checks is not None:self.stats['instagram']=instagram_checks
         self.reads=0
         self.results={}
+        self.feeds={}
         self.items={}
         self.story_checked=set()
         # News whose own article may still show a picture this run did not bind.
@@ -434,7 +470,29 @@ class SourcePhotos:
     def image(self,item):
         return self.article_image(item) or self.story_image(item)
 
+    def feed_urls(self,item,source,reason=None):
+        """The feed's own picture of this article, when its page gave none.
+
+        Never for a page the publisher removed, or a picture it calls archival.
+        """
+        response=getattr(reason,'response',None)
+        if (item.get('kind')!='news' or source.get('kind')!='rss' or isinstance(reason,ArchivalImage)
+                or getattr(response,'status_code',None) in (404,410)):return []
+        if source['id'] not in self.feeds:
+            try:
+                text,final=self.fetcher.get(source['url'])
+                self.feeds[source['id']]=text if canonical(final)==canonical(source['url']) else ''
+            except (requests.RequestException,ValueError,TypeError,OSError):self.feeds[source['id']]=''
+        text=self.feeds[source['id']]
+        return feed_pictures(text,item,source) if isinstance(text,str) and text else []
+
     def news_urls(self,item,source):
+        try:return self.page_urls(item,source)
+        except (requests.RequestException,ValueError,TypeError,KeyError,OSError) as exc:
+            if urls:=self.feed_urls(item,source,exc):return urls
+            raise
+
+    def page_urls(self,item,source):
         html,final=self.fetcher.get(item['url'])
         feed_html=None
         if source.get('photo_identity_reader')=='rss-html-v1' and source.get('kind')=='rss':
@@ -535,6 +593,9 @@ class SourcePhotos:
             if self.reads>=MAX_READS:self.stats['deferred']+=1;return None
             if self.full():return None
             self.reads+=1
+            # A lettered cover beside clean slides, or a video's title frame, must
+            # not pass on its subject alone: these are read for printed text too.
+            strict=source.get('photo_check')=='photograph_only' or len(result)>1 or '/reel/' in item['url']
             for evidence,image in result:
                 # An album's slides in the published order: the first clean one is used.
                 try:
@@ -543,7 +604,7 @@ class SourcePhotos:
                     if (evidence['source_id']!=item['source_id'] or evidence['title']!=item['title']
                             or evidence['published_at']!=item['published_at'] or evidence['subject']!=expected):
                         raise ValueError('Instagram photo changed')
-                    if source.get('photo_check')=='photograph_only':
+                    if strict:
                         # 24 Dec 2026, MHA Haber: a national account posts its own
                         # lettered design cards. Only the photograph check, which
                         # reads the whole file for printed text first, may pass one.
@@ -589,7 +650,7 @@ class SourcePhotos:
         # Missing images consume bounded page checks, not binary-image slots.
         self.stats['source_checks']+=1
         if artwork:self.artwork_checks+=1
-        stage='source_read'
+        stage='source_read';from_feed=False
         try:
             if self.fetcher is None:
                 cdns = delivery_sources(self.sources)
@@ -603,12 +664,18 @@ class SourcePhotos:
                 if canonical(feed_url) != canonical(source['url']):
                     raise ValueError('Source feed redirected')
             urls=candidate_urls(html,final,item,source,feed_html=feed_html)
-        except NoArticleImage:
-            # Only now may a scene be generated for this story.
-            self.unsettled.discard(item['id'])
-            self.failure(stage);remember(self.store,item,self.at,'no_session_poster' if biletinial else 'no_image');return None
-        except (requests.RequestException,ValueError,TypeError,KeyError,OSError):
-            self.failure(stage);remember(self.store,item,self.at,stage);return None
+        except NoArticleImage as exc:
+            if not (urls:=self.feed_urls(item,source,exc)):
+                # Only now may a scene be generated for this story.
+                self.unsettled.discard(item['id'])
+                self.failure(stage);remember(self.store,item,self.at,'no_session_poster' if biletinial else 'no_image');return None
+            from_feed=True
+        except (requests.RequestException,ValueError,TypeError,KeyError,OSError) as exc:
+            urls=self.feed_urls(item,source,exc) if self.fetcher is not None else []
+            if not urls:
+                self.failure(stage);remember(self.store,item,self.at,stage);return None
+            from_feed=True
+        self.stats['from_feed']+=from_feed
         last_failure=None
         held=[]
         for url in urls:
@@ -641,7 +708,8 @@ class SourcePhotos:
                     # away; the picture itself is never redrawn.
                     from .headline_band import without_band
                     image=without_band(image)
-                    if source.get('photo_check')=='photograph_only':
+                    if from_feed or source.get('photo_check')=='photograph_only':
+                        # A picture whose page was not read must prove itself too.
                         # 26 Dec 2026, Oluşum Haber prints its own headline across
                         # some pictures. Such a banner is not held back as "the
                         # article's own picture": the card waits for a clean one.

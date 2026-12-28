@@ -56,7 +56,7 @@ def read_account(source: dict, token: str, owner_id: str, version: str, session,
         raise SourceReadError('instagram_read_failed')
     media_fields='id,caption,permalink,timestamp'+(',media_type,media_url' if photos else '')
     if photos and albums:
-        media_fields+=',children{id,media_type,media_url}'
+        media_fields+=',thumbnail_url,children{id,media_type,media_url}'
     fields = 'business_discovery.username(' + target + '){username,media.limit(12){'+media_fields+'}}'
     try:
         endpoint = safe_url('https://graph.facebook.com/' + version + '/' + owner_id,

@@ -84,7 +84,7 @@ def test_single_photo_has_no_cdn_signature_metadata_or_credential_in_artifact(tm
     assert args==(CDN,) and kw=={'timeout':(8,15),'stream':True,'allow_redirects':False}
     found,checks=photos.consume_photos(path,[SOURCE],at)
     assert checks['available']==1 and found[items[0]['url']][0][0]['version']==INSTAGRAM_VERSION
-    assert photos.read_account.call_args.kwargs=={'photos':True}
+    assert photos.read_account.call_args.kwargs=={'photos':True,'albums':True}
 
 
 @pytest.mark.parametrize('url',[
@@ -149,16 +149,16 @@ def test_optional_permission_failure_keeps_caption_manifest_and_makes_no_downloa
     client.get.assert_not_called()
 
 
-def test_at_most_four_photo_candidates_and_one_graph_call_for_same_account(tmp_path,at,monkeypatch):
+def test_at_most_six_photo_candidates_and_one_graph_call_for_same_account(tmp_path,at,monkeypatch):
     data=account(at);first=data['media']['data'][0]
     data['media']['data']=[{**first,'id':str(12345678901234567+i),
-        'permalink':'https://www.instagram.com/p/ABC12345'+str(i)+'/'} for i in range(7)]
+        'permalink':'https://www.instagram.com/p/ABC12345'+str(i)+'/'} for i in range(9)]
     path,items=caption_file(tmp_path,at,data)
     monkeypatch.setattr(photos,'read_account',Mock(return_value=data))
     monkeypatch.setattr(photos,'safe_url',lambda url,hosts:url)
     client=image_client()
     index,blobs=photos.build(path,[SOURCE],at,graph=Mock(),images=client)
-    assert len(index['checks'])==4 and photos.read_account.call_count==1 and client.get.call_count==4
+    assert len(index['checks'])==6 and photos.read_account.call_count==1 and client.get.call_count==6
     # Identical pixels are not exported as two distinct events.
     assert len(blobs)==len(index['photos'])==1
 
