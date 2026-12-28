@@ -190,3 +190,27 @@ def test_gundems_607_pixel_photographs_are_accepted_but_small_ones_are_not():
     for size in ((599, 360), (479, 640), (1280, 299)):
         with pytest.raises(ValueError, match='dimensions'):
             cleaned_photo(picture_bytes(size))
+
+
+@pytest.mark.parametrize('values,passes', [
+    ({'building': .21, 'empty_hall': .24}, True), ({'nature': .19}, True), ({'portrait': .2, 'blank': .189}, True),
+    ({'objects': .17}, False), ({'building': .21, 'logo': .205}, False), ({'food': .22, 'flyer': .25}, False),
+    ({'nature': .22, 'illustration': .215}, False),
+])
+def test_an_articles_own_picture_only_has_to_be_a_photograph(values, passes):
+    from seferihisar.visual_match import PHOTO_LABELS, occasion_accepted
+    scored = {**dict.fromkeys(PHOTO_LABELS, .1), **values}
+    assert occasion_accepted(scored, 'article_photo') is passes
+    # A topic story still needs its own evidence: a building is no festival.
+    assert not occasion_accepted(scored, 'festival')
+
+
+@pytest.mark.parametrize('caption,title', [
+    ('Karadeniz’den Ege’ye kardeşlik ezgileri: Seferihisar’da 6. Hamsi Festivali coşkusu! Binlerce kişi buluştu.',
+     'Karadeniz’den Ege’ye kardeşlik ezgileri: Seferihisar’da 6. Hamsi Festivali coşkusu'),
+    ('Seferihisarspor deplasmanda kazandı: 0-1. Takımımız üç puan aldı.', 'Seferihisarspor deplasmanda kazandı: 0-1'),
+    ('Seferihisar’da şenlik tarihi 24.12.2026. Herkes davetli.', 'Seferihisar’da şenlik tarihi 24.12.2026'),
+])
+def test_an_ordinal_before_a_name_does_not_end_the_headline(caption, title):
+    from seferihisar.instagram_sources import caption_title
+    assert caption_title(caption) == title

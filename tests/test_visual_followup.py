@@ -168,3 +168,16 @@ def test_native_photograph_check_accepts_the_papers_cropped_photograph(name):
     data,cropped=without_template(out.getvalue());assert cropped
     photo=cleaned_photo(data)
     assert validate_news_photo(photo,'article_photo')['subject']=='article_photo'
+
+
+@pytest.mark.skipif(__import__('os').getenv('RUN_VISUAL_NATIVE')!='true',reason='Native OCR job')
+@pytest.mark.parametrize('name,real',[('visual-match/article-ancient-theatre.jpg',True),('visual-match/article-olives.jpg',True),
+                                      ('backlog-posters/788d64a6aafa6d475aa1525c.jpg',False),('backlog-posters/c2e2f2e60c56fc4d4245c1f1.jpg',False)])
+def test_native_article_photograph_is_a_photograph_whatever_it_shows(name,real):
+    # 28 Dec: Ege Telgraf's own picture of Teos was refused for "empty seats".
+    from pathlib import Path
+    from seferihisar.visual_match import MatchRejected,validate_news_photo
+    data=Path('tests/fixtures',name).read_bytes()
+    if real:assert validate_news_photo(data,'article_photo')['subject']=='article_photo'
+    else:
+        with pytest.raises(MatchRejected):validate_news_photo(data,'article_photo')
