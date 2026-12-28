@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
 
 from .render import ASSETS, NAVY, ORANGE, TURQUOISE, font, readable_date_line, wrap
-from .weather_data import asset_id, validate_forecast
+from .weather_data import asset_id, credit, validate_forecast
 from .weather_copy import WeatherTextError, display_condition, reviewed
 from .text_quality import TextRenderError, ensure_glyphs
 from .brand import LEGACY, logo_path
@@ -87,6 +87,9 @@ def render_weather(forecast, public_dir: Path):
     end = datetime.fromisoformat(forecast['period_end'])
     end_label = end.strftime('%H:%M') if end.date() == day else readable_date_line(end.strftime('%d.%m.%Y'))+' '+end.strftime('%H:%M')
     text((540,1210),'Tahmin geçerliliği: '+end_label,24,'#71838c')
+
+    if credit(forecast):
+        text((540,1250),credit(forecast),22,'#71838c')
 
     # Small original landscape confined to the lower fifth of the story.
     scene = scene_for(description if reviewed(forecast) else forecast['condition'])

@@ -11,7 +11,7 @@ from pathlib import Path
 import requests
 
 from .domain import TZ, now, parse_date
-from .weather_data import PUBLISH_END_HOUR, PUBLISH_START_HOUR, SITE, SOURCE, asset_id, fresh, validate_forecast
+from .weather_data import PUBLISH_END_HOUR, PUBLISH_START_HOUR, BACKUP_SOURCE, SITE, SOURCE, asset_id, fresh, validate_forecast
 from .weather_copy import VERSION as DISPLAY_VERSION, WeatherTextError, display_condition, reviewed
 from .brand import VERSION as BRAND_VERSION
 
@@ -85,13 +85,31 @@ def still_valid(payload, at):
         return False
 
 
-def refresh_weather(store, at, fetcher=None):
+def backup_payload(backup, day):
+    """The second source's card for this morning, or None; it never raises."""
+    if backup is None:
+        return None
+    from .weather_backup import read_backup
+    from .weather_render import condition_layout
+    try:
+        forecast = read_backup(backup,now)
+        if forecast['date'] != day:
+            return None
+        condition_layout(forecast)
+        return json.dumps(forecast,ensure_ascii=False)
+    except (requests.RequestException,ValueError,TypeError,KeyError,IndexError,AttributeError):
+        return None
+
+
+def refresh_weather(store, at, fetcher=None, backup=None):
     """Read today's forecast from midnight until the late window closes.
 
     27 Dec 2026: a forecast read at 06:29 and valid until 18:00 was thrown away
     because later checks timed out, and no story went out. A check without an
     answer now keeps a still-valid card; the night runs give MGM's short
-    outages several more chances before 08:00.
+    outages several more chances before 08:00. 28 Dec 2026: MGM stayed silent
+    for a second morning, so `backup` (weather_backup) supplies the card when
+    MGM has none; `last_result` keeps MGM's own reason, and a later MGM answer wins.
     """
     at = at.astimezone(TZ)
     # A recorded claim below still stops every further source request for the day.
@@ -124,11 +142,13 @@ def refresh_weather(store, at, fetcher=None):
         status, result = 'blocked', weather_error_code(exc)
         if at.hour < MORNING_HOUR:
             return  # A night miss is not the morning's result; the next run asks again.
-        if valid and result in UNANSWERED:
+        if valid and (result in UNANSWERED or json.loads(old[0]['forecast'])['source_url'] == BACKUP_SOURCE):
             # Keep the card and its last successful check time; show only the reason.
             with store.db:
                 store.db.execute("UPDATE weather_stories SET last_result=? WHERE day=? AND status='prepared'",(result,day))
             return
+        if replacement := backup_payload(backup,day):
+            payload,status = replacement,'prepared'
     with store.db:
         store.db.execute('INSERT INTO weather_stories(day,forecast,status,checked_at,last_result) VALUES(?,?,?,?,?) '
                          'ON CONFLICT(day) DO UPDATE SET forecast=excluded.forecast,status=excluded.status,checked_at=excluded.checked_at,last_result=excluded.last_result '

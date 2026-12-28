@@ -147,7 +147,8 @@ def run(db_path: Path, public_dir: Path, sources_path: Path, at: datetime | None
         prepare(store, at)
         if not fixture:
             from .weather import refresh_weather
-            refresh_weather(store, at, fetcher)
+            from .weather_backup import backup_reader
+            refresh_weather(store, at, fetcher, backup=backup_reader())
             from .pharmacy import refresh as refresh_pharmacy
             refresh_pharmacy(store, at)
         result = export(store, public_dir, sources, at, demo=bool(fixture), instagram_manifest=instagram_manifest)

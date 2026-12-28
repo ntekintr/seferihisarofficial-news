@@ -213,3 +213,21 @@ def test_the_new_rules_use_the_standard_library_only(module):
     names = {alias.name.split('.')[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
     names |= {node.module.split('.')[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) and not node.level}
     assert names <= sys.stdlib_module_names
+
+
+def test_a_shops_new_season_range_is_its_own_promotion():
+    """28 Dec 2026: published on @ispartaofficial because no campaign, address or praise was needed to sell."""
+    florist = ('Isparta’da hizmet veren Süsler Çiçekçilik de yılbaşı öncesinde artan talebe yetişmek için hazırlıklarını sürdürüyor. '
+               'İşletme sahibi Yasin Altın, özellikle kokina çiçeklerine yoğun ilgi olduğunu belirterek, bu yıl ürün çeşitliliğini '
+               'artırdıklarını ifade etti. Farklı bir tasarımla müşterilerinin karşısına çıktıklarını kaydeden Altın, kürklü kokina '
+               'konseptini de ürün yelpazesine eklediklerini söyledi.')
+    assert promotion.reason(row('bomba32', 'Yılbaşının Gözdesi Kokina Çiçeği', florist)) == 'firm_promotion'
+
+
+@pytest.mark.parametrize('title,description', [
+    ('Kokina Çiçekleri Tezgâhlardaki Yerini Aldı', 'Kokinalar çiçekçilerin sezonluk ürünleri arasında yer alıyor. Marketlerin de satması '
+     'yerel çiçekçi esnafının rekabet konusunu yeniden gündeme getiriyor.'),
+    ('Gül üreticisi ürün çeşitliliğini artırıyor', 'Gülbirlik, üreticiye yeni fide desteği verdiğini, ürün yelpazesinin genişlediğini açıkladı.'),
+    ('Sergi yoğun ilgi gördü', 'Halk eğitim kursiyerlerinin yeni tasarımları sergilendi, koleksiyon ziyaretçilerden yoğun ilgi gördü.')])
+def test_trade_and_exhibition_news_with_the_same_words_is_not_held(title, description):
+    assert promotion.reason(row('bomba32', title, description)) is None

@@ -10,6 +10,11 @@ from .weather_copy import VERSION as DISPLAY_VERSION
 from .brand import logo_path
 
 SOURCE = 'https://www.mgm.gov.tr/tahmin/gunluk-tahmin.aspx?b=3'
+# Used only when MGM gives no usable bulletin; see weather_backup.py.
+PLACE = 'Seferihisar'
+BACKUP_POINT = (38.1951, 26.8385)
+BACKUP_SOURCE = f'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={BACKUP_POINT[0]}&lon={BACKUP_POINT[1]}'
+BACKUP_CREDIT = 'Hava verisi: MET Norway'  # CC BY 4.0 asks for the name.
 SITE = 'https://ntekintr.github.io/seferihisarofficial-news'
 FIELDS = {'date', 'place', 'condition', 'low', 'high', 'period_start', 'period_end', 'fetched_at', 'source_url'}
 RESULTS = {'prepared', 'published', 'already_published', 'outside_window', 'disabled', 'source_unavailable',
@@ -34,7 +39,7 @@ def validate_forecast(value):
     if 'brand_version' in value:
         logo_path(value['brand_version'])
     day = date.fromisoformat(value['date'])
-    if day.isoformat() != value['date'] or value['place'] != 'Seferihisar' or value['source_url'] != SOURCE:
+    if day.isoformat() != value['date'] or value['place'] != 'Seferihisar' or value['source_url'] not in (SOURCE, BACKUP_SOURCE):
         raise ValueError('Invalid forecast identity')
     if not isinstance(value['condition'], str) or not 2 <= len(value['condition']) <= 240 or not re.fullmatch(r'[\w\s,;:.()°/–%-]+', value['condition']):
         raise ValueError('Invalid forecast description')
@@ -52,6 +57,11 @@ def validate_forecast(value):
     if not start-timedelta(hours=6) <= fetched < end:
         raise ValueError('Forecast retrieval outside validity')
     return value
+
+
+def credit(forecast):
+    """Name on the card, only for the source whose licence asks for it."""
+    return BACKUP_CREDIT if forecast['source_url'] == BACKUP_SOURCE else None
 
 
 def asset_id(forecast):

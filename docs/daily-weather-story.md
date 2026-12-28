@@ -34,6 +34,18 @@ geçerlilik aralığıdır. 00:00–05:59 arasında geçerli tahmin bulunana kad
 araştırma bir kez dener, bulununca 06:00'ya kadar yeniden sormaz; gece başarısızlığı
 kayda geçmez. 06:00'dan sonra yeni bülten aranmaya devam eder.
 
+Yedek hava kaynağı (28 Aralık 2026): 27 ve 28 Aralık sabahlarında mgm.gov.tr iki
+fabrikanın bulut işlerine yanıt vermedi ve story iki sayfada da çıkmadı. Artık
+06:00'dan sonra MGM'den geçerli kart alınamazsa aynı turda MET Norway
+Locationforecast (`api.met.no`) okunur (`weather_backup.py`). Servis anahtarsız,
+ücretsiz ve herkese açıktır. Veri lisansı (CC BY 4.0) kaynağın adını istediği için
+yalnız bu karta küçük "Hava verisi: MET Norway" yazısı eklenir; MGM kartı yazısız kalır.
+MGM her zaman önce denenir; yanıt verirse yedek sorulmaz, hazır yedek kartın yerini
+MGM kartı alır. Yalnız Seferihisar noktasının 06:00–18:00 saatleri okunur; gece
+değeri yazılmaz. 12:00–16:59 saatlerinden biri eksikse, model 24 saatten eskiyse veya
+yer/birim/simge beklenenden farklıysa kart hazırlanmaz. Hazır yedek kart aynı sabah
+değiştirilmez. `last_result` MGM'nin nedenini gösterir. İki kaynak da susarsa story çıkmaz.
+
 Ayrı günlük zamanlama 07:35'te yayın işini erken başlatmayı, 08:00'da paylaşmayı
 hedefler; 08:00, 08:17, 08:32 ve 08:47'de sınırlı yedek tetiklemeler vardır.
 Başarılı güvenilir sabah araştırmaları da aynı işi tetikler. İş 07:35–07:59'da

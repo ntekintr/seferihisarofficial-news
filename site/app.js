@@ -83,7 +83,7 @@ function renderWeather(container){
  const panel=node('div','panel');panel.append(node('h3','','Günaydın, Seferihisar! · Hava durumu story'));
  const states={prepared:'Hazır · Saat bekleniyor',blocked:'Güncel tahmin doğrulanamadı',publishing:'Yayın sonucu kontrol edilmeli',published:'Paylaşıldı',uncertain:'Yayın sonucu belirsiz; tekrar gönderilmez'};
  panel.append(node('p','','Her sabah 08:00 Türkiye saati · Günde bir Instagram story. Haber gönderilerine ek olarak paylaşılır.'),node('p','','Durum: '+(states[weather.status]||'Kontrol bekleniyor')+(weather.published_at?' · '+date(weather.published_at,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')));
- if(weather.forecast){const f=weather.forecast;panel.append(node('p','',f.place+' · '+weatherDescription(weather)+' · '+weatherTemperatures(f)),link('Kaynak: Meteoroloji Genel Müdürlüğü ↗',f.source_url));if(weather.asset)panel.append(link('Story görselini aç',weather.asset));}
+ if(weather.forecast){const f=weather.forecast;panel.append(node('p','',f.place+' · '+weatherDescription(weather)+' · '+weatherTemperatures(f)),link(f.source_url.startsWith('https://api.met.no/')?'Kaynak: MET Norway ↗':'Kaynak: Meteoroloji Genel Müdürlüğü ↗',f.source_url));if(weather.asset)panel.append(link('Story görselini aç',weather.asset));}
  const reason=weatherReason(weather.last_result);if(reason)panel.append(node('p','notice','Son kontrol: '+reason));
  container.append(panel);
 }
