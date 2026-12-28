@@ -535,26 +535,28 @@ class SourcePhotos:
             if self.reads>=MAX_READS:self.stats['deferred']+=1;return None
             if self.full():return None
             self.reads+=1
-            try:
-                evidence,image=result
-                # Artifact provenance is revalidated by the consumer; check it
-                # again against the actual durable item revision before binding.
-                if (evidence['source_id']!=item['source_id'] or evidence['title']!=item['title']
-                        or evidence['published_at']!=item['published_at'] or evidence['subject']!=expected):
-                    raise ValueError('Instagram photo changed')
-                if source.get('photo_check')=='photograph_only':
-                    # 24 Dec 2026, MHA Haber: a national account posts its own
-                    # lettered design cards. Only the photograph check, which
-                    # reads the whole file for printed text first, may pass one.
-                    validate_news_photo(image,ARTICLE_PHOTO)
-                else:
-                    try:
-                        validate_news_photo(image,expected)
-                    except MatchRejected:
+            for evidence,image in result:
+                # An album's slides in the published order: the first clean one is used.
+                try:
+                    # Artifact provenance is revalidated by the consumer; check it
+                    # again against the actual durable item revision before binding.
+                    if (evidence['source_id']!=item['source_id'] or evidence['title']!=item['title']
+                            or evidence['published_at']!=item['published_at'] or evidence['subject']!=expected):
+                        raise ValueError('Instagram photo changed')
+                    if source.get('photo_check')=='photograph_only':
+                        # 24 Dec 2026, MHA Haber: a national account posts its own
+                        # lettered design cards. Only the photograph check, which
+                        # reads the whole file for printed text first, may pass one.
                         validate_news_photo(image,ARTICLE_PHOTO)
-                return self.save(item,evidence,image)
-            except MatchUnavailable:self.stats['unavailable']+=1
-            except (ValueError,TypeError,KeyError,OSError):self.stats['rejected']+=1
+                    else:
+                        try:
+                            validate_news_photo(image,expected)
+                        except MatchRejected:
+                            validate_news_photo(image,ARTICLE_PHOTO)
+                    return self.save(item,evidence,image)
+                except MatchUnavailable:
+                    self.stats['unavailable']+=1;break  # A missing checker cannot rank the next slide.
+                except (ValueError,TypeError,KeyError,OSError):self.stats['rejected']+=1
             return None
         rows=self.store.rows('SELECT * FROM source_photos WHERE item_id=? AND revision=?',(item['id'],item['revision']))
         for row in rows:
