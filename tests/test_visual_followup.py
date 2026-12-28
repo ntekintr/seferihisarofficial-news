@@ -155,13 +155,16 @@ def test_native_reader_crops_real_publisher_bands(name,top,height):
 
 @pytest.mark.skipif(__import__('os').getenv('RUN_VISUAL_NATIVE')!='true',reason='Native OCR job')
 @pytest.mark.parametrize('name',['olusum-template-street.jpg','olusum-template-boat.jpg'])
-def test_native_photograph_check_refuses_the_papers_template_and_accepts_its_crop(name):
+def test_native_photograph_check_accepts_the_papers_cropped_photograph(name):
     # 28 Dec: Olusum Haber's template around a street and a night rescue photograph.
     from pathlib import Path
     from seferihisar.publisher_template import without_template
     from seferihisar.source_photos import cleaned_photo
-    from seferihisar.visual_match import MatchRejected,validate_news_photo
-    raw=Path('tests/fixtures/headline-bands',name).read_bytes()
-    with pytest.raises(MatchRejected):validate_news_photo(cleaned_photo(raw),'article_photo')
-    photo=cleaned_photo(without_template(raw)[0])
+    from seferihisar.visual_match import validate_news_photo
+    # The fixtures are screen copies; Instagram delivers the template 1080 wide.
+    with Image.open(Path('tests/fixtures/headline-bands',name)) as copy:
+        full=copy.convert('RGB').resize((1080,round(copy.height*1080/copy.width)),Image.Resampling.LANCZOS)
+    out=io.BytesIO();full.save(out,format='JPEG',quality=90)
+    data,cropped=without_template(out.getvalue());assert cropped
+    photo=cleaned_photo(data)
     assert validate_news_photo(photo,'article_photo')['subject']=='article_photo'

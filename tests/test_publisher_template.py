@@ -61,11 +61,20 @@ def test_the_template_is_found_at_every_delivered_size(size):
         assert max(abs(a - b) for a, b in zip(pixel, SCENE)) < 16
 
 
-@pytest.mark.parametrize('changes', [{'tag': SCENE}, {'label': SCENE}, {'band': 'white'}, {'size': (1080, 1080)},
-                                     {'size': (1080, 1920)}, {'tag': (220, 30, 30)}])
+@pytest.mark.parametrize('changes', [{'tag': SCENE}, {'tag': (220, 30, 30)}, {'tag': SCENE, 'size': (1080, 1080)}])
 def test_any_other_picture_is_returned_untouched(changes):
     raw = card(**changes)
     assert without_template(raw) == (raw, False)
+
+
+@pytest.mark.parametrize('changes', [{'label': SCENE}, {'band': 'white'}, {'size': (1080, 1080)}, {'size': (1080, 1920)}])
+def test_a_logo_tag_that_cannot_be_cropped_cleanly_is_refused(at, monkeypatch, build, changes):
+    raw = card(**changes)
+    with pytest.raises(ValueError):
+        without_template(raw)
+    deliver(monkeypatch, {1: raw})
+    _, index, found, _, _ = build(post(at, media_type='IMAGE', media_url=cdn(1)))
+    assert index['checks'][0]['status'] == 'download_rejected' and not found
 
 
 def test_a_breaking_news_text_card_is_untouched():
