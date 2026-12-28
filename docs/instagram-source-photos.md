@@ -67,8 +67,10 @@ keeps only the full-width rows between them (about 58% of the height, 1.3:1).
 
 - Nothing is erased, covered or redrawn. A part of the thin decorative rings in
   the upper right corner stays visible.
-- A picture without this exact template (a "SON DAKİKA" text card, a video still)
-  is not touched, and the photograph check refuses it as before.
+- A picture without the logo tag (a "SON DAKİKA" text card, a clean photograph) is
+  not touched; the photograph check decides as before.
+- A picture with the tag that cannot be cropped cleanly is refused. The
+  photograph check alone let a real template with little lettering through.
 - The cropped photograph passes the same text and photograph check as any other.
 - Heads near the top edge can be cut. An album's untouched slides are therefore
   tried before its cropped cover.
