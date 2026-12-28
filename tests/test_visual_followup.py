@@ -151,3 +151,17 @@ def test_native_reader_crops_real_publisher_bands(name,top,height):
         offset=min(range(before.height-after.height+1),key=lambda y:ImageStat.Stat(ImageChops.difference(
             before.convert('L').crop((0,y,before.width,y+8)),first)).mean[0])
         assert top[0]<=offset<=top[1]
+
+
+@pytest.mark.skipif(__import__('os').getenv('RUN_VISUAL_NATIVE')!='true',reason='Native OCR job')
+@pytest.mark.parametrize('name',['olusum-template-street.jpg','olusum-template-boat.jpg'])
+def test_native_photograph_check_refuses_the_papers_template_and_accepts_its_crop(name):
+    # 28 Dec: Olusum Haber's template around a street and a night rescue photograph.
+    from pathlib import Path
+    from seferihisar.publisher_template import without_template
+    from seferihisar.source_photos import cleaned_photo
+    from seferihisar.visual_match import MatchRejected,validate_news_photo
+    raw=Path('tests/fixtures/headline-bands',name).read_bytes()
+    with pytest.raises(MatchRejected):validate_news_photo(cleaned_photo(raw),'article_photo')
+    photo=cleaned_photo(without_template(raw)[0])
+    assert validate_news_photo(photo,'article_photo')['subject']=='article_photo'
