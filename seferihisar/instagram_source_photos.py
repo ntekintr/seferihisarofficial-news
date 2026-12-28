@@ -17,6 +17,7 @@ from .collect import safe_url
 from .domain import now, parse_date, canonical
 from .image_safety import MAX_IMAGE_BYTES, validate_jpeg
 from .instagram_sources import consume, read_account, caption_items, SourceReadError
+from .publisher_template import without_template
 from .security import assert_no_secrets
 from .source_photo_data import INSTAGRAM_VERSION, validate_evidence
 from .source_photos import ARCHIVE, cleaned_photo, photo_subject, normalized
@@ -44,7 +45,7 @@ def cdn_url(value):
     return safe_url(value,{host})
 
 
-def download(value,client):
+def fetch(value,client):
     # This session has no Graph headers, cookies or bearer credential. No retry,
     # redirects, videos, arbitrary external hosts or original metadata export.
     url=cdn_url(value)
@@ -56,8 +57,15 @@ def download(value,client):
         for chunk in response.iter_content(65536):
             raw.extend(chunk)
             if len(raw)>2_000_000:raise ValueError('Oversized media')
-    image=cleaned_photo(bytes(raw));validate_jpeg(image)
-    return image
+    return bytes(raw)
+
+
+def download(value,client,source=None):
+    """(cleaned photograph, cropped?): a reviewed paper's template bands are cut off first."""
+    raw,cropped=fetch(value,client),False
+    if source and source.get('photo_template'):raw,cropped=without_template(raw)
+    image=cleaned_photo(raw);validate_jpeg(image)
+    return image,cropped
 
 
 def photo_rows(row,source):
@@ -123,8 +131,9 @@ def build(path,sources,at,*,graph=None,images=None):
                     matching=[r for r in rows if isinstance(r,dict) and isinstance(r.get('permalink'),str)
                               and canonical(r['permalink'])==canonical(item['url'])]
                     slides=photo_rows(matching[0],selected[sid]) if item in fresh and len(matching)==1 else []
+                    covers=[]
                     for row in slides:
-                        try:image=download(row.get('media_url'),images)
+                        try:image,cropped=download(row.get('media_url'),images,selected[sid])
                         except (requests.RequestException,ValueError,TypeError,OSError):
                             status='download_rejected' if status!='available' else status
                             continue  # The album's next photograph may still be usable.
@@ -136,7 +145,11 @@ def build(path,sources,at,*,graph=None,images=None):
                         if evidence['sha256'] in blobs:
                             status='download_rejected' if status!='available' else status
                             continue
-                        blobs[evidence['sha256']]=image;photos.append(evidence);status='available'
+                        blobs[evidence['sha256']]=image;status='available'
+                        # A straight crop can cut heads near the top edge, so an
+                        # album's untouched photographs are tried before its cover.
+                        (covers if cropped else photos).append(evidence)
+                    photos+=covers
             except SourceReadError:status='api_unavailable'
             except (requests.RequestException,ValueError,TypeError,KeyError,OSError,AttributeError):
                 status='download_rejected'
