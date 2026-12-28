@@ -24,7 +24,8 @@ from .source_photos import ARCHIVE, cleaned_photo, photo_subject, normalized
 from .timeliness import publication_reason
 from .visual_gate import fingerprint
 
-MAX_PHOTOS=4
+MAX_PHOTOS=6
+MAX_INDEX_BYTES=64_000
 # An album's cover is often the paper's lettered design; its own photographs
 # follow. Research tries them in the published order and keeps the first clean one.
 MAX_SLIDES=4
@@ -68,17 +69,20 @@ def download(value,client,source=None):
     return image,cropped
 
 
-def photo_rows(row,source):
-    """This post's own photographs, or none: one picture, or a permitted source's album.
+def photo_rows(row):
+    """This post's own pictures: one photograph, an album's slides or a video's cover.
 
-    28 Dec 2026: Oluşum Haber's festival story was an album of clean photographs
-    and the card waited without one. Albums are read only for sources whose
-    pictures must pass the photograph check, which also refuses printed text.
-    Video slides and reel covers stay unread.
+    28 Dec 2026, owner: "Biz o içeriğe ait görselleri mutlaka almalıyız". Nearly
+    every source post shows a picture, yet albums and videos had none here. Every
+    permitted account's album and the still cover its owner chose for a video now
+    count; research reads those for printed text before one may reach a card.
+    The video itself is never downloaded.
     """
     if row.get('media_type')=='IMAGE':
         slides=[row]
-    elif row.get('media_type')=='CAROUSEL_ALBUM' and source.get('photo_check')=='photograph_only':
+    elif row.get('media_type')=='VIDEO' and row.get('thumbnail_url'):
+        slides=[{**row,'media_url':row['thumbnail_url']}]
+    elif row.get('media_type')=='CAROUSEL_ALBUM':
         children=row.get('children') or {}
         slides=[s for s in children.get('data',[]) if isinstance(s,dict) and s.get('media_type')=='IMAGE'][:MAX_SLIDES]
     else:
@@ -89,12 +93,18 @@ def photo_rows(row,source):
 
 
 def read_photo_account(source,token,owner,version,graph):
-    """One read with album slides; an account that refuses that field is read plainly once."""
-    if source.get('photo_check')=='photograph_only':
-        try:return read_account(source,token,owner,version,graph,photos=True,albums=True)
-        except SourceReadError as exc:
-            if exc.code not in ('instagram_read_failed','instagram_source_unavailable'):raise
+    """One read with slides and covers; an account that refuses those fields is read plainly once."""
+    try:return read_account(source,token,owner,version,graph,photos=True,albums=True)
+    except SourceReadError as exc:
+        if exc.code not in ('instagram_read_failed','instagram_source_unavailable'):raise
     return read_account(source,token,owner,version,graph,photos=True)
+
+
+def publishable(item):
+    """A held story spends none of the few reads: 32 shelter appeals in 30 days did."""
+    from .district import reason as district_reason
+    from .quality import news_editorial_reason
+    return news_editorial_reason(item) is None and district_reason(item) is None
 
 
 def build(path,sources,at,*,graph=None,images=None):
@@ -102,10 +112,10 @@ def build(path,sources,at,*,graph=None,images=None):
     # Captions of a source without a recorded photo permission stay readable.
     selected={s['id']:s for s in sources if not s.get('photos_pending_permission')}
     # No second call to accounts whose caption read failed. No attempt to
-    # download reel thumbnails or video frames. The subject is the one web
-    # articles use: a story outside the reviewed topics still has its own photo.
+    # download a video. The subject is the one web articles use: a story
+    # outside the reviewed topics still has its own photo.
     candidates=[i for i in items if i['source_id'] in selected and photo_subject(i) and i.get('kind')=='news' and publication_reason(i,at) is None
-                and '/p/' in i['url'] and not ARCHIVE.search(normalized(i['description']))]
+                and not ARCHIVE.search(normalized(i['description'])) and publishable(i)]
     candidates.sort(key=lambda i:(i['published_at'],i['url']),reverse=True)
     checks=[];photos=[];accounts={};blobs={}
     own_graph,own_images=graph is None,images is None
@@ -130,7 +140,7 @@ def build(path,sources,at,*,graph=None,images=None):
                     rows=account.get('media',{}).get('data',[])
                     matching=[r for r in rows if isinstance(r,dict) and isinstance(r.get('permalink'),str)
                               and canonical(r['permalink'])==canonical(item['url'])]
-                    slides=photo_rows(matching[0],selected[sid]) if item in fresh and len(matching)==1 else []
+                    slides=photo_rows(matching[0]) if item in fresh and len(matching)==1 else []
                     covers=[]
                     for row in slides:
                         try:image,cropped=download(row.get('media_url'),images,selected[sid])
@@ -171,7 +181,7 @@ def consume_photos(path,sources,at):
         items,_=consume(path,sources,at)
         caption=json.loads(path.read_text(encoding='utf8'))
         index=path.parent/'photos.json'
-        if path.parent.is_symlink() or index.is_symlink() or index.stat().st_size>16_000:
+        if path.parent.is_symlink() or index.is_symlink() or index.stat().st_size>MAX_INDEX_BYTES:
             raise ValueError('Invalid photo artifact')
         data=json.loads(index.read_text(encoding='utf8'));assert_no_secrets(data)
         if (not isinstance(data,dict) or set(data)!={'schema_version','generated_at','photos','checks'}

@@ -117,7 +117,7 @@ def validate_evidence(value):
     if instagram:
         parts=urlsplit(value['source_url'])
         if (parts.hostname!='www.instagram.com' or parts.query or parts.fragment
-                or not re.fullmatch(r'/p/[a-zA-Z0-9_-]{5,40}/',parts.path)
+                or not re.fullmatch(r'/(?:p|reel)/[a-zA-Z0-9_-]{5,40}/',parts.path)
                 or not isinstance(value['media_id'],str) or not re.fullmatch(r'\d{8,32}',value['media_id'])):
             raise ValueError('Invalid Instagram photograph identity')
     elif (not public_url(value['image_url']) or len(value['image_url'])>2048

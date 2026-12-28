@@ -17,14 +17,24 @@ SOURCE_MAX_AGE = timedelta(hours=1)
 
 
 def blocked_sources(store: Store) -> set[str]:
+    """Sources the last run could not read; `<id>:event` when only a detail page failed.
+
+    28 Dec 2026: one Ege Telgraf article page answering 403 blocked every other
+    story of that paper in 29 of 100 runs. Its list was read, so its news stays
+    under the one-hour rule below. An event still needs its own page: that page
+    is where a cancellation would appear.
+    """
     import json
     latest = store.rows("SELECT errors FROM runs WHERE finished_at IS NOT NULL ORDER BY id DESC LIMIT 1")
-    return {e["source_id"] for e in json.loads(latest[0]["errors"])} if latest else set()
+    return {e["source_id"] + (":event" if str(e.get("code") or "").startswith("detail_") else "")
+            for e in json.loads(latest[0]["errors"])} if latest else set()
 
 
 def source_current(item: dict, at: datetime, failed: set[str]) -> bool:
     seen = parse_date(item.get("last_seen"))
     if publication_reason(item, at):
+        return False
+    if item["kind"] == "event" and item["source_id"] + ":event" in failed:
         return False
     return item["source_id"] not in failed and seen is not None and at - SOURCE_MAX_AGE <= seen <= at + timedelta(minutes=5)
 
