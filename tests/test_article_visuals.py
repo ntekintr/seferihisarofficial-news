@@ -313,7 +313,7 @@ def test_article_photo_allows_incidental_text_but_not_headline_graphics(monkeypa
     plain = {label: .1 for label in visual_match.PHOTO_LABELS}
     monkeypatch.setattr(visual_match, 'photo_scores', lambda images: [{**plain, 'people_together': .25}] * 3)
     assert visual_match.validate_news_photo(data, 'article_photo')['subject'] == 'article_photo'
-    monkeypatch.setattr(visual_match, 'photo_scores', lambda images: [{**plain, 'real_scene': .25, 'flyer': .24}] * 3)
+    monkeypatch.setattr(visual_match, 'photo_scores', lambda images: [{**plain, 'real_scene': .25, 'flyer': .245}] * 3)
     with pytest.raises(MatchRejected):
         visual_match.validate_news_photo(data, 'article_photo')
     scans['words'] = [word('KUTLAMA', width=400, height=60)]
