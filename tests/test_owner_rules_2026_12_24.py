@@ -213,9 +213,11 @@ def test_gundem_article_identity_comes_from_its_feed():
             candidate_urls(gundem_page(), GUNDEM_URL, gundem_item(), source, feed_html=changed)
 
 
-def test_gundems_small_photo_is_still_refused_by_the_size_floor():
+def test_gundems_own_607_pixel_photo_passes_the_size_floor():
+    # 28 Dec 2026, owner: every story's own picture is taken; the floor is 600 now.
+    assert cleaned_photo(jpeg((607, 360)))
     with pytest.raises(ValueError, match='dimensions'):
-        cleaned_photo(jpeg((607, 360)))
+        cleaned_photo(jpeg((590, 360)))
     assert cleaned_photo(jpeg((1600, 1070)))
 
 
