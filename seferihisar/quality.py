@@ -2,7 +2,7 @@
 import re
 
 from .domain import normalized
-from .text_quality import plain_display, source_body
+from .text_quality import plain_display, source_body, without_publisher_footer
 
 # One phrase can appear in real news, such as a public discount. Three different
 # ones in a story mean a shop or developer sales text.
@@ -82,7 +82,7 @@ def news_editorial_reason(item: dict) -> str | None:
     from .editorial_voice import neutral_terms, source_voice
     if not isinstance(item.get('title'),str) or not isinstance(item.get('description'),str):
         return 'editorial_copy_required'
-    if mobile_number(item['title'] + '\n' + item['description']):
+    if mobile_number(item['title'] + '\n' + without_publisher_footer(item)):
         # A private contact number marks an adoption/help appeal, not news.
         return 'personal_mobile_number'
     from .political import reason as political_reason

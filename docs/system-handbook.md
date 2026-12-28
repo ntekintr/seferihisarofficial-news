@@ -757,3 +757,10 @@ Sahip'in isteği: "Evet kesin kalıcı kaynak hazırla Seferihisar için mutlaka
 
 - `security.contains_secret` yalnız tek başına duran, küçük harfli, tam 64 karakterlik özeti kalıp aramasının dışında tutar. Daha kısa, daha uzun, büyük harfli veya başka harfe bitişik diziler eskisi gibi reddedilir.
 - `token=`, `password:` gibi bir adla verilen değer ve ortamdaki gerçek anahtarla aynı olan değer, özet gibi görünse de reddedilir.
+
+## Yayıncının kendi ihbar hattı (28 Aralık 2026)
+
+Oluşum Haber, Instagram metinlerinin sonuna yedek hesabını, WhatsApp ihbar hattını ve web adresini ekliyor. İhbar hattı cep numarası olduğu için haberleri `personal_mobile_number` ile durdu; 26 ve 27 Aralık'ta iki yerel haber bu yüzden karta dönüşmedi.
+
+- `text_quality.without_publisher_footer` yalnız `instagram-olusum-haber` kaynağında, yalnız metnin en sonundaki bu üç tam satırı ayırır. Satırlar karta ve açıklamaya da yazılmaz; saklanan kaynak metni değişmez.
+- Haberin içindeki, başlığındaki veya imzadan sonraki başka her cep numarası ve diğer kaynakların bütün numaraları haberi eskisi gibi durdurur.
