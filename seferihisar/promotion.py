@@ -9,8 +9,8 @@ real news. A story is held only when several signs meet:
 - SELLER: one business is the subject (its owner or its customers are spoken
   of, it is introduced by its trade, or the headline is in its name);
 - the selling itself: an OFFER (campaign, price, gift, order), a way to BUY
-  (address, account, delivery, booking) and PRAISE in the paper's own voice.
-  Two of the three, or one of them said over and over under a named seller, or
+  (address, account, delivery, booking), its product RANGE and PRAISE in the
+  paper's own voice. Two of the four, or one of them said over and over under a named seller, or
   a campaign announced in the firm's own headline;
 - and no PUBLIC matter: an official body, police, an inspection, a court, an
   accident, a chamber or union, market prices, wages or demand make it news,
@@ -57,6 +57,10 @@ PRAISE = tuple(map(re.compile, (
     r'\blezzet\w*', r'\b(?:yeni|sevilen|vazgeçilmez) adres\w*', r'\bayricalik\w*', r'\bkonforlu\b',
     r'\bgöz (?:dolduran|kamaştiran)\b', r'\bdikkat çek\w+', r'\böne çik\w+', r'\btitizlikle\b', r'\bmodern\b',
     r'\bkalite(?:li|yi|siyle|)\b', r'\bzengin \w+', r'\bavantajli\b', r'\bvazgeçilmez\w*', r'\bbeğeni\w*')))
+RANGE = tuple(map(re.compile, (
+    # What the shop put on its shelf this season (28 Dec 2026: a florist's range told as New Year news).
+    r'\bürün (?:yelpaze|çeşit|gam|seçenek)\w*', r'\b(?:konsept|koleksiyon)\w*', r'\b(?:yeni|farkli|özel) (?:bir )?tasarim\w*',
+    r'\b(?:müşteri\w* )?(?:alternatif|seçenek)\w* sun\w*', r'\byoğun ilgi\b|\bilgi gör\w+')))
 PUBLIC = re.compile(
     r'\b(?:belediye(?:si|sinin|nin|ye)?|valilik|valiliği|valisi?|kaymakam\w*|bakanliğ\w*|bakani?|milletvekili'
     r'|müdürlüğ\w*|cumhurbaşkan\w*|resmi gazete|toki|üniversite\w*|ceza(?:si|lar\w*)?)\b'
@@ -77,11 +81,11 @@ def signs(item: dict) -> dict:
     sale = bool(SALE_HEADLINE.search(title))
     named = count(NAMED) + bool(TRADE_HEADLINE.search(title)) + sale
     return {'named': named, 'seller': named + count(SELLER), 'offer': count(OFFER), 'buy': count(BUY),
-            'praise': count(PRAISE), 'sale_headline': sale, 'public': bool(PUBLIC.search(text))}
+            'range': count(RANGE), 'praise': count(PRAISE), 'sale_headline': sale, 'public': bool(PUBLIC.search(text))}
 
 
 def selling(found: dict) -> bool:
-    ways = [found[key] for key in ('offer', 'buy', 'praise')]
+    ways = [found[key] for key in ('offer', 'buy', 'range', 'praise')]
     if not found['seller']:
         return False
     total = found['seller'] + sum(ways)
