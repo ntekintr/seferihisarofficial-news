@@ -48,13 +48,15 @@ def username(source: dict) -> str:
     return value
 
 
-def read_account(source: dict, token: str, owner_id: str, version: str, session, *, photos=False) -> dict:
+def read_account(source: dict, token: str, owner_id: str, version: str, session, *, photos=False, albums=False) -> dict:
     target = username(source)
     if not token or not re.fullmatch(r'\d{8,32}', owner_id):
         raise SourceReadError('instagram_credentials_missing')
     if not re.fullmatch(r'v\d{1,2}\.0', version):
         raise SourceReadError('instagram_read_failed')
     media_fields='id,caption,permalink,timestamp'+(',media_type,media_url' if photos else '')
+    if photos and albums:
+        media_fields+=',children{id,media_type,media_url}'
     fields = 'business_discovery.username(' + target + '){username,media.limit(12){'+media_fields+'}}'
     try:
         endpoint = safe_url('https://graph.facebook.com/' + version + '/' + owner_id,

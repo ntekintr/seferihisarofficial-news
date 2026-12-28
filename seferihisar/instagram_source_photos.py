@@ -19,11 +19,14 @@ from .image_safety import MAX_IMAGE_BYTES, validate_jpeg
 from .instagram_sources import consume, read_account, caption_items, SourceReadError
 from .security import assert_no_secrets
 from .source_photo_data import INSTAGRAM_VERSION, validate_evidence
-from .source_photos import ARCHIVE, cleaned_photo, news_subject, normalized
+from .source_photos import ARCHIVE, cleaned_photo, photo_subject, normalized
 from .timeliness import publication_reason
 from .visual_gate import fingerprint
 
-MAX_PHOTOS=2
+MAX_PHOTOS=4
+# An album's cover is often the paper's lettered design; its own photographs
+# follow. Research tries them in the published order and keeps the first clean one.
+MAX_SLIDES=4
 STATUSES=('available','no_single_photo','api_unavailable','download_rejected')
 
 
@@ -57,13 +60,43 @@ def download(value,client):
     return image
 
 
+def photo_rows(row,source):
+    """This post's own photographs, or none: one picture, or a permitted source's album.
+
+    28 Dec 2026: Oluşum Haber's festival story was an album of clean photographs
+    and the card waited without one. Albums are read only for sources whose
+    pictures must pass the photograph check, which also refuses printed text.
+    Video slides and reel covers stay unread.
+    """
+    if row.get('media_type')=='IMAGE':
+        slides=[row]
+    elif row.get('media_type')=='CAROUSEL_ALBUM' and source.get('photo_check')=='photograph_only':
+        children=row.get('children') or {}
+        slides=[s for s in children.get('data',[]) if isinstance(s,dict) and s.get('media_type')=='IMAGE'][:MAX_SLIDES]
+    else:
+        slides=[]
+    if any(not isinstance(s.get('id'),str) or not re.fullmatch(r'\d{8,32}',s['id']) for s in slides):
+        raise ValueError('Invalid media identity')
+    return slides
+
+
+def read_photo_account(source,token,owner,version,graph):
+    """One read with album slides; an account that refuses that field is read plainly once."""
+    if source.get('photo_check')=='photograph_only':
+        try:return read_account(source,token,owner,version,graph,photos=True,albums=True)
+        except SourceReadError as exc:
+            if exc.code not in ('instagram_read_failed','instagram_source_unavailable'):raise
+    return read_account(source,token,owner,version,graph,photos=True)
+
+
 def build(path,sources,at,*,graph=None,images=None):
     items,_=consume(path,sources,at)
     # Captions of a source without a recorded photo permission stay readable.
     selected={s['id']:s for s in sources if not s.get('photos_pending_permission')}
     # No second call to accounts whose caption read failed. No attempt to
-    # download reel thumbnails, video frames or an arbitrary carousel slide.
-    candidates=[i for i in items if i['source_id'] in selected and news_subject(i) and i.get('kind')=='news' and publication_reason(i,at) is None
+    # download reel thumbnails or video frames. The subject is the one web
+    # articles use: a story outside the reviewed topics still has its own photo.
+    candidates=[i for i in items if i['source_id'] in selected and photo_subject(i) and i.get('kind')=='news' and publication_reason(i,at) is None
                 and '/p/' in i['url'] and not ARCHIVE.search(normalized(i['description']))]
     candidates.sort(key=lambda i:(i['published_at'],i['url']),reverse=True)
     checks=[];photos=[];accounts={};blobs={}
@@ -77,8 +110,8 @@ def build(path,sources,at,*,graph=None,images=None):
             try:
                 if sid not in accounts:
                     try:
-                        accounts[sid]=read_account(selected[sid],os.getenv('IG_SOURCE_ACCESS_TOKEN',''),
-                            os.getenv('IG_SOURCE_USER_ID',''),os.getenv('META_GRAPH_VERSION','v25.0'),graph,photos=True)
+                        accounts[sid]=read_photo_account(selected[sid],os.getenv('IG_SOURCE_ACCESS_TOKEN',''),
+                            os.getenv('IG_SOURCE_USER_ID',''),os.getenv('META_GRAPH_VERSION','v25.0'),graph)
                     except SourceReadError:accounts[sid]=None
                 account=accounts[sid]
                 if account is None:status='api_unavailable'
@@ -89,17 +122,20 @@ def build(path,sources,at,*,graph=None,images=None):
                     rows=account.get('media',{}).get('data',[])
                     matching=[r for r in rows if isinstance(r,dict) and isinstance(r.get('permalink'),str)
                               and canonical(r['permalink'])==canonical(item['url'])]
-                    if item in fresh and len(matching)==1 and matching[0].get('media_type')=='IMAGE':
-                        row=matching[0]
-                        if not isinstance(row.get('id'),str) or not re.fullmatch(r'\d{8,32}',row['id']):
-                            raise ValueError('Invalid media identity')
-                        image=download(row.get('media_url'),images)
+                    slides=photo_rows(matching[0],selected[sid]) if item in fresh and len(matching)==1 else []
+                    for row in slides:
+                        try:image=download(row.get('media_url'),images)
+                        except (requests.RequestException,ValueError,TypeError,OSError):
+                            status='download_rejected' if status!='available' else status
+                            continue  # The album's next photograph may still be usable.
                         evidence={'version':INSTAGRAM_VERSION,'source_id':sid,'source_url':item['url'],
                                   'media_id':row['id'],'title':item['title'],'published_at':item['published_at'],
-                                  'checked_at':at.isoformat(),'subject':news_subject(item),'sha256':fingerprint(image)}
+                                  'checked_at':at.isoformat(),'subject':photo_subject(item),'sha256':fingerprint(image)}
                         validate_evidence(evidence)
                         # Do not label identical pixels as two different events.
-                        if evidence['sha256'] in blobs:raise ValueError('Repeated source photograph')
+                        if evidence['sha256'] in blobs:
+                            status='download_rejected' if status!='available' else status
+                            continue
                         blobs[evidence['sha256']]=image;photos.append(evidence);status='available'
             except SourceReadError:status='api_unavailable'
             except (requests.RequestException,ValueError,TypeError,KeyError,OSError,AttributeError):
@@ -127,14 +163,14 @@ def consume_photos(path,sources,at):
         data=json.loads(index.read_text(encoding='utf8'));assert_no_secrets(data)
         if (not isinstance(data,dict) or set(data)!={'schema_version','generated_at','photos','checks'}
                 or data['schema_version']!=1 or data['generated_at']!=caption['generated_at']
-                or not isinstance(data['photos'],list) or len(data['photos'])>MAX_PHOTOS
+                or not isinstance(data['photos'],list) or len(data['photos'])>MAX_PHOTOS*MAX_SLIDES
                 or not isinstance(data['checks'],list) or len(data['checks'])>MAX_PHOTOS):
             raise ValueError('Invalid photo artifact')
         allowed={s['id'] for s in sources if s.get('kind')=='instagram_api' and s.get('enabled') and s.get('trusted') and s.get('access')=='api'}
         for row in data['checks']:
             if (not isinstance(row,dict) or set(row)!={'source_id','status'} or row['source_id'] not in allowed
                     or row['status'] not in STATUSES):raise ValueError('Invalid photo diagnostics')
-        if sum(row['status']=='available' for row in data['checks'])!=len(data['photos']):
+        if sum(row['status']=='available' for row in data['checks'])!=len({p['source_url'] for p in data['photos']}):
             raise ValueError('Conflicting photo diagnostics')
         found={};hashes=set()
         for value in data['photos']:
@@ -144,17 +180,17 @@ def consume_photos(path,sources,at):
             if len(matching)!=1:raise ValueError('Unknown photo item')
             item=matching[0];checked=parse_date(value['checked_at'])
             if (item['kind']!='news' or publication_reason(item,at) is not None
-                    or news_subject(item)!=value['subject'] or ARCHIVE.search(normalized(item['description']))
+                    or photo_subject(item)!=value['subject'] or ARCHIVE.search(normalized(item['description']))
                     or item['title']!=value['title'] or item['published_at']!=value['published_at']
                     or not at-timedelta(hours=1)<=checked<=at+timedelta(minutes=5)
-                    or value['source_url'] in found or value['sha256'] in hashes):
+                    or len(found.get(value['source_url'],()))>=MAX_SLIDES or value['sha256'] in hashes):
                 raise ValueError('Stale or mismatched photo')
             directory=path.parent/'photos';image_path=directory/(value['sha256'].replace(':','')+'.jpg')
             if directory.is_symlink() or image_path.is_symlink() or image_path.stat().st_size>MAX_IMAGE_BYTES:
                 raise ValueError('Invalid photo file')
             image=image_path.read_bytes();validate_jpeg(image)
             if fingerprint(image)!=value['sha256']:raise ValueError('Photo changed')
-            found[value['source_url']]=(value,image);hashes.add(value['sha256'])
+            found.setdefault(value['source_url'],[]).append((value,image));hashes.add(value['sha256'])
         return found,{'status':'checked','available':len(found),'checks':data['checks']}
     except (OSError,ValueError,TypeError,KeyError,AttributeError):
         return {},{'status':'unavailable','available':0,'checks':[]}
