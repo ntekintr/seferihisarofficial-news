@@ -115,7 +115,10 @@ def caption_title(prose: str) -> str:
             if (re.match(r'\w', after)
                     or _ABBREVIATION.fullmatch(token)
                     or re.fullmatch(r'[A-ZÇĞİÖŞÜ]', token)
-                    or (token.isdigit() and re.match(r'\s+[a-zçğıöşü]', after))):
+                    or (token.isdigit() and re.match(r'\s+[a-zçğıöşü]', after))
+                    # 28 Dec 2026: "Seferihisar’da 6. Hamsi Festivali coşkusu"
+                    # became "Seferihisar’da 6". Two capitalised words name an event.
+                    or re.search(r'(?:^|\s)\d{1,2}$', before) and re.match(r'(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]+){2}', after)):
                 continue
         return _shortened(prose[:mark.start()].strip(' :–—'))
     return _shortened(prose.strip(' :–—'))

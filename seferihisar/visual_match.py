@@ -63,6 +63,17 @@ SCENE_LABELS = {
     'real_scene': 'a news photograph of a real scene',
     'real_place': 'a photograph of a real place or street',
 }
+# 28 Dec 2026: on 72 real pictures of three papers' feeds this check passed 46.
+# It refused Teos theatre, an olive basket, orchards, the town hall and portraits,
+# because nothing above describes them. Only the publisher's own picture of an
+# exact article is compared with these; topic stories keep the labels above.
+ARTICLE_LABELS = {
+    'portrait': 'a photograph of a person',
+    'building': 'a photograph of a building',
+    'nature': 'a photograph of nature, hills and trees',
+    'objects': 'a close-up photograph of objects',
+    'food': 'a photograph of food',
+}
 NON_PHOTO_LABELS = {
     'graphic': 'a graphic design poster with large printed text and logos',
     'flyer': 'an advertisement flyer with colourful text and icons',
@@ -72,7 +83,7 @@ NON_PHOTO_LABELS = {
     'blank': LABELS['blank'],
     'empty_hall': LABELS['empty_hall'],
 }
-PHOTO_LABELS = {**OCCASION_LABELS, **SCENE_LABELS, **NON_PHOTO_LABELS}
+PHOTO_LABELS = {**OCCASION_LABELS, **SCENE_LABELS, **ARTICLE_LABELS, **NON_PHOTO_LABELS}
 # Stories told through people need people in the picture: a street or an empty
 # hall on a meeting story is the wrong photograph. Stories about a place or thing
 # may show it without anyone. Incident subjects keep their own evidence: a crowd
@@ -197,6 +208,14 @@ def occasion_accepted(result: dict[str, float], expected: str = '') -> bool:
     if set(result) != set(PHOTO_LABELS) or not all(
             type(value) in (int, float) and math.isfinite(value) for value in result.values()):
         return False
+    if expected == 'article_photo':
+        # The question is only whether this is a photograph. Calibrated 28 Dec on
+        # those 72 pictures (67 pass) and 19 posters, catalogues and lettered
+        # cards: the closest graphic scored -.004. An ancient theatre's empty
+        # seats are its real picture. Printed text is refused before this check.
+        photo = max(result[label] for label in (*OCCASION_LABELS, *SCENE_LABELS, *ARTICLE_LABELS))
+        graphic = max(value for label, value in result.items() if label in NON_PHOTO_LABELS and label != 'empty_hall')
+        return photo >= 0.18 and photo - graphic >= 0.01
     labels = {**OCCASION_LABELS, **SCENE_LABELS} if expected in SCENE_SUBJECTS else OCCASION_LABELS
     positive = max(result[label] for label in labels)
     # Calibrated 1 Nov on 42 real article images: every headline banner fell
