@@ -54,9 +54,26 @@ card waited all day without one. An album is now read for sources marked
 first four `IMAGE` slides, in the published order. The cover is usually the
 paper's own lettered design (logo, headline band); the photograph check refuses
 it and the next slide is tried. The first clean slide is used and credited.
-Nothing is cropped, erased or redrawn. An account that refuses `children` is read
-once without it. Single pictures that carry the paper's logo and headline stay
-refused, so those cards still wait for a clean photograph.
+An account that refuses `children` is read once without it.
+
+## The paper's own template (28 December 2026)
+
+Oluşum Haber prints most single pictures in one fixed template: a red logo tag at
+the top edge, a red section label and a black headline band at the bottom. The
+owner allowed a straight crop with credit on 28 December 2026, recorded in
+`photo_template_permission`. For a source with `photo_template`,
+`publisher_template.py` finds the tag and the label from their flat colours and
+keeps only the full-width rows between them (about 58% of the height, 1.3:1).
+
+- Nothing is erased, covered or redrawn. A part of the thin decorative rings in
+  the upper right corner stays visible.
+- A picture without the logo tag (a "SON DAKİKA" text card, a clean photograph) is
+  not touched; the photograph check decides as before.
+- A picture with the tag that cannot be cropped cleanly is refused. The
+  photograph check alone let a real template with little lettering through.
+- The cropped photograph passes the same text and photograph check as any other.
+- Heads near the top edge can be cut. An album's untouched slides are therefore
+  tried before its cropped cover.
 
 Primary API field reference: Meta's official generated
 [IGMedia SDK](https://github.com/facebook/facebook-python-business-sdk/blob/main/facebook_business/adobjects/igmedia.py).
