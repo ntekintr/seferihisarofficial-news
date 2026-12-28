@@ -37,7 +37,9 @@ def git(*args: str, input: bytes | None = None) -> bytes:
 def remote_head() -> str | None:
     head = retried(listed_head)
     if head:
-        retried(git, "fetch", "--no-tags", "origin", f"refs/heads/{BRANCH}")
+        # Only the latest state is read. 28 Dec 2026: the full history of this
+        # branch took a job 4-5 minutes and cancelled runs at their time limit.
+        retried(git, "fetch", "--no-tags", "--depth=1", "origin", f"refs/heads/{BRANCH}")
     return head
 
 

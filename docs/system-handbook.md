@@ -764,3 +764,10 @@ Oluşum Haber, Instagram metinlerinin sonuna yedek hesabını, WhatsApp ihbar ha
 
 - `text_quality.without_publisher_footer` yalnız `instagram-olusum-haber` kaynağında, yalnız metnin en sonundaki bu üç tam satırı ayırır. Satırlar karta ve açıklamaya da yazılmaz; saklanan kaynak metni değişmez.
 - Haberin içindeki, başlığındaki veya imzadan sonraki başka her cep numarası ve diğer kaynakların bütün numaraları haberi eskisi gibi durdurur.
+
+## Kayıt geçmişi her işte yeniden indirilmez (28 Aralık 2026)
+
+`automation-state` dalı fabrikanın kayıt dosyasını her yazmada yeni bir kayıtla saklar. `state_git` bu dalı derinlik sınırı olmadan indirdiği için her iş bütün eski kopyaları alıyordu. 28 Aralık'ta Seferihisar'da 9.651 kayıt vardı: okuma 225-295 saniye sürdü, yazma işi 5 dakikalık sınıra takılıp iptal oldu. İptal olan araştırma yayın işini başlatmadığı için 08:30-09:30 yayın aralığı boş geçti. Isparta'da 7.362 kayıtla okuma 80-105 saniyeydi.
+
+- `state_git.remote_head` artık yalnız son kaydı indirir (`--depth=1`); ölçümde 4,5 saniye. Uzaktaki geçmiş silinmez ve büyümeye devam eder.
+- Eşzamanlı yazma koruması (`--force-with-lease`) ve kayıt denetimi değişmedi; `tests/test_state_download_size.py` ikisini gerçek bir Git deposuyla sınar.
