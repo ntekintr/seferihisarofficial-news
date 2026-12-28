@@ -94,6 +94,12 @@ week 7 were published; most cleared cards waited for a picture their source had.
 - **Size.** The longest side must be 600 pixels (640 before): Seferihisar Gündem
   publishes 607x360 photographs.
 - **Held stories** (an editorial or district hold) use none of the photo reads.
+- **What counts as a photograph.** For the publisher's own picture of an exact
+  article the model check asks only "photograph or graphic?" (`ARTICLE_LABELS`).
+  It refused 26 of 72 real pictures before, among them Teos and the town hall; 5
+  now. All 17 posters, catalogues and lettered cards measured stay refused; an
+  uncropped Oluşum Haber template passes it, so that template is cropped or refused
+  earlier. Topic checks (`festival`, `traffic`, ...) are unchanged.
 
 Primary API field reference: Meta's official generated
 [IGMedia SDK](https://github.com/facebook/facebook-python-business-sdk/blob/main/facebook_business/adobjects/igmedia.py).
