@@ -21,6 +21,16 @@ _FOLLOW = re.compile(
     r'^(?:kanalımızı|sayfamızı|bizi)\s+takip etmeyi,?\s*(?:beğenmeyi,?\s*)?'
     r'(?:abone olmayı ve\s*)?(?:sevdiklerinizle\s*)?paylaşmayı unutmayın[.!…\s]*$', re.I)
 
+# 28 Dec 2026: Oluşum Haber signs every Instagram caption with its own backup
+# account, tip line and website. The tip line is a mobile number, so each of its
+# stories was held as a private help appeal. Only these whole lines, only at the
+# very end and only for this publisher, are its signature; any other number in
+# the story is still a private contact.
+_PUBLISHER_FOOTER = {'instagram-olusum-haber': re.compile(
+    r'(?:yedek hesabımızı takip ediniz\s*[;:]\s*@?[\w.]+|'
+    r'whatsapp ihbar hattımız\s*[;:]\s*(?:\+?\s*90\s*)?0?\s*5\d{2}[\s.\-]*\d{3}[\s.\-]*\d{2}[\s.\-]*\d{2}|'
+    r'web sitemizi ziyaret ediniz\s*[;:]\s*(?:https?://)?(?:www\.)?olusumhaber\.com(?:\.tr)?/?)', re.I)}
+
 
 def plain_display(value: str) -> str:
     """Remove decorative emoji/control codes, preserving digits and letters."""
@@ -31,8 +41,21 @@ def plain_display(value: str) -> str:
     return ' '.join(value.split())
 
 
-def source_lines(item: dict) -> list[str]:
+def without_publisher_footer(item: dict) -> str:
+    """The description without the publisher's own trailing signature lines."""
     description = item.get('description') or ''
+    footer = _PUBLISHER_FOOTER.get(item.get('source_id'))
+    if not footer:
+        return description
+    lines = description.splitlines()
+    end = len(lines)
+    while end and (not (line := plain_display(lines[end-1])) or footer.fullmatch(line)):
+        end -= 1
+    return '\n'.join(lines[:end])
+
+
+def source_lines(item: dict) -> list[str]:
+    description = without_publisher_footer(item)
     lines = [plain_display(line) for line in description.splitlines()]
     lines = [line for line in lines if line]
     brand = normalized(re.sub(r'\bInstagram\b', '', item.get('source_name') or '', flags=re.I))
