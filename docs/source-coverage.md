@@ -115,3 +115,19 @@ Kaynak araştırmasının yüksek/orta öncelikli önerileri bağlandı. Ölçü
 Yeni basın akışlarında hassas içerik denetimi (`domain.SENSITIVE`) "Cumhur İttifakı turu", "Sayıştay'dan Seferihisar'a mercek" ve "İşçiler: Tehdit ediliyoruz" başlıklarını yakalamıyordu. İttifak, Sayıştay, tehdit, dava, itiraz, protesto, muhalefet ve parti adları eklendi; bu haberler insan incelemesinde kalır. Kural daha temkinlidir: adı "Davacı" olan bir kişi gibi masum eşleşmeler de incelemeye düşebilir.
 
 Açık kalan sınır: farklı gazetelerin aynı olayı farklı başlıkla yazması (ör. İz Gazete "HABER MERKEZİ" künyeli Teos haberi ile Gündem'in aynı haberi) bugünkü tekrar denetimine (aynı başlık veya %92 kelime örtüşmesi) takılmayabilir; günlük haber sınırı korunur. Teimg.com görselleri bu iki gazete için onaylı görsel sunucusu değildir; kartlar mevcut görsel kurallarıyla (başka kaynağın fotoğrafı veya sahne) hazırlanır.
+
+## 30 Aralık 2026 gece denetimi
+
+**Kelime denetimi.** "Ölüm" kelimesi "bölüm" içinde, "öldü" "böldü" içinde, "istifa" "istifade" içinde eşleşmez. "Hücre ölümü", "ürün/kuruyemiş/meslek seçimi" gibi incelenmiş zararsız kalıplar yalnız metinde çıkarılır; başlık her zaman olduğu gibi denetlenir. Resmî tören haberindeki "siyasi parti temsilcileri" ifadesi, metinde kaymakam, garnizon, daire amiri, muhtar, çelenk gibi tören kanıtı varsa siyasi haber sayılmaz. Bilet platformundaki tiyatro, konser ve sinema etkinliğinin konu metni kurgudur; hassas haber gibi tutulmaz.
+
+**Kurum ağzı.** "Hastalarımıza", "öğrencilerimizin", "Valimiz", "Kaymakamımız" gibi iyelikler nötr Türkçeye çevrilir (`editorial_voice.py`). Birinci kişi yüklemi ("düzenledik") haberi yine bekletir. Kısaltılan metin bir alıntının ortasında bitiyorsa açık kalan tırnak alıntı sayılır.
+
+**İLKSES Gazetesi** (`ilkses`): yalnız Seferihisar etiket sayfası okunur, robots.txt izinlidir. `photos_pending_permission`: fotoğraf izni bildirilene kadar fotoğrafı kullanılmaz.
+
+**SeferihisarLife sitesi** artık her otomatik okuyucuya "Checking your browser" denetimi gösteriyor (Türkiye bağlantısı dahil). Engel aşılmaz; aynı gazetenin Instagram hesabı okunmaya devam eder.
+
+**Bakılıp eklenmeyenler:** Kent Yaşam (son Seferihisar haberi 2024), Ege Haber ve İzmir Gündem (ilçe sayfası yok), Hürriyet, Sabah, Milliyet, CNN Türk, TGRT (yalnız adli ve ulusal haberler; ajans haberleri zaten DHA, Haberler.com ve Sondakika.com'dan geliyor).
+
+**Biletinial seans satırı.** Yeni biçimdeki satır ("OCA 29 İzmir Cuma 2027 · 19:30 Mekân") da saat denetiminde tanınır.
+
+**Meta günlük sınırı.** 24 saatlik yayın sınırı dolmuşsa kart hiç işaretlenmeden kuyrukta bekler (`quota_full`); Isparta'daki 26 Aralık kaybının aynısı burada yaşanmaz.
