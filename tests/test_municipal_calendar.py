@@ -205,3 +205,25 @@ def test_conflicting_venue_labels_reject_detail(monkeypatch):
     items, _, errors = collect_source(SOURCE, fetcher, [])
     assert not items and errors == [{'source_id': SOURCE['id'], 'code': 'calendar_detail_check_failed'}]
 
+
+@pytest.mark.parametrize('title', [
+    '19-20 Aralık Yeni Yıl Günleri', 'Seferiçınar Yaş Alma Merkezi Yıl Sonu Gecesi',
+    'Karadenizliler Derneği Paylaşmanın Bereketi Dayanışmanın Sofrası', 'Yılbaşı Konseri',
+    'YENİ YIL KUTLAMASI'])
+def test_calendar_event_without_a_place_name_is_announced_as_the_district_s_own(title):
+    # 30 Dec 2026 live rows: residents were not told about these beforehand.
+    row = {**ROW, 'title': title, 'description': title}
+    item = municipal_calendar_items(json.dumps([row]), SOURCE['url'], SOURCE)[0]
+    assert item['title'] == title and 'Seferihisar Belediyesi etkinlik takvimi' in item['description']
+    assert verify(item, SOURCE, AT) is None
+    assert verify({**item, 'location': 'ÇAĞAN IRMAK KÜLTÜR MERKEZİ'}, SOURCE, AT) is None
+    assert verify({**item, 'location': 'Urla Kültür Merkezi'}, SOURCE, AT) is not None
+
+
+@pytest.mark.parametrize('title', [
+    'Seferihisar’da 73 yıllık emek, 26. Mandalina Şenliği’nde taçlandı',
+    'Seferihisar’ın çınarları sahnede yıllara meydan okudu',
+    'Seferihisar’da yeni yıl öncesi zabıta denetimleri sıklaştırıldı',
+    'Urla Bağbozumu Günleri', 'Belediye hizmet binası'])
+def test_finished_news_other_districts_and_services_are_not_calendar_events(title):
+    assert not municipal_calendar_items(json.dumps([{**ROW, 'title': title}]), SOURCE['url'], SOURCE)
