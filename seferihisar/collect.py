@@ -23,6 +23,7 @@ import requests
 from bs4 import BeautifulSoup, NavigableString, Comment
 from urllib3.exceptions import NameResolutionError
 
+from .district import foreign
 from .domain import TZ, canonical, category, digest, local, normalized, now, parse_date
 
 AGENT = "SeferihisarOfficial/0.1 (+https://github.com/ntekintr/seferihisarofficial-news)"
@@ -574,6 +575,18 @@ def izmir_art_items(html: str, url: str, source: dict) -> list[dict]:
     return results
 
 
+# 30 Dec 2026: the municipality's own calendar listed "19-20 Aralık Yeni Yıl
+# Günleri" and "Seferiçınar Yaş Alma Merkezi Yıl Sonu Gecesi"; both were dropped
+# because no category term and no place name was in the title, so residents were
+# never told beforehand. Whole words only, on Turkish lower case.
+CALENDAR_GATHERING = re.compile(
+    r'\b(?:günleri|gecesi|sofrası|buluşması|töreni|panayırı|karnavalı|gösterisi|dinletisi|resitali'
+    r'|paneli|çalıştayı|yarışması|yürüyüşü|defilesi|kutlaması|kutlamaları|iftarı|anma programı)\b')
+# The same calendar also carries finished news ("… şenliği'nde taçlandı"): a
+# headline whose last word is a past-tense verb reports an event, it is not one.
+CALENDAR_REPORT = re.compile(r'(?:[aeıioöuülnrmyzğv]d[ıiuü]|[fstkçşhp]t[ıiuü])(?:lar|ler)?[.!…]*$')
+
+
 def municipal_calendar_items(body: str, base: str, source: dict) -> list[dict]:
     """Reviewed FullCalendar date-only feed; its end date is exclusive."""
     rows = json.loads(body)
@@ -586,8 +599,14 @@ def municipal_calendar_items(body: str, base: str, source: dict) -> list[dict]:
         # because str.casefold() turns İ into i + U+0307 and no term matched.
         # Turkish lower case only for this reader's category; stored items of
         # other readers keep their category (and so their revision).
-        event_category = category(title.replace('İ', 'i').replace('I', 'ı'))
-        if not title or not local(title) or event_category not in (
+        lowered = title.replace('İ', 'i').replace('I', 'ı').casefold()
+        event_category = category(lowered)
+        if event_category in ('news', 'municipality', 'public') and CALENDAR_GATHERING.search(lowered):
+            event_category = 'event'
+        # The district municipality's calendar is itself the evidence of place;
+        # a title that names another district or province is still refused.
+        named = local(title)
+        if not title or not (named or not foreign(title)) or CALENDAR_REPORT.search(lowered) or event_category not in (
             'concert', 'festival', 'theatre', 'cinema', 'family', 'sport',
             'market', 'culture', 'event', 'food', 'education'):
             continue
@@ -604,7 +623,8 @@ def municipal_calendar_items(body: str, base: str, source: dict) -> list[dict]:
             continue
         # Date-only end remains date-only; no event time, fee or venue is inferred.
         results.append({'kind': 'event', 'identity': canonical(url), 'url': url,
-                        'title': title[:240], 'description': title[:240],
+                        'title': title[:240],
+                        'description': title[:240] if named else (title[:180] + ' · Seferihisar Belediyesi etkinlik takvimi'),
                         'source_id': source['id'], 'source_name': source['name'],
                         'category': event_category, 'sources': [url, base],
                         'start': start.isoformat(), 'end': (exclusive_end - timedelta(days=1)).isoformat(),
