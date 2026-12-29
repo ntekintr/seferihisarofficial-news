@@ -96,6 +96,63 @@ _IDIOM = re.compile(r'\bgünümüz(?:ün|e|de|den)?\b', re.I)
 _ORDINAL = re.compile(r'(?<![\w.,])\d{1,4}\.$')
 
 
+# 30 Dec 2026: one Isparta story in five carried its page's capital sub-heading in
+# the middle of the prose ("… dikkat çekti. DEZAVANTAJLI GRUPLARA … BİRİNCİSİ SDÜ,
+# dezavantajlı gruplara …"). A run of at least four capital words that starts
+# after a finished sentence and is followed by ordinary prose is a sub-heading.
+_CAPITAL = r"(?:(?=[^\W\d_])[^\W\d_a-zçğıöşüâîû]+|\d+(?:[.,]\d+)*)(?:['’\-][^\W_a-zçğıöşüâîû]+)*"
+_SUBHEADING = re.compile(r'(?<=[.!?…”"])(\s+)(' + _CAPITAL + r'(?:[,:]?\s+' + _CAPITAL + r')+)([,:]?\s+)(?=(\S+))')
+# Capital words that may instead be the first word of the next sentence.
+_ACRONYMS = frozenset(('SDÜ', 'ISUBÜ', 'TÜİK', 'YÖK', 'TÜBİTAK', 'AFAD', 'TBMM', 'DSİ', 'TCDD', 'ASELSAN', 'TOKİ', 'KOSGEB',
+                       'MHP', 'CHP', 'AKP', 'İZSU', 'ESHOT', 'İŞKUR', 'SGK', 'MEB', 'TKDK', 'BAKA', 'ISO', 'TSE', 'PTT',
+                       'UMKE', 'KYK', 'TFF', 'TESK', 'IESOB', 'ITSO', 'AEDAŞ', 'IYAŞ', 'GDZ', 'STK', 'AVM', 'AB', 'ABD'))
+
+# "… VURGUSU HİZMET-İŞ Sendikası": the capital word before these is a name.
+_TITLE_WORD = re.compile(r'(?:sendika|başkan|müdür|rektör|dekan|dernek|derneğ|vakf|vakıf|genel|yönetim|üye|temsilci|şube|'
+                         r'kooperatif|birliğ|oda|spor|grup|grub|holding|firma|şirket|a\.ş|ltd|marka|ekib|ailesi|bey|hanım)', re.I)
+
+# A short last word is a heading's own only when it is an ordinary word; any
+# other one may be a firm or a club ("İLGİLENDİ XYZ Tarım Müdürü").
+_SHORT_ENDINGS = frozenset(('TL', 'İLGİ', 'VAR', 'YOK', 'MİRAS', 'SORUN', 'FAZLA', 'ÇEŞİT', 'ARTIŞ', 'DEVAM', 'YENİ', 'BUGÜN', 'YARIN'))
+
+
+def without_subheadings(text):
+    """Drop a page's capital sub-heading from running prose; unsure cases stay."""
+    quotes = [(m.start(), m.end()) for m in _QUOTE.finditer(text)]
+
+    def drop(match):
+        words = match[2].split()
+        if (any(begin <= match.start(2) < end for begin, end in quotes)
+                or not match[4][0].isalpha() or not re.search(r'[a-zçğıöşüâîû]', match[4])):
+            return match.group()
+        kept = []
+        last = re.split(r"['’]", words[-1])[0]
+        if last in _ACRONYMS or last.isdigit():
+            kept = [words.pop()]
+            if words[-1].strip(',').isdigit():
+                return match.group()  # "23, 24 ve 25 Ekim": one date list.
+        elif match[4][0].islower() or match[3].strip() or '-' in last or _TITLE_WORD.match(match[4]) \
+                or (len(last) <= 5 and last not in _SHORT_ENDINGS and not re.search(r'[DT][IİUÜ]$', last)):
+            # The next sentence begins inside the run, at an unknown word.
+            return match.group()
+        if len([w for w in words if any(c.isalpha() for c in w)]) < 3 or len(words) < 4:
+            return match.group()
+        return ' ' + ''.join(word + match[3] for word in kept)
+    return _SUBHEADING.sub(drop, text)
+
+
+# "… cephelerle tamamlanmalıdır" as a bare headline states somebody's demand as
+# the account's own; with a quotation or a named speaker it is already theirs.
+_DEMAND = re.compile(r'm[ae]l[ıi](?:d[ıi]r)?\W*$')
+
+
+def demand(title):
+    value = _lower(title)
+    last = re.findall(r'\w+', value)[-1:] or ['']
+    return bool(_DEMAND.search(value)) and len(last[0]) > 7 and last[0] not in ('hurmalı', 'elmalı') \
+        and not re.search(r'[:“”"«»]', title)
+
+
 def _outside_quotes(text, transform):
     parts, start = [], 0
     for match in _QUOTE.finditer(text):
@@ -137,11 +194,14 @@ def neutral_terms(text):
 
 def neutral_title(title):
     value = neutral_terms(title)
+    if demand(value) and not source_voice(value):
+        return 'Kaynak başlığı: “'+title+'”'
     # Do not turn an unrecognized first-person claim into a new factual claim.
     return 'Kaynak duyurusu: “'+title+'”' if source_voice(value) else value
 
 
 def neutral_body(text):
+    text = without_subheadings(text)
     quotes = [(m.start(),m.end()) for m in _QUOTE.finditer(text)]
     sentences, start = [], 0
     for boundary in re.finditer(r'(?<=[.!?])\s+',text):
