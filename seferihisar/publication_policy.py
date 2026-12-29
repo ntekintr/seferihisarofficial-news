@@ -195,6 +195,20 @@ def evening_summary(at):
 # workshops are not to be shared again in any format. The whole word only:
 # "Çini", "ÇİNİ" and ASCII "cini" match; "Çinili", "çinici" do not.
 CINI = re.compile(r'\b[çc]ini\b')
+# Single stories the owner asked to hold, by the exact Instagram media code.
+# 29 Dec 2026: the cover of SeferihisarLife's Hamsi Festivali reel may be an AI
+# picture ("Tut o zaman"). Other outlets' stories about the festival stay open.
+HELD_MEDIA = frozenset(('DhgOPv0B9p-',))
+MEDIA_CODE = re.compile(r'instagram\.com/(?:p|reel|tv)/([\w-]+)')
+
+
+def held_media(value):
+    """An item (`url`, `sources`) or a card or story (`source_urls`) made from a held post."""
+    links = [value.get('url')]
+    for key in ('sources', 'source_urls'):
+        links += value[key] if isinstance(value.get(key), (list, tuple)) else []
+    return any(code in HELD_MEDIA for link in links if isinstance(link, str)
+               for code in MEDIA_CODE.findall(link))
 
 
 def owner_exclusion(value):
@@ -203,6 +217,8 @@ def owner_exclusion(value):
     A post is checked by its own title and its slide titles, so a queued digest
     that still lists a declined event is stopped at publication time too.
     """
+    if held_media(value):
+        return 'owner_excluded'
     title = normalized(value.get('title') or '')
     # 27 Dec 2026: the declined weekly class came back as "Canan Altan ile Hatha
     # Yoga" (same venue, days and fee), 17 dates with a card for each.
