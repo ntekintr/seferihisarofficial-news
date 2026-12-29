@@ -370,8 +370,11 @@
     "access": "robots",
     "max_pages": 6,
     "follow_feed_details": false,
-    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir.",
-    "max_wait_runs": 1
+    "cloud_blocked": "13 Aralık 2026: son 100 bulut turunun aynı 46'sında bu beş kaynak birlikte okunamadı (seferihisar-life, urla-ada-haber, barbaros-oyuk, teos-kultur-sanat, sehayder); diğer turlarda ve Türkiye bağlantısından hatasız. Bazı GitHub bulut adresleri engelleniyor olabilir; engel aşılmaz, tur içi tekrar aynı adresten gittiği için yardımcı olmaz. Okuyucu artan beklemeyle denenir. 30 Aralık 2026: site artık her otomatik okuyucuya (Türkiye bağlantısı dahil) \"Checking your browser\" denetimi gösteriyor, robots.txt 503; engel aşılmaz. Haberleri aynı gazetenin Instagram hesabından (instagram-life) okunur.",
+    "max_wait_runs": 1,
+    "alternative_sources": [
+      "instagram-life"
+    ]
   },
   {
     "id": "urla-ada-haber",
@@ -1063,6 +1066,24 @@
     },
     "photo_from_opengraph": true,
     "photo_check": "photograph_only"
+  },
+  {
+    "id": "ilkses",
+    "name": "İLKSES Gazetesi",
+    "url": "https://ilkses.com.tr/izmir/seferihisar",
+    "kind": "html",
+    "enabled": true,
+    "trusted": true,
+    "access": "robots",
+    "max_pages": 8,
+    "transient_retries": 1,
+    "detail_url_pattern": "^/[a-z-]+/[a-z0-9-]+-\\d{5,}/?$",
+    "local_links_only": true,
+    "link_selector": "a[href*=\"/izmir/\"]",
+    "title_selector": "h1.ip-art__title",
+    "article_selector": ".ip-art__body",
+    "quiet_after_hours": 336,
+    "photos_pending_permission": true
   },
   {
     "id": "instagram-olusum-haber",

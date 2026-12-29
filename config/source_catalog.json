@@ -544,5 +544,14 @@
     "group": "yerel_basın",
     "status": "connected",
     "note": "Profil gazetenin kendi sitesinden (gazeteyenigun.com.tr) doğrulandı; 26 Aralık 2026'da eklendi. İzmir geneli hesap: yalnız Seferihisar yerellik kanıtı olan gönderiler alınır. Fotoğraf izni 26 Aralık 2026'da kaydedildi; kartta \"Fotoğraf: Gazete Yenigün\" satırı zorunlu."
+  },
+  {
+    "id": "ilkses",
+    "name": "İLKSES Gazetesi",
+    "url": "https://ilkses.com.tr/izmir/seferihisar",
+    "group": "yerel_basın",
+    "status": "connected",
+    "note": "30 Aralık 2026'da eklendi (Sahip: \"başka kaynaklar araştırıp ekle\"). İzmir gazetesinin yalnız Seferihisar etiket sayfası okunur; robots.txt izinli. Fotoğraf izni henüz bildirilmedi; izin gelene kadar fotoğrafı kullanılmaz.",
+    "reader_id": "ilkses"
   }
 ]
