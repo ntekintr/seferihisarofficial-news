@@ -82,13 +82,14 @@ def test_a_breaking_news_text_card_is_untouched():
     assert without_template(raw) == (raw, False)
 
 
-def test_files_the_cleaning_refuses_are_left_to_it():
+def test_an_oversized_template_is_never_left_uncropped():
     image = opened(card((2160, 2880)))
     out = io.BytesIO()
     image.save(out, 'JPEG')
-    assert without_template(out.getvalue()) == (out.getvalue(), False)
+    # 30 Dec 2026: a web original this large is readable now, so an uncropped
+    # template of that size must be refused here instead of passing as a photo.
     with pytest.raises(ValueError):
-        photos.cleaned_photo(out.getvalue())
+        without_template(out.getvalue())
 
 
 def test_only_the_permitted_paper_is_cropped():
