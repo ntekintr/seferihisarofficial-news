@@ -11,7 +11,7 @@ import requests
 from bs4 import BeautifulSoup
 from PIL import Image
 
-from .collect import Fetcher,structured
+from .collect import Fetcher,MAX_PICTURE_BYTES,structured
 from .domain import canonical,normalized,parse_date
 from .illustrations import clean_image
 from .illustration_retention import released_keys
@@ -316,13 +316,28 @@ def candidate(html,final_url,item,source):
     return candidate_urls(html,final_url,item,source)[0]
 
 
+# A camera original is 12-50 megapixels; only a JPEG can be opened already reduced.
+PIXELS={'JPEG':60_000_000,'PNG':16_000_000,'WEBP':16_000_000}
+WORKING_PIXELS=4_000_000
+
+
+def reduced(raw):
+    """A large original as an upright 1600-pixel copy; the card uses 768 pixels."""
+    with Image.open(io.BytesIO(raw)) as image:
+        if image.width*image.height<=WORKING_PIXELS:return raw
+        image.draft('RGB',(1600,1600))
+        pixels=image.convert('RGB');pixels.thumbnail((1600,1600),Image.Resampling.LANCZOS)
+        target=io.BytesIO();pixels.save(target,format='JPEG',quality=93)
+    return target.getvalue()
+
+
 def cleaned_photo(raw, *, poster=False):
-    if len(raw)>2_000_000:raise ValueError('Oversized source photo')
+    if len(raw)>MAX_PICTURE_BYTES:raise ValueError('Oversized source photo')
     try:
         with Image.open(io.BytesIO(raw)) as image:
             # 28 Dec 2026: Seferihisar Gündem's own photographs are 607x360; the
             # former 640 floor refused every one of them.
-            if (image.format not in ('JPEG','PNG','WEBP') or image.width*image.height>4_000_000
+            if (image.width*image.height>PIXELS.get(image.format,0)
                     or not ((image.width>=480 and image.height>=300 and max(image.size)>=600 and 0.5<=image.width/image.height<=2.6)
                             or (poster and image.width>=480 and image.height>=640 and .5<=image.width/image.height<1.4))
                     or getattr(image,'n_frames',1)!=1 or image.getexif().get(274,1) not in (0,1)):
@@ -333,7 +348,7 @@ def cleaned_photo(raw, *, poster=False):
                 raise ValueError('Unsupported source photo dimensions')
     except Image.DecompressionBombError:
         raise ValueError('Oversized source photo') from None
-    return clean_image(raw)
+    return clean_image(reduced(raw))
 
 
 def binding_reason(store,post,items,at):

@@ -16,6 +16,7 @@ _FORMS = {
     'belediyemiz': 'belediye', 'belediyemizin': 'belediyenin', 'belediyemizde': 'belediyede',
     'belediyemize': 'belediyeye', 'belediyemizden': 'belediyeden',
     'ilçemiz': 'ilçe', 'ilçemizin': 'ilçenin', 'ilçemizde': 'ilçede', 'ilçemize': 'ilçeye',
+    'ilçemizi': 'ilçeyi', 'ilçemizden': 'ilçeden',
     'mahallelerimiz': 'mahalleler', 'mahallelerimizin': 'mahallelerin',
     'mahallelerimizde': 'mahallelerde', 'mahallelerimize': 'mahallelere',
     'vatandaşlarımız': 'vatandaşlar', 'vatandaşlarımızın': 'vatandaşların',
@@ -28,9 +29,61 @@ _FORMS = {
     'kurumumuz': 'kurum', 'kurumumuzun': 'kurumun', 'kurumumuzda': 'kurumda',
     'hastanemiz': 'hastane', 'hastanemizin': 'hastanenin', 'hastanemizde': 'hastanede',
     'ekibimiz': 'ekip', 'ekibimizin': 'ekibin',
+    # 29 Dec 2026: every governorate, school and university page speaks this way.
+    'valimiz': 'vali', 'valimizin': 'valinin', 'valimize': 'valiye', 'valimizi': 'valiyi', 'valimizle': 'valiyle',
+    'kaymakamımız': 'kaymakam', 'kaymakamımızın': 'kaymakamın', 'kaymakamımıza': 'kaymakama',
+    'kaymakamımızı': 'kaymakamı', 'kaymakamımızla': 'kaymakamla',
+    'müdürümüz': 'müdürü', 'müdürümüzün': 'müdürünün', 'müdürümüze': 'müdürüne', 'müdürümüzü': 'müdürünü',
+    'müdürlüğümüz': 'müdürlüğü', 'müdürlüğümüzün': 'müdürlüğünün', 'müdürlüğümüzde': 'müdürlüğünde',
+    'müdürlüğümüzce': 'müdürlüğünce', 'müdürlüğümüze': 'müdürlüğüne',
+    'üniversitemiz': 'üniversite', 'üniversitemizin': 'üniversitenin', 'üniversitemizde': 'üniversitede',
+    'üniversitemize': 'üniversiteye', 'üniversitemizden': 'üniversiteden',
+    'okulumuz': 'okul', 'okulumuzun': 'okulun', 'okulumuzda': 'okulda', 'okulumuza': 'okula',
 }
+# "Isparta Valimiz" names the office of that place: Isparta Valisi, not Isparta Vali.
+_OFFICE = {'vali': 'valisi', 'valinin': 'valisinin', 'valiye': 'valisine', 'valiyi': 'valisini', 'valiyle': 'valisiyle',
+           'kaymakam': 'kaymakamı', 'kaymakamın': 'kaymakamının', 'kaymakama': 'kaymakamına',
+           'kaymakamı': 'kaymakamını', 'kaymakamla': 'kaymakamıyla',
+           'ilçe': 'ilçesi', 'ilçenin': 'ilçesinin', 'ilçede': 'ilçesinde', 'ilçeye': 'ilçesine', 'ilçeyi': 'ilçesini',
+           'ilçeden': 'ilçesinden'}
+_OFFICE_PLACE = re.compile(r'\b(?:izmir|seferihisar|urla|menderes|ilçe)\s+$', re.I)
 _TERM = re.compile(r'\b(?:' + '|'.join(sorted(_FORMS, key=len, reverse=True)) + r')\b', re.I)
-_QUOTE = re.compile(r'“[^”\n]*”|"[^"\n]*"|«[^»\n]*»')
+# 29 Dec 2026: "öğrencilerimizin" or "sağlık çalışanlarımıza" is the same
+# institutional "our" on any plural noun. After a clause start or a reviewed
+# adjective the possessive is dropped ("öğrencilerin"); in a reviewed compound it
+# becomes the compound's own ending ("sağlık çalışanlarına"). Any other
+# neighbour is left alone, so an uncertain sentence stays the source's voice.
+_PLURAL = re.compile(r'\b(\w{2,}[lL][aeAE][rR])(?:[ıiIİ]m[ıi]z|[Iİ]M[Iİ]Z)([ıiIİ]n|[IİI]N|[aeAE]|[ıiIİ]|[dD][aeAE][nN]?|[lL][aeAE])?\b')
+_BARE_AFTER = frozenset(('ve', 'ile', 'tüm', 'bütün', 'genç', 'minik', 'küçük', 'yeni', 'bazı', 'diğer', 'bu', 'sayıda',
+                         'değerli', 'sevgili', 'kıymetli', 'başarılı', 'engelli', 'emekli', 'gönüllü', 'usta', 'yaşlı'))
+_COMPOUND_AFTER = frozenset(('sağlık', 'hasta', 'belediye', 'ilçe', 'okul', 'köy', 'mahalle', 'hastane', 'kurum', 'emniyet',
+                             'jandarma', 'eğitim', 'spor', 'basın', 'şehit', 'üniversite', 'kulüp', 'itfaiye', 'zabıta',
+                             'temizlik', 'saha', 'polis'))
+_CASES = {'': 'ı', 'ın': 'ının', 'a': 'ına', 'ı': 'ını', 'da': 'ında', 'dan': 'ından', 'la': 'ıyla'}
+
+
+def _lower(value):
+    return value.replace('İ', 'i').replace('I', 'ı').lower()
+
+
+def _plural(match):
+    before = match.string[:match.start()]
+    noun, case = match[1], match[2] or ''
+    neighbour = re.search(r'(\w+)\s+$', before)
+    if not before.strip() or re.search(r'[.,;:!?()/–—-]\s*$', before) or (neighbour and _lower(neighbour[1]) in _BARE_AFTER):
+        return noun + case
+    if not neighbour or _lower(neighbour[1]) not in _COMPOUND_AFTER:
+        return match.group()
+    back = _lower(noun)[-2] == 'a'
+    ending = _CASES[_lower(case).replace('i', 'ı').replace('e', 'a')]
+    ending = ending if back else ending.replace('ı', 'i').replace('a', 'e')
+    return noun + (ending.replace('i', 'İ').replace('ı', 'I').upper() if noun.isupper() else ending)
+
+
+# 29 Dec 2026: a stored excerpt often ends inside a quotation. The speaker's own
+# "we" then looked like the account's voice and held the story, so a quotation
+# that runs into the excerpt's closing mark is still a quotation.
+_QUOTE = re.compile(r'“[^”\n]*(?:”|…\Z)|"[^"\n]*(?:"|…\Z)|«[^»\n]*(?:»|…\Z)')
 _FIRST_PERSON = re.compile(
     r'\b(?:biz|bizim|bize|bizden|bizler|ben|benim|bana|benden)\b|'
     r'\b\w*(?:yoruz|acağız|eceğiz|dığımız|diğimiz|duğumuz|düğümüz)\b|'
@@ -66,15 +119,19 @@ def neutral_terms(text):
         if key.startswith('başkanımız') and not re.search(r'\b(?:ilçe|belediye|il|dernek|oda|vakıf|parti|sendika|federasyon)\s+$',match.string[:match.start()],re.I):
             value={'başkanımız':'başkan','başkanımızın':'başkanın','başkanımıza':'başkana',
                    'başkanımızla':'başkanla','başkanımızı':'başkanı'}.get(key,value)
+        if key.startswith(('valimiz','kaymakamımız','ilçemiz')) and _OFFICE_PLACE.search(match.string[:match.start()]):
+            value=_OFFICE[value]
         if key=='muhtarımızla' and not re.search(r'\bmahalle\s+$',match.string[:match.start()],re.I):
             value='muhtarla'
         if original.isupper():
             return value.replace('i','İ').replace('ı','I').upper()
-        return value[0].upper()+value[1:] if original[0].isupper() else value
+        # Turkish capital: "İlçemizde" had opened card texts as "Ilçede".
+        return value[0].translate(str.maketrans('iı','İI')).upper()+value[1:] if original[0].isupper() else value
     def transform(value):
         value = _TERM.sub(replace,value)
+        value = _PLURAL.sub(_plural,value)
         # An honorific is not part of the person's identity or role.
-        return re.sub(r'(\b(?:başkanı|başkan|cumhurbaşkanı)\s+)Sayın\s+',r'\1',value,flags=re.I)
+        return re.sub(r'(\b(?:başkanı|başkan|cumhurbaşkanı|valisi|vali|kaymakamı|kaymakam|müdürü)\s+)Sayın\s+',r'\1',value,flags=re.I)
     return _outside_quotes(text,transform)
 
 

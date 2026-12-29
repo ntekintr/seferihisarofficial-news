@@ -68,7 +68,9 @@ def without_template(raw):
     """(bytes, cropped?) of a downloaded picture. The caller's own checks follow."""
     with Image.open(io.BytesIO(raw)) as image:
         # Whatever the photograph cleaning refuses anyway is left for it to refuse.
-        if (image.format not in ('JPEG', 'PNG', 'WEBP') or image.width * image.height > 4_000_000
+        if image.width * image.height > 4_000_000:
+            raise ValueError('Oversized picture of a templated paper')
+        if (image.format not in ('JPEG', 'PNG', 'WEBP')
                 or getattr(image, 'n_frames', 1) != 1 or image.getexif().get(274, 1) not in (0, 1)):
             return raw, False
         rows = photograph_rows(image)

@@ -90,6 +90,14 @@ def planned(store, day: date, bank: dict) -> tuple[dict, dict | None] | None:
     return (entry, None) if entry else None
 
 
+def remaining(store, bank: dict | None = None) -> dict[str, int]:
+    """Entries never used yet. The series ended unseen in December 2026: both
+    banks ran out and the panel showed an ordinary empty day."""
+    used = {r['id'] for r in rows(store)}
+    return {fmt: sum(e['format'] == fmt and e['id'] not in used for e in (bank or load_bank())['entries'])
+            for fmt in SCHEDULE}
+
+
 def asset_id(entry: dict, bank: dict) -> str:
     copy = json.dumps(entry, ensure_ascii=False, sort_keys=True)
     return digest('city:' + bank['version'] + ':' + copy + ':' + bank['photos'][entry['photo']]['sha256'])

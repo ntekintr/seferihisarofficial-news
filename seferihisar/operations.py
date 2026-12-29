@@ -37,6 +37,9 @@ STATUSES = frozenset(('complete', 'published', 'already_published', 'outside_win
     # 23 Dec 2026: no generated picture on any news/event card; a card or
     # story still bound to one is held, never a failure.
     'generated_scene_retired',
+    # 30 Dec 2026: Meta's rolling 24-hour publication limit is used up. The
+    # cards stay prepared; never a failure.
+    'quota_full',
     # Sahip 24 Dec 2026: power/water cut stories are switched off; never a failure.
     'outage_stories_disabled'))
 RESULT_FIELDS = frozenset(('status', 'feed', 'story', 'facebook', 'outage_story', 'outage_facebook', 'immediate'))
