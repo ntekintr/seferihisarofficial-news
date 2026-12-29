@@ -1,7 +1,8 @@
 """Official Meta Graph API adapter with durable publication claims.
 
     Explicit publishing requires all three controls, public JPEG URLs and a test
-    authorization. In-flight/uncertain publish attempts never auto-retry.
+    authorization. In-flight/uncertain publish attempts never auto-retry. Only
+    Meta's explicit daily-limit refusal returns a claim to the queue.
 """
 from __future__ import annotations
 
@@ -83,6 +84,15 @@ class Instagram:
             raise MetaAPIError(response)
         return response.json()
 
+    def quota_left(self) -> int | None:
+        """Publications Meta still accepts from this account in its rolling 24 hours."""
+        try:
+            rows = self.call(f'{self.account}/content_publishing_limit', 'GET', fields='quota_usage,config').get('data')
+            used, total = rows[0]['quota_usage'], rows[0]['config']['quota_total']
+        except (requests.RequestException, RuntimeError, KeyError, IndexError, TypeError, AttributeError):
+            return None
+        return max(0, total - used) if type(used) is int and type(total) is int and used >= 0 and total > 0 else None
+
     def wait(self, container: str):
         for _ in range(10):
             state = self.call(container, "GET", fields="status_code").get("status_code")
@@ -109,6 +119,28 @@ class Instagram:
                 children.append(child)
             value = self.call(f"{self.account}/media", media_type="CAROUSEL", children=",".join(children), caption=caption, **label)["id"]
         return value
+
+
+QUOTA_FULL = 'quota_full'
+# Meta's error reference: "reached maximum number of posts that is allowed to
+# be published by Content Publishing API". The request was refused, not lost.
+QUOTA_ERROR = (9, 2207042)
+
+
+def quota_refused(exc: Exception) -> bool:
+    return isinstance(exc, MetaAPIError) and (exc.code, exc.subcode) == QUOTA_ERROR
+
+
+def quota_blocks(api, needed: int = 1) -> bool:
+    """Whether Meta reports too little room, read before anything is claimed.
+
+    Isparta, 26 Dec 2026: the account's 50th publication in 24 hours went out at 19:28;
+    that post's story and the next two articles were then claimed, refused
+    with HTTP 400 and lost as `uncertain`. An unreadable quota blocks nothing.
+    """
+    read = getattr(api, 'quota_left', None)
+    left = read() if callable(read) else None
+    return type(left) is int and left < needed
 
 
 def ai_generated(post: dict) -> bool:
@@ -205,6 +237,9 @@ def publish_one(store: Store, at: datetime, site_url: str, assets: dict[str, dic
         response = api.session.head(url, timeout=15, allow_redirects=False)
         if response.status_code != 200 or not response.headers.get("Content-Type", "").startswith("image/jpeg"):
             return {"status": "media_not_deployed"}
+    # A feed post waits until its own story fits as well.
+    if quota_blocks(api, 1 if story else 2):
+        return {'status': QUOTA_FULL}
     post["published_at"] = at.isoformat()
     if immediate:
         post["immediate"] = True
@@ -216,6 +251,17 @@ def publish_one(store: Store, at: datetime, site_url: str, assets: dict[str, dic
         post["delivery_error"] = code
         with store.db:
             store.db.execute("UPDATE posts SET status='uncertain',payload=? WHERE id=?", (json.dumps(post, ensure_ascii=False), post["id"]))
+
+    def released():
+        # Meta named its daily limit: nothing was published, so the card goes
+        # back to the queue. Every other failure keeps the claim closed.
+        waiting = {k: v for k, v in post.items() if k not in ('published_at', 'immediate', 'delivery_error')}
+        with store.db:
+            store.db.execute("UPDATE posts SET status='prepared',container_id=NULL,payload=? WHERE id=? AND status='publishing' AND media_id IS NULL",
+                             (json.dumps(waiting, ensure_ascii=False), post['id']))
+        if checkpoint:
+            checkpoint()
+        return {'status': QUOTA_FULL}
 
     def saved_before_publish():
         # A checkpoint that fails here stops the run before media_publish, so
@@ -235,6 +281,8 @@ def publish_one(store: Store, at: datetime, site_url: str, assets: dict[str, dic
         with store.db:
             store.db.execute("UPDATE posts SET container_id=? WHERE id=?", (container, post["id"]))
     except (requests.RequestException, RuntimeError, KeyError, ValueError) as exc:
+        if quota_refused(exc):
+            return released()
         uncertain(delivery_error(exc))
         if checkpoint:
             checkpoint()
@@ -247,6 +295,8 @@ def publish_one(store: Store, at: datetime, site_url: str, assets: dict[str, dic
         with store.db:
             store.db.execute("UPDATE posts SET status='published',media_id=? WHERE id=?", (result["id"], post["id"]))
     except (requests.RequestException, RuntimeError, KeyError, ValueError) as exc:
+        if quota_refused(exc):
+            return released()
         uncertain(delivery_error(exc))
         if checkpoint:
             checkpoint()
@@ -389,6 +439,9 @@ def publish_immediate(store: Store, at: datetime, site_url: str, assets: dict[st
                            requested=True, immediate=True, require_visual_review=require_visual_review)
         if feed['status'] in ('uncertain', 'already_claimed'):
             return {'status': feed['status'], 'published': published}
+        if feed['status'] == QUOTA_FULL:
+            # No other article fits either; all of them wait for a later run.
+            return {'status': status if published else QUOTA_FULL, 'published': published}
         if feed['status'] != 'published':
             status = status if published else feed['status']
             continue

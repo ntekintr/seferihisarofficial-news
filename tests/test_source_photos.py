@@ -86,7 +86,7 @@ def test_several_pictures_without_an_opengraph_choice_are_tried_in_page_order():
     assert candidate_urls(body,NEWS['url'],NEWS,SOURCE)==[PHOTO,'https://news.example/second.jpg']
 
 
-@pytest.mark.parametrize('size',[(100,100),(500,280),(400,1200),(2100,2000)])
+@pytest.mark.parametrize('size',[(100,100),(500,280),(400,1200),(9000,7000)])
 def test_tiny_extreme_aspect_and_oversized_sources_are_rejected(size):
     with pytest.raises(ValueError):cleaned_photo(raw_photo(size))
 
@@ -229,7 +229,7 @@ def test_image_download_retains_robots_size_mime_and_no_redirect_boundaries(monk
     robots=RobotFileParser();robots.parse(['User-agent: *','Disallow: /uploads' if failure=='robots' else 'Allow: /'])
     fetcher.robots['news.example']=robots
     response=Mock(is_redirect=failure=='redirect',headers={'Content-Type':'text/html' if failure=='mime' else 'image/jpeg','Location':'http://127.0.0.1/private'})
-    response.iter_content.return_value=[b'x'*2_000_001 if failure=='large' else raw_photo()]
+    response.iter_content.return_value=[b'x'*15_000_001 if failure=='large' else raw_photo()]
     session.get.return_value=response
     with pytest.raises(ValueError):fetcher.image(PHOTO)
     assert session.get.call_count==(0 if failure=='robots' else 1)

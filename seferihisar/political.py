@@ -19,7 +19,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from .domain import canonical, normalized
+from .domain import canonical, normalized, without_guest_list
 
 REASON = 'political_review_required'
 APPROVALS = Path(__file__).resolve().parents[1] / 'config/political-approvals.json'
@@ -30,8 +30,9 @@ POLITICAL = re.compile(r'\bcumhurbaşkan(?!liği|liğ)\w*|\btayyip erdoğan\w*|\
 
 
 def political(item: dict) -> bool:
+    # A ceremony's guest list ("siyasi parti temsilcileri") is not politics.
     return item.get('kind') == 'news' and bool(POLITICAL.search(normalized(
-        str(item.get('title') or '') + ' ' + str(item.get('description') or ''))))
+        str(item.get('title') or '') + ' ' + without_guest_list(str(item.get('description') or '')))))
 
 
 @lru_cache(maxsize=8)

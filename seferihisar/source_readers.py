@@ -294,7 +294,9 @@ def collect_mgm(source, fetcher):
 
 
 _MONTH_NAMES = [normalized(name) for name in MONTHS]
-_SESSION_ROW = re.compile(r'\b\d{1,2} (?:' + '|'.join(_MONTH_NAMES) + r') \w+ \d{2} \d{2} ')
+_DAYS = ('pazartesi', 'sali', 'çarşamba', 'perşembe', 'cuma', 'cumartesi', 'pazar')
+_SESSION_ROW = re.compile(r'\b\d{1,2} (?:' + '|'.join(_MONTH_NAMES) + r') \w+ \d{2} \d{2} |\b(?:'
+                          + '|'.join(_DAYS) + r') 20\d{2} \d{2} \d{2} ')
 
 
 def shown_clock(page: str, start: datetime, venue: str) -> datetime | None:
@@ -303,6 +305,10 @@ def shown_clock(page: str, start: datetime, venue: str) -> datetime | None:
     Biletinial's structured clock can run three hours ahead. On 5 Nov 2026 a
     20:00 Urla play also appeared as 23:00 and a 14:00 one as 17:00, each a
     session that did not exist. `page` is normalized page text.
+
+    27 Dec 2026: the row became `OCA 29 [campaign] İzmir Cuma 2027 · 19:30 Venue`.
+    Month, day, weekday, year, clock and venue must all belong to one row; no
+    other session's weekday and year may stand between them.
     """
     place = normalized(venue)
     if not place:
@@ -310,7 +316,10 @@ def shown_clock(page: str, start: datetime, venue: str) -> datetime | None:
     for clock in (start, start - timedelta(hours=3)):
         row = (rf'\b0?{clock.day} {_MONTH_NAMES[clock.month - 1]} \w+ '
                rf'{clock:%H} {clock:%M} {re.escape(place)}\b')
-        if re.search(row, page):
+        renewed = (rf'\b{_MONTH_NAMES[clock.month - 1][:3]} 0?{clock.day} '
+                   rf'(?:(?!(?:{"|".join(_DAYS)}) 20\d\d )\w+ ){{1,45}}?{_DAYS[clock.weekday()]} {clock.year} '
+                   rf'{clock:%H} {clock:%M} {re.escape(place)}\b')
+        if re.search(row, page) or re.search(renewed, page):
             return clock
     return None
 
