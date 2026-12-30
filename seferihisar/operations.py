@@ -187,13 +187,19 @@ def summary(store, at):
                'personal_mobile_number','headline_caption_fragment','headline_too_short','political_review_required')
     editorial = dict.fromkeys(reasons,0)
     political = []
+    from .publication_policy import same_report_claimed
+    told = {p.get('item_id') for p in claims}
     for item in store.items():
         stamp = parse_date(item.get('published_at'))
         if stamp and at-timedelta(hours=48) <= stamp <= at+timedelta(minutes=5):
             reason = news_editorial_reason(item)
             if reason in editorial:
                 editorial[reason] += 1
-            if reason == 'political_review_required':
+            # 30 Dec 2026: the owner was asked about a report that had gone out two
+            # days before, once itself and once as another source's copy. Neither
+            # can go out again, so there is nothing to ask; the hold itself stays.
+            if (reason == 'political_review_required' and item['id'] not in told
+                    and not same_report_claimed(store, {'item_id': item['id']})):
                 # Already public on the news list; named here so the owner can be asked.
                 political.append({'title': item['title'], 'url': item['url'], 'source_name': item['source_name'],
                                   'published_at': item['published_at']})
