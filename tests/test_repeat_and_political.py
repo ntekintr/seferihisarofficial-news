@@ -176,6 +176,20 @@ def test_a_held_story_is_kept_and_named_on_the_panel_without_a_card(store):
     assert summary(store, AT + timedelta(hours=49))['political_review'] == []
 
 
+@pytest.mark.parametrize('status,asked', [('published', set()), ('uncertain', set()), ('blocked_source', {SITE, POST})])
+def test_the_owner_is_not_asked_about_a_report_that_already_went_out(store, status, asked):
+    """30 Dec 2026 (Isparta): "yayınlansın mı?" was asked of a report published two days before."""
+    other = news('dha', 'Milletvekili Kaya Sığacık esnafını gezdi', 'Milletvekili Ayşe Kaya, Sığacık’taki esnafı dinledi ve '
+                 'balıkçı barınağındaki çalışmaları yerinde inceledi.', 'https://www.dha.com.tr/sigacik/')
+    card(store, ARTICLE, None, status, 1)
+    for item in (CAPTION, other, *({k: v for k, v in row.items() if k != 'id'} for row in history()[2:])):
+        store.upsert(item, AT.isoformat())
+    result = summary(store, AT)
+    assert {row['url'] for row in result['political_review']} == asked | {other['url']}
+    # The hold itself is unchanged: all three are still kept from publication.
+    assert result['editorial_holds'][political.REASON] == 3
+
+
 def test_only_the_owners_recorded_words_release_exactly_that_story(tmp_path):
     path = tmp_path / 'approvals.json'
     row = {'url': SITE, 'owner_statement': 'Evet, paylaş', 'recorded_on': '2026-12-26'}
