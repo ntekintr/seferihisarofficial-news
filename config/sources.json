@@ -1083,7 +1083,13 @@
     "title_selector": "h1.ip-art__title",
     "article_selector": ".ip-art__body",
     "quiet_after_hours": 336,
-    "photos_pending_permission": true
+    "photo_permission": {
+      "granted_by": "Sahip; sohbette beyan etti",
+      "recorded_on": "2026-12-30",
+      "owner_statement": "Soru: \"Isparta Manşet, Yalvaç Haber, Yenişarbademli Belediyesi ve İLKSES'in fotoğraflarını kullanma iznin var mı?\" Sahip: \"İznim var\"",
+      "credit": "İLKSES"
+    },
+    "photo_check": "photograph_only"
   },
   {
     "id": "instagram-olusum-haber",

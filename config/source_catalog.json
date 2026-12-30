@@ -551,7 +551,7 @@
     "url": "https://ilkses.com.tr/izmir/seferihisar",
     "group": "yerel_basın",
     "status": "connected",
-    "note": "30 Aralık 2026'da eklendi (Sahip: \"başka kaynaklar araştırıp ekle\"). İzmir gazetesinin yalnız Seferihisar etiket sayfası okunur; robots.txt izinli. Fotoğraf izni henüz bildirilmedi; izin gelene kadar fotoğrafı kullanılmaz.",
+    "note": "30 Aralık 2026'da eklendi (Sahip: \"başka kaynaklar araştırıp ekle\"). İzmir gazetesinin yalnız Seferihisar etiket sayfası okunur; robots.txt izinli. Fotoğraf izni 30 Aralık 2026'da kaydedildi; kartta \"Fotoğraf: İLKSES\" satırı zorunlu.",
     "reader_id": "ilkses"
   }
 ]
