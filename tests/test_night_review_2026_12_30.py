@@ -18,7 +18,7 @@ from seferihisar.instagram import MetaAPIError, publish_one
 from seferihisar.operations import failed, safe_result
 from seferihisar.political import reason as political_reason
 from seferihisar.schedule import prepare
-from seferihisar.source_photos import SourcePhotos
+from seferihisar.source_photos import SourcePhotos, photo_credits
 from seferihisar.source_readers import shown_clock
 from seferihisar.store import Store
 
@@ -133,7 +133,7 @@ def test_every_other_refusal_still_closes_the_claim(store, at, ready):
     assert result == {'status': 'quota_full'} and not failed(result)
 
 
-def test_ilkses_is_read_but_lends_no_photograph_before_its_permission(tmp_path, monkeypatch):
+def test_ilkses_lends_its_photograph_once_its_permission_is_recorded(tmp_path, monkeypatch):
     monkeypatch.setenv('SOURCE_PHOTOS_ENABLED', 'true')
     source, url = SOURCES['ilkses'], 'https://ilkses.com.tr/izmir/seferihisar-in-cinarlari-sahneye-cikti-472475'
     body = 'Seferihisar Belediyesi Yaş Alma Merkezi üyeleri yıl sonu gecesinde sahneye çıktı.'
@@ -144,7 +144,9 @@ def test_ilkses_is_read_but_lends_no_photograph_before_its_permission(tmp_path, 
     store = Store(tmp_path / 's.sqlite')
     try:
         photos = SourcePhotos(store, datetime(2026, 12, 29, tzinfo=TZ), tmp_path, list(SOURCES.values()))
-        assert 'ilkses' not in photos.sources and 'gazete-yenigun' in photos.sources
+        assert 'ilkses' in photos.sources and photo_credits()['ilkses'] == source['photo_permission']['credit'] == 'İLKSES'
+        assert source['photo_permission']['owner_statement'].endswith('Sahip: "İznim var"')
+        assert source['photo_check'] == 'photograph_only'  # no lettered covers
     finally:
         store.close()
 
