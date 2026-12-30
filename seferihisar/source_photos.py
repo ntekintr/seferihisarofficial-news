@@ -650,7 +650,10 @@ class SourcePhotos:
         # An event page's own poster counts the same (14 Nov: Mandalina Şenliği).
         artwork=item.get('kind')=='event' and (ticket_artwork_source(source) or event_page_source(source))
         own=item.get('kind')=='news' or artwork
-        obsolete = (('image_read',) if reviewed_ticket_source(source) else ()) + (('visual_subject','event_text') if own else ())
+        # A lettered cover stays lettered: reading it again in every run took the
+        # image slots of other stories (30 Dec 2026), so it waits like any failure.
+        strict=item.get('kind')=='news' and source.get('photo_check')=='photograph_only'
+        obsolete = (('image_read',) if reviewed_ticket_source(source) else ()) + (('visual_subject','event_text') if own and not strict else ())
         # A Biletinial 'no_image' was written by the reader that missed numbered
         # session addresses: read once more, then the normal wait applies again.
         biletinial=artwork and source['id'] in BILETINIAL
@@ -723,7 +726,7 @@ class SourcePhotos:
                     # away; the picture itself is never redrawn.
                     from .headline_band import without_band
                     image=without_band(image)
-                    if from_feed or source.get('photo_check')=='photograph_only':
+                    if from_feed or strict:
                         # A picture whose page was not read must prove itself too.
                         # 26 Dec 2026, Oluşum Haber prints its own headline across
                         # some pictures. Such a banner is not held back as "the
