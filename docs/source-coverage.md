@@ -122,7 +122,7 @@ Açık kalan sınır: farklı gazetelerin aynı olayı farklı başlıkla yazmas
 
 **Kurum ağzı.** "Hastalarımıza", "öğrencilerimizin", "Valimiz", "Kaymakamımız" gibi iyelikler nötr Türkçeye çevrilir (`editorial_voice.py`). Birinci kişi yüklemi ("düzenledik") haberi yine bekletir. Kısaltılan metin bir alıntının ortasında bitiyorsa açık kalan tırnak alıntı sayılır.
 
-**İLKSES Gazetesi** (`ilkses`): yalnız Seferihisar etiket sayfası okunur, robots.txt izinlidir. `photos_pending_permission`: fotoğraf izni bildirilene kadar fotoğrafı kullanılmaz.
+**İLKSES Gazetesi** (`ilkses`): yalnız Seferihisar etiket sayfası okunur, robots.txt izinlidir. Fotoğraf: Sahip 30 Aralık'ta "İznim var" dedi; "Fotoğraf: İLKSES" satırı zorunludur, üzerinde yazı olan görsel kullanılmaz (`photo_check: photograph_only`). Böyle reddedilen bir görsel artık her turda değil, 6 saatte bir yeniden denenir.
 
 **SeferihisarLife sitesi** artık her otomatik okuyucuya "Checking your browser" denetimi gösteriyor (Türkiye bağlantısı dahil). Engel aşılmaz; aynı gazetenin Instagram hesabı okunmaya devam eder.
 
